@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>jing kai's science game</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,100..900&family=Google+Sans:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <style>[v-cloak]{display:none!important;}</style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Google Sans"', '"Google Sans Flex"', 'Roboto', 'Arial', 'sans-serif'] } } } };
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+  <script>
+    if (!window.Vue) { document.write('<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"><\/script>'); }
+  </script>
+
+  <style>
+    :root {
+      interpolate-size: allow-keywords;
+      --gm3-surface: #F0F4F9;
+      --gm3-surface-bright: #FFFFFF;
+      --gm3-surface-container: #E9EEF6;
+      --gm3-surface-container-high: #DDE3EA;
+      --gm3-on-surface: #1F1F1F;
+      --gm3-on-surface-variant: #444746;
+      --gm3-outline: #747775;
+      --gm3-outline-variant: #DADCE0;
+      --gm3-primary: #0B57D0;
+      --gm3-primary-hover: #0842A0;
+      --gm3-on-primary: #FFFFFF;
+      --gm3-secondary-container: #C2E7FF;
+      --gm3-on-secondary-container: #001D35;
+      --md-spring-spatial-fast: cubic-bezier(0.42, 1.67, 0.21, 0.90);
+      --md-spring-spatial-default: cubic-bezier(0.38, 1.21, 0.22, 1.00);
+      --md-spring-radius: cubic-bezier(0.22, 1.05, 0.36, 1.00);
+      --md-spring-effects-fast: cubic-bezier(0.31, 0.94, 0.34, 1.00);
+      --md-spring-effects-default: cubic-bezier(0.34, 0.80, 0.34, 1.00);
+      --slot-width: 220px;
+      --slot-height: 44px;
+      --slot-font: 0.9rem;
+    }
+    @media (min-width: 640px) { :root { --slot-width: 290px; --slot-height: 48px; --slot-font: 1.02rem; } }
+    @media (min-width: 1024px) { :root { --slot-width: 360px; --slot-height: 50px; --slot-font: 1.08rem; } }
+    * { font-family: 'Google Sans', 'Google Sans Flex', Roboto, Arial, sans-serif; }
+    body { background-color: var(--gm3-surface); color: var(--gm3-on-surface); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-tap-highlight-color: transparent; }
+    .material-symbols-rounded { font-family: 'Material Symbols Rounded' !important; font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; line-height: 1; display: inline-block; vertical-align: middle; }
+    .g-card { background-color: var(--gm3-surface-bright); border: 1px solid var(--gm3-outline-variant); box-shadow: 0 1px 2px rgba(60, 64, 67, 0.08), 0 2px 6px rgba(60, 64, 67, 0.05); }
+    .g-modal { background-color: var(--gm3-surface-bright); border: 1px solid var(--gm3-outline-variant); box-shadow: 0 8px 28px rgba(60, 64, 67, 0.22), 0 2px 8px rgba(60, 64, 67, 0.12); }
+    .g-four-color-bar { background: linear-gradient(90deg, #4285F4 0%, #4285F4 25%, #EA4335 25%, #EA4335 50%, #FBBC04 50%, #FBBC04 75%, #34A853 75%, #34A853 100%); }
+
+    .md3e-btn { border-radius: 26px; transition: transform 320ms var(--md-spring-spatial-fast), border-radius 240ms var(--md-spring-radius), background-color 150ms var(--md-spring-effects-fast), color 150ms var(--md-spring-effects-fast), box-shadow 180ms var(--md-spring-effects-default), opacity 160ms var(--md-spring-effects-fast); }
+    .md3e-btn:hover:not(:disabled) { transform: translateY(-1px); border-radius: 18px; box-shadow: 0 2px 8px rgba(11, 87, 208, 0.22); }
+    .md3e-btn:active:not(:disabled) { transform: scale(0.97); border-radius: 12px; }
+
+    .md3e-chip { border-radius: 20px; transition: transform 300ms var(--md-spring-spatial-fast), border-radius 220ms var(--md-spring-radius), background-color 140ms var(--md-spring-effects-fast), border-color 140ms var(--md-spring-effects-fast), box-shadow 160ms var(--md-spring-effects-default); }
+    .md3e-chip:hover:not(:disabled) { border-radius: 13px; transform: translateY(-1px); box-shadow: 0 1px 4px rgba(60, 64, 67, 0.14); }
+    .md3e-chip:active:not(:disabled) { transform: scale(0.93); border-radius: 8px; }
+
+    .md3e-fab { border-radius: 16px; transition: transform 320ms var(--md-spring-spatial-fast), border-radius 240ms var(--md-spring-radius), background-color 140ms var(--md-spring-effects-fast), box-shadow 180ms var(--md-spring-effects-default), opacity 160ms var(--md-spring-effects-fast); }
+    .md3e-fab:hover:not(:disabled) { border-radius: 24px; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(11, 87, 208, 0.18); }
+    .md3e-fab:active:not(:disabled) { border-radius: 12px; transform: scale(0.95); }
+
+    .md3e-option { border-radius: 16px; transition: transform 320ms var(--md-spring-spatial-fast), border-radius 280ms var(--md-spring-radius), background-color 150ms var(--md-spring-effects-fast), border-color 150ms var(--md-spring-effects-fast), color 150ms var(--md-spring-effects-fast), box-shadow 180ms var(--md-spring-effects-default); }
+    .md3e-option:hover:not(:disabled) { transform: translateY(-1px); }
+    .md3e-option:active:not(:disabled) { transform: scale(0.975); border-radius: 11px; }
+    .md3e-option.is-selected { border-radius: 24px; transform: scale(1.012); }
+
+    .md3e-option-badge { border-radius: 10px; transition: transform 320ms var(--md-spring-spatial-fast), border-radius 280ms var(--md-spring-radius), background-color 150ms var(--md-spring-effects-fast), color 150ms var(--md-spring-effects-fast); }
+    .is-selected .md3e-option-badge { border-radius: 18px; transform: rotate(-4deg) scale(1.06); }
+    .md3e-seg-btn { transition: transform 300ms var(--md-spring-spatial-fast), background-color 160ms var(--md-spring-effects-fast), color 160ms var(--md-spring-effects-fast); }
+
+    .page-enter-active { transition: transform 420ms var(--md-spring-spatial-default), opacity 200ms var(--md-spring-effects-default); }
+    .page-leave-active { transition: transform 150ms var(--md-spring-effects-fast), opacity 130ms var(--md-spring-effects-fast); }
+    .page-enter-from { opacity: 0; transform: scale(0.97) translateY(12px); }
+    .page-leave-to { opacity: 0; transform: scale(1.01) translateY(-6px); }
+
+    .feedback-hud-enter-active { transition: transform 380ms var(--md-spring-spatial-default), opacity 170ms var(--md-spring-effects-fast); }
+    .feedback-hud-leave-active { transition: transform 180ms var(--md-spring-effects-fast), opacity 140ms var(--md-spring-effects-fast); }
+    .feedback-hud-enter-from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.94); }
+    .feedback-hud-leave-to { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.96); }
+
+    @media (max-width: 639px) {
+      .sheet-modal { background-color: rgba(0, 0, 0, 0.42); overscroll-behavior: contain; }
+      .sheet-modal .dialog-content { will-change: transform; overscroll-behavior: contain; }
+      .sheet-modal.dialog-enter-active { animation: sheetBackdropIn 300ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+      .sheet-modal.dialog-leave-active:not(.is-drag-closing) { animation: sheetBackdropOut 240ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+      .sheet-modal.dialog-enter-active .dialog-content { animation: sheetSlideUp 380ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+      .sheet-modal.dialog-leave-active:not(.is-drag-closing) .dialog-content { animation: sheetSlideDown 260ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+      .sheet-modal.is-drag-closing { transition: background-color 240ms cubic-bezier(0.32, 0.72, 0, 1); background-color: rgba(0, 0, 0, 0) !important; }
+      .sheet-modal.is-drag-closing .dialog-content { animation: none !important; }
+
+      .alert-modal { background-color: rgba(0, 0, 0, 0.42); }
+      .alert-modal.dialog-enter-active { transition: opacity 200ms ease; }
+      .alert-modal.dialog-leave-active { transition: opacity 160ms ease; }
+      .alert-modal.dialog-enter-from, .alert-modal.dialog-leave-to { opacity: 0; }
+      .alert-modal.dialog-enter-active .dialog-content { transition: transform 360ms var(--md-spring-spatial-default), opacity 170ms var(--md-spring-effects-default); }
+      .alert-modal.dialog-leave-active .dialog-content { transition: transform 160ms var(--md-spring-effects-fast), opacity 130ms var(--md-spring-effects-fast); }
+      .alert-modal.dialog-enter-from .dialog-content { opacity: 0; transform: scale(0.9); }
+      .alert-modal.dialog-leave-to .dialog-content { opacity: 0; transform: scale(0.95); }
+    }
+    @keyframes sheetBackdropIn { from { background-color: rgba(0, 0, 0, 0); } to { background-color: rgba(0, 0, 0, 0.42); } }
+    @keyframes sheetBackdropOut { from { background-color: rgba(0, 0, 0, 0.42); } to { background-color: rgba(0, 0, 0, 0); } }
+    @keyframes sheetSlideUp { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, 0, 0); } }
+    @keyframes sheetSlideDown { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 100%, 0); } }
+
+    @media (min-width: 640px) {
+      .sheet-modal, .alert-modal { background-color: rgba(0, 0, 0, 0.35); backdrop-filter: blur(2px); }
+      .dialog-enter-active { transition: opacity 180ms var(--md-spring-effects-default); }
+      .dialog-leave-active { transition: opacity 160ms var(--md-spring-effects-fast); }
+      .dialog-enter-from, .dialog-leave-to { opacity: 0; }
+      .dialog-enter-active .dialog-content { transition: transform 420ms var(--md-spring-spatial-default), opacity 170ms var(--md-spring-effects-default); }
+      .dialog-leave-active .dialog-content { transition: transform 160ms var(--md-spring-effects-fast), opacity 130ms var(--md-spring-effects-fast); }
+      .dialog-enter-from .dialog-content { opacity: 0; transform: scale(0.92) translateY(16px); }
+      .dialog-leave-to .dialog-content { opacity: 0; transform: scale(0.95) translateY(8px); }
+    }
+
+    .picker-wrapper { width: 100%; display: flex; justify-content: center; margin: 4px 0; }
+    .picker-container { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 780px; }
+    .picker-window { width: 100%; height: var(--slot-height); background: #FFFFFF; border-radius: 26px; position: relative; overflow: hidden; display: flex; align-items: center; border: 1px solid #DADCE0; box-shadow: 0 1px 3px rgba(60, 64, 67, 0.08); -webkit-mask-image: linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%); mask-image: linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%); }
+    .picker-highlight { position: absolute; width: var(--slot-width); height: calc(100% - 6px); background: #D3E3FD; border-radius: 22px; left: 50%; transform: translateX(-50%); z-index: 1; border: 1.5px solid #0B57D0; }
+    .picker-track { display: flex; position: absolute; left: 50%; z-index: 2; will-change: transform; }
+    .picker-item { width: var(--slot-width); flex-shrink: 0; text-align: center; font-size: var(--slot-font); font-weight: 500; letter-spacing: -0.01em; color: #80868B; transition: color 200ms var(--md-spring-effects-default), transform 380ms var(--md-spring-spatial-fast); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 14px; line-height: var(--slot-height); }
+    .picker-item.active { color: #062E6F; font-weight: 600; transform: scale(1.04); }
+
+    .custom-scrollbar { overscroll-behavior: contain; }
+    .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #C4C7C5; border-radius: 9999px; }
+    .custom-scrollbar:hover::-webkit-scrollbar-thumb { background: #9AA0A6; }
+    @keyframes autoProceed { from { width: 100%; } to { width: 0%; } }
+  </style>
+</head>
+<body class="min-h-[100dvh] bg-[#F0F4F9] text-[#1F1F1F] antialiased select-none flex flex-col">
+
+  <!-- SPLASH PRELOAD OVERLAY -->
+  <div id="appLoadingScreen" class="fixed inset-0 bg-[#F0F4F9] z-[100] flex flex-col items-center justify-center transition-opacity duration-500 ease-out" style="opacity: 1;">
+    <div class="flex flex-col items-center text-center space-y-5 px-6">
+      <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-[#DADCE0] flex items-center justify-center shadow-sm">
+        <svg class="w-10 h-10 sm:w-12 sm:h-12" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="17" cy="17" r="6" fill="#4285F4"/>
+          <circle cx="31" cy="17" r="6" fill="#EA4335"/>
+          <circle cx="17" cy="31" r="6" fill="#FBBC04"/>
+          <circle cx="31" cy="31" r="6" fill="#34A853"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-xl sm:text-2xl font-medium text-[#1F1F1F] tracking-tight">jing kai's science game</h2>
+        <p id="appLoadingText" class="text-xs sm:text-sm text-[#5F6368] mt-1 font-normal">loading questions &amp; 2 hijau attendance...</p>
+      </div>
+      <div class="w-36 h-1 rounded-full bg-[#DDE3EA] overflow-hidden">
+        <div class="w-1/2 h-full bg-[#0B57D0] rounded-full animate-pulse"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTIRE VUE APP -->
+  <div id="app" v-cloak class="min-h-[100dvh] w-full flex flex-col">
+
+    <transition name="feedback-hud">
+      <div v-if="toastMessage" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] px-5 py-2.5 rounded-full bg-[#1F1F1F] text-white text-xs sm:text-sm font-medium shadow-lg pointer-events-none whitespace-nowrap">
+        {{ toastMessage }}
+      </div>
+    </transition>
+
+    <!-- TOP APP BAR -->
+    <header class="w-full bg-[#F0F4F9]/95 backdrop-blur-md border-b border-[#DADCE0] sticky top-0 z-30">
+      <div class="w-full max-w-[1440px] mx-auto h-14 sm:h-16 px-3 sm:px-5 lg:px-6 flex justify-between items-center gap-2">
+        <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0 shrink text-left">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-[#DADCE0] flex items-center justify-center shrink-0 shadow-xs">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <circle cx="17" cy="17" r="6" fill="#4285F4"/><circle cx="31" cy="17" r="6" fill="#EA4335"/>
+              <circle cx="17" cy="31" r="6" fill="#FBBC04"/><circle cx="31" cy="31" r="6" fill="#34A853"/>
+            </svg>
+          </div>
+          <div class="min-w-0 flex items-baseline gap-1.5 truncate">
+            <span class="text-base sm:text-[20px] font-medium tracking-tight text-[#1F1F1F] truncate">jing kai's</span>
+            <span class="text-base sm:text-[20px] font-normal tracking-tight text-[#444746] truncate hidden sm:inline">science game</span>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+          <button type="button" :disabled="isRoundActive" @click="showEdatangModal = true" title="e-datang sync" class="md3e-chip flex items-center space-x-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 bg-white hover:bg-[#E9EEF6] border border-[#DADCE0] text-[#1F1F1F] font-medium text-[11px] sm:text-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span class="material-symbols-rounded text-[16px] sm:text-[18px] text-[#0B57D0]">fact_check</span>
+            <span class="hidden xs:inline">edatang</span>
+          </button>
+          <button type="button" @click="showHistory = true" class="md3e-chip flex items-center space-x-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 bg-white hover:bg-[#E9EEF6] border border-[#DADCE0] text-[#1F1F1F] font-medium text-[11px] sm:text-sm cursor-pointer">
+            <span class="material-symbols-rounded text-[16px] sm:text-[18px] text-[#0B57D0]">leaderboard</span>
+            <span>leaderboard</span>
+          </button>
+          <button type="button" @click="showRules = true" class="md3e-chip flex items-center space-x-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 bg-white hover:bg-[#E9EEF6] border border-[#DADCE0] text-[#1F1F1F] font-medium text-[11px] sm:text-sm cursor-pointer">
+            <span class="material-symbols-rounded text-[16px] sm:text-[18px] text-[#0B57D0]">help</span>
+            <span>rules</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ADAPTIVE SHELL -->
+    <div class="flex-1 w-full max-w-[1440px] mx-auto flex min-h-0">
+
+      <!-- TABLET NAVIGATION RAIL -->
+      <aside class="hidden sm:flex lg:hidden flex-col items-center w-20 shrink-0 py-4 px-2 space-y-5 border-r border-[#DADCE0]/60 bg-[#F0F4F9]">
+        <button type="button" :disabled="isRoundActive" @click="startNewGame" :title="isRoundActive ? 'finish current round first' : (availableGroups.length > 0 ? `draw ${availableGroups[0].name}` : 'view leaderboard')" :class="['md3e-fab w-14 h-14 bg-[#C2E7FF] text-[#001D35] flex items-center justify-center shadow-xs', isRoundActive ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'hover:bg-[#AEDDFF] cursor-pointer']">
+          <span class="material-symbols-rounded text-2xl">{{ availableGroups.length > 0 ? 'play_arrow' : 'leaderboard' }}</span>
+        </button>
+
+        <nav class="flex flex-col items-center space-y-3 w-full">
+          <button type="button" :disabled="isRoundActive" @click="goToMain" :class="['flex flex-col items-center space-y-1 w-full group', isRoundActive ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer']">
+            <span :class="['w-14 h-8 rounded-full flex items-center justify-center transition-colors', currentPage === 'main' ? 'bg-[#C2E7FF] text-[#001D35]' : 'text-[#444746] group-hover:bg-[#E9EEF6]']">
+              <span class="material-symbols-rounded text-[20px]">home</span>
+            </span>
+            <span class="text-[11px] font-medium" :class="currentPage === 'main' ? 'text-[#1F1F1F]' : 'text-[#444746]'">home</span>
+          </button>
+          <button type="button" @click="showHistory = true" class="flex flex-col items-center space-y-1 w-full group cursor-pointer">
+            <span class="w-14 h-8 rounded-full flex items-center justify-center text-[#444746] group-hover:bg-[#E9EEF6] transition-colors">
+              <span class="material-symbols-rounded text-[20px]">leaderboard</span>
+            </span>
+            <span class="text-[11px] font-medium text-[#444746]">scores</span>
+          </button>
+          <button type="button" @click="showRules = true" class="flex flex-col items-center space-y-1 w-full group cursor-pointer">
+            <span class="w-14 h-8 rounded-full flex items-center justify-center text-[#444746] group-hover:bg-[#E9EEF6] transition-colors">
+              <span class="material-symbols-rounded text-[20px]">menu_book</span>
+            </span>
+            <span class="text-[11px] font-medium text-[#444746]">rules</span>
+          </button>
+        </nav>
+
+        <div :class="['mt-auto pt-3 border-t border-[#DADCE0] max-h-[38vh] overflow-y-auto custom-scrollbar', teamData.length > 4 ? 'grid grid-cols-2 gap-1 w-14' : 'flex flex-col items-center space-y-1.5 w-12']">
+          <div v-for="group in teamData" :key="group.id" :title="`${group.name}: ${completedGroupIds.includes(group.id) ? 'done' : (availableGroups[0]?.id === group.id ? 'next' : 'waiting')}`" :class="['rounded-full text-[11px] font-medium flex items-center justify-center border shrink-0', teamData.length > 4 ? 'w-6 h-6 text-[10px]' : 'w-8 h-8', completedGroupIds.includes(group.id) ? 'bg-[#C4EED0] border-[#146C2E]/30 text-[#072711]' : (availableGroups[0]?.id === group.id ? 'bg-[#0B57D0] border-[#0B57D0] text-white' : 'bg-white border-[#DADCE0] text-[#444746]')]">
+            g{{ group.id }}
+          </div>
+        </div>
+      </aside>
+
+      <!-- DESKTOP LEFT DRAWER -->
+      <aside class="hidden lg:flex flex-col w-64 shrink-0 py-5 px-3 space-y-5 bg-[#F0F4F9]">
+        <button type="button" :disabled="isRoundActive" @click="startNewGame" :class="['md3e-fab w-fit px-5 h-14 bg-[#C2E7FF] text-[#001D35] font-medium text-sm flex items-center space-x-3 shadow-xs', isRoundActive ? 'opacity-45 cursor-not-allowed pointer-events-none' : 'hover:bg-[#AEDDFF] cursor-pointer']">
+          <span class="material-symbols-rounded text-xl">{{ availableGroups.length > 0 ? 'casino' : 'leaderboard' }}</span>
+          <span>{{ currentPage === 'tiebreaker' ? 'tiebreaker...' : (isRoundActive ? `${currentDrawnTeam?.name} playing...` : (availableGroups.length > 0 ? `draw ${availableGroups[0].name}` : 'final leaderboard')) }}</span>
+        </button>
+
+        <nav class="space-y-1">
+          <button type="button" :disabled="isRoundActive" @click="goToMain" :class="['w-full px-4 py-2.5 rounded-full flex items-center space-x-3 text-sm font-medium transition-colors', currentPage === 'main' ? 'bg-[#C2E7FF] text-[#001D35]' : 'text-[#444746] hover:bg-[#E1E7EF]', isRoundActive ? 'opacity-45 cursor-not-allowed pointer-events-none' : 'cursor-pointer']">
+            <span class="material-symbols-rounded text-[20px]">home</span><span>game hub</span>
+          </button>
+          <button type="button" @click="showHistory = true" class="w-full px-4 py-2.5 rounded-full flex items-center justify-between text-sm font-medium text-[#444746] hover:bg-[#E1E7EF] transition-colors cursor-pointer">
+            <span class="flex items-center space-x-3"><span class="material-symbols-rounded text-[20px]">leaderboard</span><span>leaderboard</span></span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-white text-[#444746] border border-[#DADCE0]">{{ gameHistory.length }}/{{ teamData.length }}</span>
+          </button>
+          <button type="button" :disabled="isRoundActive" @click="openSelectAbsentModal" :class="['w-full px-4 py-2.5 rounded-full flex items-center justify-between text-sm font-medium transition-colors', isRoundActive ? 'opacity-45 cursor-not-allowed pointer-events-none text-[#444746]' : 'text-[#444746] hover:bg-[#E1E7EF] cursor-pointer']">
+            <span class="flex items-center space-x-3"><span class="material-symbols-rounded text-[20px]">fact_check</span><span>attendance</span></span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-white text-[#444746] border border-[#DADCE0]">{{ presentCount }}/{{ allStudentNames.length }}</span>
+          </button>
+          <button type="button" @click="showRules = true" class="w-full px-4 py-2.5 rounded-full flex items-center space-x-3 text-sm font-medium text-[#444746] hover:bg-[#E1E7EF] transition-colors cursor-pointer">
+            <span class="material-symbols-rounded text-[20px]">menu_book</span><span>rules &amp; timers</span>
+          </button>
+        </nav>
+
+        <div class="pt-3 border-t border-[#DADCE0] px-2 space-y-2 min-h-0 flex-1 flex flex-col">
+          <div class="px-2 text-[11px] font-medium tracking-wide text-[#5F6368] flex items-center justify-between">
+            <span>2 hijau · {{ teamData.length }} {{ teamData.length === 1 ? 'group' : 'groups' }}</span>
+            <span v-if="manualGroupCount !== null" class="text-[10px] text-[#0B57D0]">manual</span>
+          </div>
+          <div class="space-y-1.5 overflow-y-auto custom-scrollbar pr-1">
+            <div v-for="group in teamData" :key="group.id" :class="['px-3 py-2 rounded-xl flex items-center justify-between text-xs border', completedGroupIds.includes(group.id) ? 'bg-white/60 border-[#DADCE0] text-[#5F6368]' : (availableGroups[0]?.id === group.id ? 'bg-white border-[#0B57D0] text-[#1F1F1F] font-medium shadow-2xs' : 'bg-white/80 border-[#DADCE0] text-[#444746]')]">
+              <span>{{ group.name }} ({{ group.playerCount }})</span>
+              <span v-if="getGroupScore(group.name) !== null" class="font-medium text-[#146C2E] tabular-nums">{{ getGroupScore(group.name) }} pts</span>
+              <span v-else-if="availableGroups[0]?.id === group.id" class="text-[10px] px-1.5 py-0.5 rounded bg-[#0B57D0] text-white">next</span>
+              <span v-else class="text-[11px] text-[#747775]">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-auto px-3 py-2 text-[11px] text-[#5F6368] leading-relaxed">
+          <div>{{ presentCount }}/{{ allStudentNames.length }} present</div>
+          <div>{{ remainingStudentsCount }} remaining to draw</div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT WORKSPACE -->
+      <div class="flex-1 flex flex-col min-w-0 lg:py-4 lg:pr-5">
+        <main class="flex-1 flex flex-col justify-center px-3.5 py-3.5 sm:px-6 sm:py-5 lg:bg-white lg:rounded-[28px] lg:border lg:border-[#DADCE0] lg:shadow-xs lg:px-8 lg:py-6 overflow-x-hidden">
+          <transition name="page" mode="out-in">
+
+            <!-- 1. MAIN MENU -->
+            <div v-if="currentPage === 'main'" key="main" v-animate-size="[completedGroupIds.length, showEdatangBanner, absentStudents.length, teamData.length, Boolean(topUnresolvedTie)]" class="w-full max-w-4xl mx-auto flex flex-col justify-center space-y-4 my-auto">
+
+              <!-- E-DATANG ABSENTEE BANNER -->
+              <div v-if="showEdatangBanner && absentStudents.length > 0" class="rounded-2xl bg-[#FEF7E0] border border-[#F9AB00]/60 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start space-x-3">
+                  <div class="w-9 h-9 rounded-full bg-[#F9AB00]/20 text-[#B06000] flex items-center justify-center shrink-0">
+                    <span class="material-symbols-rounded text-xl">person_off</span>
+                  </div>
+                  <div class="text-xs sm:text-sm text-[#3D2200] leading-snug">
+                    <span class="font-medium">for 2 hijau ({{ activeEdatangHumanDate }}):</span>
+                    {{ absentBannerText }}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  <button type="button" @click="openSelectAbsentModal" class="md3e-chip px-3 py-1.5 bg-white hover:bg-[#F8FAFD] border border-[#DADCE0] text-[#1F1F1F] text-xs font-medium cursor-pointer">select</button>
+                  <button type="button" @click="addBackAbsentStudents" class="md3e-chip px-3.5 py-1.5 bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs font-medium cursor-pointer">add them back</button>
+                  <button type="button" @click="dismissEdatangBanner" title="dismiss" class="w-7 h-7 rounded-full hover:bg-black/10 text-[#444746] flex items-center justify-center cursor-pointer">
+                    <span class="material-symbols-rounded text-base">close</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- TIEBREAKER ALERT BANNER -->
+              <div v-if="topUnresolvedTie" class="rounded-2xl bg-[#F3E8FD] border border-[#7F67BE]/50 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start space-x-3">
+                  <div class="w-9 h-9 rounded-full bg-[#E8DEF8] text-[#4A4458] flex items-center justify-center shrink-0">
+                    <span class="material-symbols-rounded text-xl">bolt</span>
+                  </div>
+                  <div class="text-xs sm:text-sm text-[#1F1F1F] leading-snug">
+                    <span class="font-medium">tie detected at {{ topUnresolvedTie.score }} pts:</span>
+                    {{ topUnresolvedTie.groups.map(g => g.groupName).join(', ') }}
+                  </div>
+                </div>
+                <button type="button" @click="startTiebreaker(topUnresolvedTie)" class="md3e-chip px-4 py-2 bg-[#65558F] hover:bg-[#4F378B] text-white text-xs font-medium cursor-pointer shrink-0 self-end sm:self-center">
+                  start tiebreaker
+                </button>
+              </div>
+
+              <div class="g-card lg:border-0 lg:shadow-none lg:bg-transparent rounded-[22px] sm:rounded-[24px] overflow-hidden">
+                <div class="h-1.5 sm:h-2 w-full g-four-color-bar lg:rounded-full"></div>
+                <div class="p-4 sm:p-7 lg:p-2 lg:pt-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
+
+                  <div class="lg:col-span-7 space-y-4 sm:space-y-5 text-left">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#E9EEF6] text-xs font-medium text-[#444746]">
+                        <span class="w-2 h-2 rounded-full" :class="availableGroups.length > 0 ? 'bg-[#188038]' : 'bg-[#747775]'"></span>
+                        <span>{{ availableGroups.length > 0 ? `${availableGroups[0].name} up next` : `all ${teamData.length} groups completed` }}</span>
+                      </div>
+
+                      <button type="button" @click="openSelectAbsentModal" class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#F8FAFD] hover:bg-[#E9EEF6] border border-[#DADCE0] text-xs font-medium text-[#444746] cursor-pointer transition-colors">
+                        <span class="material-symbols-rounded text-sm text-[#0B57D0]">group</span>
+                        <span>{{ presentCount }}/{{ allStudentNames.length }} present</span>
+                      </button>
+
+                      <div class="inline-flex items-center rounded-full bg-[#F8FAFD] border border-[#DADCE0] p-0.5 text-xs font-medium text-[#444746]">
+                        <button type="button" :disabled="!canEditGroupCount || teamData.length <= 1" @click="adjustGroupCount(-1)" title="fewer groups" class="w-6 h-6 rounded-full flex items-center justify-center hover:bg-[#E9EEF6] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+                          <span class="material-symbols-rounded text-sm">remove</span>
+                        </button>
+                        <span class="px-2 tabular-nums text-[#1F1F1F]">
+                          {{ teamData.length }} {{ teamData.length === 1 ? 'group' : 'groups' }}
+                          <span v-if="manualGroupCount === null" class="text-[10px] text-[#0B57D0] font-normal">(auto · ~3/grp)</span>
+                        </span>
+                        <button type="button" :disabled="!canEditGroupCount || teamData.length >= maxGroupCount" @click="adjustGroupCount(1)" title="more groups" class="w-6 h-6 rounded-full flex items-center justify-center hover:bg-[#E9EEF6] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+                          <span class="material-symbols-rounded text-sm">add</span>
+                        </button>
+                        <button v-if="manualGroupCount !== null && canEditGroupCount" type="button" @click="resetGroupCountToAuto" title="reset to auto (~3 members/group)" class="ml-0.5 mr-1 px-1.5 py-0.5 rounded-full bg-[#D3E3FD] text-[#062E6F] text-[10px] hover:bg-[#C2E7FF] cursor-pointer">auto</button>
+                      </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                      <h2 class="text-2xl sm:text-4xl lg:text-[40px] font-normal tracking-[-0.02em] text-[#1F1F1F] leading-tight">
+                        jing kai's <span class="font-medium">science game</span>
+                      </h2>
+                      <p class="text-xs sm:text-sm text-[#444746] font-normal leading-relaxed">
+                        2 hijau · {{ teamData.length }} {{ teamData.length === 1 ? 'group' : 'groups' }} (~3 members/group) · 9 unique science questions per group.
+                      </p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                      <div class="rounded-2xl bg-[#F0F4F9] p-3 text-center border border-[#E1E3E1]">
+                        <div class="text-lg sm:text-2xl font-medium text-[#1F1F1F] tabular-nums">9</div>
+                        <div class="text-[10px] sm:text-xs font-normal text-[#444746] mt-0.5">8 f2 + 1 bonus</div>
+                      </div>
+                      <div class="rounded-2xl bg-[#F0F4F9] p-3 text-center border border-[#E1E3E1]">
+                        <div class="text-lg sm:text-2xl font-medium text-[#0B57D0] tabular-nums">15s–1:30</div>
+                        <div class="text-[10px] sm:text-xs font-normal text-[#444746] mt-0.5">by section</div>
+                      </div>
+                      <div class="rounded-2xl bg-[#F0F4F9] p-3 text-center border border-[#E1E3E1]">
+                        <div class="text-lg sm:text-2xl font-medium text-[#146C2E] tabular-nums">100</div>
+                        <div class="text-[10px] sm:text-xs font-normal text-[#444746] mt-0.5">full pts</div>
+                      </div>
+                    </div>
+
+                    <div class="pt-1">
+                      <button type="button" :disabled="isRoundActive || !questionsLoaded || (availableGroups.length > 0 && remainingStudentsCount === 0)" @click="startNewGame" class="md3e-btn w-full py-3.5 sm:py-4 px-6 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-medium text-sm sm:text-lg flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        <span>{{ availableGroups.length > 0 ? `draw ${availableGroups[0].name} players` : 'view final leaderboard' }}</span>
+                        <span class="material-symbols-rounded text-xl">{{ availableGroups.length > 0 ? 'arrow_forward' : 'leaderboard' }}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="lg:col-span-5 space-y-3">
+                    <div class="sm:hidden rounded-2xl border border-[#DADCE0] overflow-hidden divide-y divide-[#DADCE0] bg-white max-h-[34vh] overflow-y-auto custom-scrollbar">
+                      <div v-for="group in teamData" :key="'m-' + group.id" :class="['px-3.5 py-3 flex items-center justify-between gap-2', completedGroupIds.includes(group.id) ? 'bg-[#F8F9FA] opacity-65' : (availableGroups[0]?.id === group.id ? 'bg-[#EDF2FA]' : 'bg-white')]">
+                        <div class="flex items-center space-x-3">
+                          <span :class="['w-8 h-8 rounded-full text-xs font-medium flex items-center justify-center', completedGroupIds.includes(group.id) ? 'bg-[#C4EED0] text-[#072711]' : (availableGroups[0]?.id === group.id ? 'bg-[#0B57D0] text-white' : 'bg-[#E9EEF6] text-[#444746]')]">g{{ group.id }}</span>
+                          <div>
+                            <div class="text-sm font-medium text-[#1F1F1F]">{{ group.name }}</div>
+                            <div class="text-[11px] text-[#5F6368]">{{ group.playerCount }} {{ group.playerCount === 1 ? 'player' : 'players' }}</div>
+                          </div>
+                        </div>
+                        <div class="text-right">
+                          <span v-if="getGroupScore(group.name) !== null" class="text-xs font-medium text-[#146C2E] tabular-nums mr-1.5">{{ getGroupScore(group.name) }} pts</span>
+                          <span v-if="completedGroupIds.includes(group.id)" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#C4EED0] text-[#072711]">done</span>
+                          <span v-else-if="availableGroups[0]?.id === group.id" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#0B57D0] text-white">next</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="hidden sm:grid grid-cols-2 gap-2.5 sm:gap-3 max-h-[38vh] lg:max-h-[320px] overflow-y-auto custom-scrollbar pr-0.5">
+                      <div v-for="group in teamData" :key="'d-' + group.id" :class="['rounded-2xl p-3.5 border transition-colors text-left flex flex-col justify-between space-y-2.5', completedGroupIds.includes(group.id) ? 'bg-[#F8F9FA] border-[#E1E3E1] opacity-65' : (availableGroups[0]?.id === group.id ? 'bg-[#EDF2FA] border-[#0B57D0]' : 'bg-[#F8FAFD] border-[#DADCE0]')]">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-sm font-medium text-[#1F1F1F]">{{ group.name }}</span>
+                          <span v-if="completedGroupIds.includes(group.id)" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#C4EED0] text-[#072711]">done</span>
+                          <span v-else-if="availableGroups[0]?.id === group.id" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#0B57D0] text-white">next</span>
+                        </div>
+                        <div class="flex items-baseline justify-between">
+                          <span class="text-xs font-normal text-[#444746]">{{ group.playerCount }} {{ group.playerCount === 1 ? 'player' : 'players' }}</span>
+                          <span v-if="getGroupScore(group.name) !== null" class="text-xs font-medium text-[#0B57D0] tabular-nums">{{ getGroupScore(group.name) }} pts</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="hidden lg:block rounded-2xl bg-[#F8FAFD] border border-[#DADCE0] p-4 space-y-2">
+                      <div class="text-xs font-medium text-[#444746] flex items-center gap-1.5">
+                        <span class="material-symbols-rounded text-base text-[#0B57D0]">schedule</span>
+                        <span>section timers</span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs text-[#444746]">
+                        <div class="flex justify-between"><span>sec a (human body)</span><span class="font-medium text-[#1F1F1F]">15s</span></div>
+                        <div class="flex justify-between"><span>sec b (vaccines)</span><span class="font-medium text-[#1F1F1F]">20s</span></div>
+                        <div class="flex justify-between"><span>sec c (reading)</span><span class="font-medium text-[#B06000]">1:30</span></div>
+                        <div class="flex justify-between"><span>sec d (fix facts)</span><span class="font-medium text-[#1F1F1F]">15s</span></div>
+                      </div>
+                      <div class="pt-1.5 border-t border-[#DADCE0] flex justify-between text-xs">
+                        <span class="text-[#65558F] font-medium">bonus question (all groups)</span>
+                        <span class="font-medium text-[#65558F]">30s</span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. SELECTING MEMBERS UI -->
+            <div v-else-if="currentPage === 'picker'" key="picker" class="flex flex-col justify-between h-full space-y-4 py-1 sm:py-2 max-w-3xl mx-auto w-full">
+              <div v-animate-size="slotsCompleted" class="text-center space-y-2">
+                <h1 class="text-2xl sm:text-4xl font-normal tracking-tight text-[#1F1F1F]">
+                  {{ slotsCompleted ? `${currentDrawnTeam?.name} selected` : `drawing ${currentDrawnTeam?.name}...` }}
+                </h1>
+                <p class="text-xs sm:text-base text-[#444746] font-normal">
+                  {{ slotsCompleted ? `${currentDrawnTeam?.members.length} players randomly locked in` : `randomly picking ${currentDrawnTeam?.playerCount} players from ${remainingStudentsCount} remaining...` }}
+                </p>
+                <div v-if="slotsCompleted && currentGroupMeta" class="pt-1 flex justify-center">
+                  <span :class="['inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border', currentGroupMeta.isReadingGroup ? 'bg-[#FEF7E0] border-[#F9AB00]/60 text-[#B06000]' : 'bg-[#D3E3FD] border-[#0B57D0]/30 text-[#062E6F]']">
+                    <span class="material-symbols-rounded text-base">{{ currentGroupMeta.isReadingGroup ? 'menu_book' : 'quiz' }}</span>
+                    <span>{{ currentGroupMeta.badgeText }}</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="picker-wrapper flex-1 flex items-center">
+                <div class="picker-container" id="pickerContainer"></div>
+              </div>
+
+              <div v-animate-size.fast="slotsCompleted" class="space-y-2 pt-1 max-w-md mx-auto w-full">
+                <button type="button" v-if="slotsCompleted" @click="startQuiz" class="md3e-btn w-full py-3.5 sm:py-4 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-medium text-base sm:text-lg flex items-center justify-center space-x-2 cursor-pointer">
+                  <span>start quiz</span><span class="material-symbols-rounded text-xl">arrow_forward</span>
+                </button>
+                <div v-else class="text-center py-2.5 text-sm sm:text-base font-medium text-[#5F6368] animate-pulse">rolling random member tracks...</div>
+              </div>
+            </div>
+
+            <!-- 3. CHALLENGE QUIZ VIEW -->
+            <div v-else-if="currentPage === 'quiz'" key="quiz" class="flex flex-col justify-between h-full space-y-3 relative max-w-5xl mx-auto w-full">
+              <div class="space-y-2">
+                <div class="flex justify-between items-center gap-2">
+                  <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                    <span :class="['w-8 h-8 sm:w-10 sm:h-10 rounded-xl font-medium text-xs sm:text-sm flex items-center justify-center border shrink-0', currentQuestion?.section === 'C2' ? 'bg-[#E8DEF8] text-[#4A4458] border-[#7F67BE]/50' : 'bg-[#D3E3FD] text-[#062E6F] border-[#0B57D0]/25']">
+                      q{{ currentQIndex + 1 }}
+                    </span>
+                    <div class="min-w-0">
+                      <div class="text-sm sm:text-lg font-medium tracking-tight text-[#1F1F1F] truncate">{{ currentDrawnTeam?.name }}</div>
+                      <div class="text-[11px] sm:text-xs text-[#444746] font-normal truncate max-w-[160px] sm:max-w-md md:max-w-xl">{{ currentDrawnTeam?.members.join(', ') }}</div>
+                    </div>
+                  </div>
+                  <div :class="['flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-base font-medium transition-colors duration-200 shrink-0 tabular-nums border', isLowTime ? 'bg-[#F9DEDC] text-[#B3261E] border-[#B3261E] animate-bounce' : 'bg-[#F8FAFD] lg:bg-[#F0F4F9] text-[#1F1F1F] border-[#DADCE0]']">
+                    <span class="material-symbols-rounded text-base sm:text-lg" :class="isLowTime ? 'text-[#B3261E]' : 'text-[#0B57D0]'">timer</span>
+                    <span>{{ formattedTimer }}</span>
+                    <span v-if="isCurrentQuestionReading" class="text-[10px] sm:text-xs font-normal text-[#444746] ml-0.5">total</span>
+                  </div>
+                </div>
+                <div class="w-full bg-[#DDE3EA] h-1.5 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full relative transition-[width] duration-500" :class="currentQuestion?.section === 'C2' ? 'bg-[#65558F]' : 'bg-[#0B57D0]'" :style="{ width: `${currentQuestions.length ? ((currentQIndex + 1) / currentQuestions.length) * 100 : 0}%`, transitionTimingFunction: 'var(--md-spring-spatial-default)' }"></div>
+                </div>
+              </div>
+
+              <div v-animate-size="currentQIndex" :class="['g-card lg:bg-[#F8FAFD] rounded-[22px] sm:rounded-[24px] p-4 sm:p-6 flex-1 flex flex-col justify-center my-auto relative overflow-hidden', currentQuestion?.section === 'C2' ? 'border-[#7F67BE]/50' : '']">
+
+                <!-- SECTION C: READING COMPREHENSION SPLIT VIEW -->
+                <div v-if="currentQuestion?.isReading" class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch text-left">
+                  <div class="lg:col-span-6 rounded-2xl bg-[#F8FAFD] lg:bg-white border border-[#DADCE0] p-3.5 sm:p-5 flex flex-col space-y-2 max-h-[24vh] sm:max-h-[28vh] lg:max-h-[52vh] overflow-y-auto custom-scrollbar">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#DADCE0]">
+                      <span class="text-xs font-medium text-[#B06000] flex items-center gap-1.5">
+                        <span class="material-symbols-rounded text-base">menu_book</span>
+                        <span>section c · reading passage</span>
+                      </span>
+                      <span class="text-[11px] sm:text-xs text-[#5F6368] font-normal">1:30 total (q1–q8)</span>
+                    </div>
+                    <h4 class="text-sm sm:text-base font-medium text-[#1F1F1F] leading-snug">{{ currentReadingPassage.title }}</h4>
+                    <div class="space-y-2 text-xs sm:text-sm text-[#444746] leading-relaxed font-normal select-text">
+                      <p v-for="(para, pIdx) in currentReadingPassage.paragraphs" :key="pIdx">{{ para }}</p>
+                    </div>
+                  </div>
+
+                  <div class="lg:col-span-6 flex flex-col justify-center space-y-3 sm:space-y-4">
+                    <div class="inline-flex self-start items-center space-x-1.5 px-3 py-1 bg-[#F0F4F9] lg:bg-white text-[#444746] text-xs font-medium rounded-lg border border-[#E1E3E1]">
+                      <span class="material-symbols-rounded text-sm text-[#0B57D0]">quiz</span>
+                      <span>question {{ currentQIndex + 1 }} of {{ currentQuestions.length }} · {{ currentQuestion?.category }}</span>
+                    </div>
+                    <h3 class="text-base sm:text-xl md:text-2xl font-medium tracking-tight text-[#1F1F1F] leading-snug">{{ currentQuestion?.prompt }}</h3>
+                    <div class="grid grid-cols-1 gap-2 sm:gap-2.5">
+                      <button type="button" v-for="opt in currentQuestion?.options" :key="opt.letter" :disabled="showFeedback" @click="selectOption(opt.letter)" :class="['md3e-option p-3 sm:p-3.5 font-medium flex items-center space-x-3 text-left border cursor-pointer', showFeedback && opt.letter === currentQuestion.correctLetter ? 'is-selected bg-[#C4EED0] border-[#146C2E] text-[#072711]' : '', showFeedback && selectedAnswerLetter === opt.letter && opt.letter !== currentQuestion.correctLetter ? 'is-selected bg-[#F9DEDC] border-[#B3261E] text-[#410E0B]' : '', !showFeedback && selectedAnswerLetter === opt.letter ? 'is-selected bg-[#D3E3FD] text-[#062E6F] border-[#0B57D0]' : '', !showFeedback && selectedAnswerLetter !== opt.letter ? 'bg-[#F8FAFD] lg:bg-white hover:bg-[#EDF2FA] text-[#1F1F1F] border-[#DADCE0]' : '']">
+                        <span :class="['md3e-option-badge w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center font-medium text-xs sm:text-sm shrink-0', showFeedback && opt.letter === currentQuestion.correctLetter ? 'bg-[#146C2E] text-white' : (selectedAnswerLetter === opt.letter && !showFeedback ? 'bg-[#0B57D0] text-white' : 'bg-[#E9EEF6] text-[#444746]')]">{{ opt.letter }}</span>
+                        <span class="text-xs sm:text-sm md:text-base font-normal leading-snug break-words">{{ opt.text }}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SECTIONS A, B, D & BONUS -->
+                <div v-else class="w-full flex flex-col justify-center items-center text-center space-y-3.5 sm:space-y-4">
+                  <div :class="['inline-flex items-center space-x-1.5 px-3 py-1 text-xs font-medium rounded-lg border', currentQuestion?.section === 'C2' ? 'bg-[#F3E8FD] text-[#4A4458] border-[#D0BCFF]' : 'bg-[#F0F4F9] lg:bg-white text-[#444746] border-[#E1E3E1]']">
+                    <span class="material-symbols-rounded text-sm" :class="currentQuestion?.section === 'C2' ? 'text-[#65558F]' : 'text-[#0B57D0]'">
+                      {{ currentQuestion?.section === 'C2' ? 'auto_awesome' : (currentQuestion?.section === 'A' ? 'biotech' : (currentQuestion?.section === 'B' ? 'vaccines' : 'edit_note')) }}
+                    </span>
+                    <span>question {{ currentQIndex + 1 }} of {{ currentQuestions.length }} · {{ currentQuestion?.category }} ({{ currentQuestion?.timeLimit }}s)</span>
+                  </div>
+
+                  <p v-if="currentQuestion?.section === 'D'" class="text-xs sm:text-sm font-medium text-[#B06000]">fix the underlined science mistake:</p>
+                  <p v-else-if="currentQuestion?.section === 'C2'" class="text-xs sm:text-sm font-medium text-[#65558F]">bonus question</p>
+
+                  <h3 class="text-base sm:text-xl md:text-2xl font-normal tracking-tight text-[#1F1F1F] leading-snug max-w-3xl px-1">
+                    <template v-if="currentQuestion?.underlinedWord">
+                      <span>{{ currentQuestion.beforeText }}</span>
+                      <span class="underline decoration-2 decoration-[#B06000] underline-offset-4 bg-[#FEF7E0] text-[#3D2200] px-1 rounded">{{ currentQuestion.underlinedWord }}</span>
+                      <span>{{ currentQuestion.afterText }}</span>
+                    </template>
+                    <template v-else>{{ currentQuestion?.prompt }}</template>
+                  </h3>
+
+                  <div class="w-full max-w-3xl grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 pt-1">
+                    <button type="button" v-for="opt in currentQuestion?.options" :key="opt.letter" :disabled="showFeedback" @click="selectOption(opt.letter)" :class="['md3e-option p-3 sm:p-4 font-medium flex items-center space-x-3 text-left border cursor-pointer', showFeedback && opt.letter === currentQuestion.correctLetter ? 'is-selected bg-[#C4EED0] border-[#146C2E] text-[#072711]' : '', showFeedback && selectedAnswerLetter === opt.letter && opt.letter !== currentQuestion.correctLetter ? 'is-selected bg-[#F9DEDC] border-[#B3261E] text-[#410E0B]' : '', !showFeedback && selectedAnswerLetter === opt.letter ? 'is-selected bg-[#D3E3FD] text-[#062E6F] border-[#0B57D0]' : '', !showFeedback && selectedAnswerLetter !== opt.letter ? 'bg-[#F8FAFD] lg:bg-white hover:bg-[#EDF2FA] text-[#1F1F1F] border-[#DADCE0]' : '']">
+                      <span :class="['md3e-option-badge w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center font-medium text-xs sm:text-sm shrink-0', showFeedback && opt.letter === currentQuestion.correctLetter ? 'bg-[#146C2E] text-white' : (selectedAnswerLetter === opt.letter && !showFeedback ? 'bg-[#0B57D0] text-white' : 'bg-[#E9EEF6] text-[#444746]')]">{{ opt.letter }}</span>
+                      <span class="text-xs sm:text-base font-normal leading-snug break-words">{{ opt.text }}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-0.5 max-w-md mx-auto w-full min-h-[50px] sm:min-h-[58px] flex items-center">
+                <button type="button" @click="handleActionClick(false)" :disabled="!canSubmit || showFeedback" class="md3e-btn w-full py-3.5 sm:py-4 font-medium text-sm sm:text-lg flex items-center justify-center space-x-2 bg-[#0B57D0] hover:bg-[#0842A0] text-white cursor-pointer" :class="[(!canSubmit || showFeedback) ? 'opacity-35 cursor-not-allowed pointer-events-none' : '']">
+                  <span>submit answer</span><span class="material-symbols-rounded text-xl">check</span>
+                </button>
+              </div>
+
+              <transition name="feedback-hud">
+                <div v-if="showFeedback" class="fixed inset-x-0 bottom-4 sm:bottom-6 z-40 px-3 sm:px-6 flex justify-center pointer-events-none">
+                  <div class="pointer-events-auto w-full max-w-2xl p-4 sm:p-5 rounded-2xl shadow-xl relative overflow-hidden border" :class="isLastAnswerCorrect ? 'bg-[#E6F4EA] border-[#137333]/40 text-[#072711]' : 'bg-[#FCE8E6] border-[#C5221F]/40 text-[#410E0B]'">
+                    <div class="flex items-center justify-center space-x-2 text-base sm:text-lg font-medium mb-1">
+                      <span class="material-symbols-rounded text-2xl" :class="isLastAnswerCorrect ? 'text-[#137333]' : 'text-[#C5221F]'">{{ isLastAnswerCorrect ? 'check_circle' : 'cancel' }}</span>
+                      <span>{{ isLastAnswerCorrect ? 'correct! (+11.1 pts)' : (timer === 0 ? "time's up! (0 pts)" : 'incorrect (0 pts)') }}</span>
+                    </div>
+                    <div class="text-sm sm:text-base font-normal mt-1 text-center">correct answer: <span class="font-medium underline ml-1">{{ feedbackCorrectAnswerText }}</span></div>
+                    <p v-if="feedbackExplanation" class="text-xs sm:text-sm opacity-85 font-normal text-center mt-1.5 pb-1 leading-snug">{{ feedbackExplanation }}</p>
+                    <div class="absolute bottom-0 left-0 right-0 h-1 bg-black/10">
+                      <div class="h-full w-full" :class="isLastAnswerCorrect ? 'bg-[#137333]' : 'bg-[#C5221F]'" :style="{ animation: `autoProceed ${feedbackDurationMs}ms linear forwards` }"></div>
+                    </div>
+                  </div>
+                </div>
+              </transition>
+            </div>
+
+            <!-- 4. RESULT SHOWCASE VIEW -->
+            <div v-else-if="currentPage === 'result'" key="result" v-animate-size="animatedScore" class="w-full max-w-3xl mx-auto flex flex-col justify-center my-auto py-2">
+              <div class="g-card lg:border-0 lg:shadow-none lg:bg-transparent rounded-[24px] overflow-hidden">
+                <div class="h-1.5 sm:h-2 w-full g-four-color-bar lg:rounded-full"></div>
+                <div class="p-5 sm:p-8 lg:p-2 lg:pt-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
+                  <div class="lg:col-span-6 space-y-4">
+                    <div class="space-y-2 text-left sm:text-center lg:text-left">
+                      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#E9EEF6] text-xs font-medium text-[#444746]">
+                        <span class="w-2 h-2 rounded-full bg-[#188038]"></span>
+                        <span>{{ currentDrawnTeam?.name }} · {{ currentQuestions.length }} rounds complete</span>
+                      </div>
+                      <div class="flex items-baseline sm:justify-center lg:justify-start gap-2 pt-1">
+                        <span class="text-5xl sm:text-7xl font-normal tracking-[-0.03em] text-[#1F1F1F] tabular-nums leading-none">{{ animatedScore }}</span>
+                        <span class="text-base sm:text-2xl font-normal text-[#5F6368]">/ 100 pts</span>
+                      </div>
+                    </div>
+                    <div class="w-full bg-[#E9EEF6] h-2 rounded-full overflow-hidden">
+                      <div class="h-full bg-[#188038] rounded-full transition-[width] duration-700" :style="{ width: `${Math.min(100, animatedScore)}%`, transitionTimingFunction: 'var(--md-spring-spatial-default)' }"></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+                      <div class="rounded-2xl bg-[#F0F4F9] p-3 border border-[#E1E3E1]"><div class="text-lg sm:text-2xl font-medium text-[#146C2E] tabular-nums">{{ correctCount }}/{{ currentQuestions.length }}</div><div class="text-[11px] sm:text-xs font-normal text-[#444746]">correct</div></div>
+                      <div class="rounded-2xl bg-[#F0F4F9] p-3 border border-[#E1E3E1]"><div class="text-lg sm:text-2xl font-medium text-[#1F1F1F] tabular-nums">{{ currentQuestions.length ? Math.round((correctCount / currentQuestions.length) * 100) : 0 }}%</div><div class="text-[11px] sm:text-xs font-normal text-[#444746]">accuracy</div></div>
+                      <div class="rounded-2xl bg-[#F0F4F9] p-3 border border-[#E1E3E1]"><div class="text-lg sm:text-2xl font-medium text-[#0B57D0] tabular-nums">{{ completedGroupIds.length }}/{{ teamData.length }}</div><div class="text-[11px] sm:text-xs font-normal text-[#444746]">groups done</div></div>
+                    </div>
+                  </div>
+                  <div class="lg:col-span-6 space-y-4">
+                    <div class="rounded-2xl bg-[#F8FAFD] border border-[#DADCE0] p-4 space-y-2.5">
+                      <div class="text-xs font-medium text-[#444746]">{{ currentDrawnTeam?.name }} roster</div>
+                      <div class="flex flex-wrap gap-1.5 sm:gap-2">
+                        <span v-for="member in currentDrawnTeam?.members" :key="member" class="px-2.5 py-1 rounded-lg bg-white border border-[#DADCE0] text-[11px] sm:text-xs font-normal text-[#1F1F1F]">{{ member }}</span>
+                      </div>
+                    </div>
+                    <div class="space-y-2.5">
+                      <button type="button" v-if="availableGroups.length === 0 && topUnresolvedTie" @click="startTiebreaker(topUnresolvedTie)" class="md3e-btn w-full py-3.5 sm:py-4 px-6 bg-[#65558F] hover:bg-[#4F378B] text-white font-medium text-sm sm:text-lg flex items-center justify-center space-x-2 cursor-pointer">
+                        <span class="material-symbols-rounded text-xl">bolt</span><span>play tiebreaker ({{ topUnresolvedTie.score }} pts)</span>
+                      </button>
+                      <button type="button" :disabled="isRoundActive" @click="startNewGame" class="md3e-btn w-full py-3.5 sm:py-4 px-6 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-medium text-sm sm:text-lg flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        <span>{{ availableGroups.length > 0 ? `draw ${availableGroups[0].name} players` : 'view final leaderboard' }}</span>
+                        <span class="material-symbols-rounded text-xl">{{ availableGroups.length > 0 ? 'arrow_forward' : 'leaderboard' }}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. TIEBREAKER SUDDEN-DEATH VIEW -->
+            <div v-else-if="currentPage === 'tiebreaker'" key="tiebreaker" class="w-full max-w-4xl mx-auto flex flex-col justify-center space-y-4 my-auto py-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center space-x-2.5">
+                  <span class="w-9 h-9 rounded-xl bg-[#E8DEF8] text-[#4A4458] border border-[#7F67BE]/50 flex items-center justify-center shrink-0">
+                    <span class="material-symbols-rounded text-xl">bolt</span>
+                  </span>
+                  <div>
+                    <div class="text-base sm:text-xl font-medium text-[#1F1F1F] tracking-tight">tiebreaker · round {{ tbState.round }}</div>
+                    <div class="text-xs text-[#5F6368]">tied at {{ tbState.targetScore }} pts · sudden death (15s)</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div v-if="tbState.phase === 'question'" :class="['flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-base font-medium tabular-nums border', tbState.timer <= 3 ? 'bg-[#F9DEDC] text-[#B3261E] border-[#B3261E] animate-bounce' : 'bg-[#F0F4F9] text-[#1F1F1F] border-[#DADCE0]']">
+                    <span class="material-symbols-rounded text-base sm:text-lg" :class="tbState.timer <= 3 ? 'text-[#B3261E]' : 'text-[#65558F]'">timer</span>
+                    <span>{{ tbState.timer }}s</span>
+                  </div>
+                  <button v-if="tbState.phase !== 'question'" type="button" @click="exitTiebreaker" class="md3e-chip px-3 py-1.5 bg-white hover:bg-[#E9EEF6] border border-[#DADCE0] text-xs font-medium text-[#444746] cursor-pointer">exit</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <div v-for="c in tbState.contenders" :key="c.groupName" :class="['px-3 py-2 rounded-xl border text-xs flex items-center gap-2 transition-colors', c.eliminated ? 'bg-[#F8F9FA] border-[#E1E3E1] text-[#80868B] opacity-60 line-through' : (tbCurrentContender?.groupName === c.groupName && (tbState.phase === 'intro' || tbState.phase === 'question') ? 'bg-[#F3E8FD] border-[#65558F] text-[#1F1F1F] font-medium' : 'bg-white border-[#DADCE0] text-[#1F1F1F]')]">
+                  <span>{{ c.groupName }}</span>
+                  <span v-if="c.totalMs > 0" class="text-[11px] text-[#5F6368] tabular-nums">({{ (c.totalMs / 1000).toFixed(1) }}s)</span>
+                </div>
+              </div>
+
+              <div v-if="tbState.phase === 'intro'" class="g-card rounded-[24px] p-6 sm:p-8 text-center space-y-5">
+                <div class="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-[#F3E8FD] text-xs font-medium text-[#4A4458] border border-[#D0BCFF]">
+                  <span>turn {{ tbState.activeTurnIdx + 1 }} of {{ tbActiveContenders.length }}</span>
+                </div>
+                <div class="space-y-2">
+                  <h2 class="text-2xl sm:text-4xl font-normal text-[#1F1F1F]">up next: <span class="font-medium">{{ tbCurrentContender?.groupName }}</span></h2>
+                  <p class="text-xs sm:text-sm text-[#5F6368] max-w-lg mx-auto">{{ tbCurrentContender?.members.join(', ') }}</p>
+                </div>
+                <div class="max-w-sm mx-auto pt-1">
+                  <button type="button" @click="beginTiebreakerTurn" class="md3e-btn w-full py-3.5 sm:py-4 bg-[#65558F] hover:bg-[#4F378B] text-white font-medium text-base sm:text-lg flex items-center justify-center space-x-2 cursor-pointer">
+                    <span>show 15s question</span><span class="material-symbols-rounded text-xl">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+
+              <div v-else-if="tbState.phase === 'question'" class="g-card rounded-[24px] p-5 sm:p-7 space-y-5 text-center relative">
+                <div class="inline-flex items-center space-x-1.5 px-3 py-1 bg-[#F3E8FD] text-[#4A4458] border border-[#D0BCFF] text-xs font-medium rounded-lg">
+                  <span class="material-symbols-rounded text-sm text-[#65558F]">bolt</span>
+                  <span>{{ tbCurrentContender?.groupName }} · tiebreaker question</span>
+                </div>
+                <h3 class="text-base sm:text-xl md:text-2xl font-normal text-[#1F1F1F] leading-snug max-w-2xl mx-auto">{{ tbState.currentQuestion?.prompt }}</h3>
+                <div class="w-full max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button type="button" v-for="opt in tbState.currentQuestion?.options" :key="opt.letter" :disabled="tbState.showFeedback" @click="selectTiebreakerOption(opt.letter)" :class="['md3e-option p-3.5 sm:p-4 font-medium flex items-center space-x-3 text-left border cursor-pointer', tbState.showFeedback && opt.letter === tbState.currentQuestion.correctLetter ? 'is-selected bg-[#C4EED0] border-[#146C2E] text-[#072711]' : '', tbState.showFeedback && tbState.selectedLetter === opt.letter && opt.letter !== tbState.currentQuestion.correctLetter ? 'is-selected bg-[#F9DEDC] border-[#B3261E] text-[#410E0B]' : '', !tbState.showFeedback && tbState.selectedLetter === opt.letter ? 'is-selected bg-[#E8DEF8] text-[#21005D] border-[#65558F]' : '', !tbState.showFeedback && tbState.selectedLetter !== opt.letter ? 'bg-[#F8FAFD] hover:bg-[#F3E8FD]/50 text-[#1F1F1F] border-[#DADCE0]' : '']">
+                    <span :class="['md3e-option-badge w-8 h-8 flex items-center justify-center font-medium text-xs sm:text-sm shrink-0', tbState.showFeedback && opt.letter === tbState.currentQuestion.correctLetter ? 'bg-[#146C2E] text-white' : (tbState.selectedLetter === opt.letter && !tbState.showFeedback ? 'bg-[#65558F] text-white' : 'bg-[#E9EEF6] text-[#444746]')]">{{ opt.letter }}</span>
+                    <span class="text-xs sm:text-base font-normal leading-snug">{{ opt.text }}</span>
+                  </button>
+                </div>
+                <div class="max-w-md mx-auto pt-1">
+                  <button type="button" :disabled="!tbState.selectedLetter || tbState.showFeedback" @click="submitTiebreakerAnswer(false)" class="md3e-btn w-full py-3.5 bg-[#65558F] hover:bg-[#4F378B] text-white font-medium text-sm sm:text-base cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">submit answer</button>
+                </div>
+                <div v-if="tbState.showFeedback" class="p-3.5 rounded-2xl border text-sm font-medium" :class="tbState.lastCorrect ? 'bg-[#E6F4EA] border-[#137333]/40 text-[#072711]' : 'bg-[#FCE8E6] border-[#C5221F]/40 text-[#410E0B]'">
+                  {{ tbState.lastCorrect ? `correct! (${(tbState.lastElapsedMs / 1000).toFixed(1)}s)` : `incorrect! answer: ${tbState.feedbackAnswerText}` }}
+                </div>
+              </div>
+
+              <div v-else-if="tbState.phase === 'roundResult'" class="g-card rounded-[24px] p-5 sm:p-7 space-y-5 text-center">
+                <h2 class="text-xl sm:text-2xl font-medium text-[#1F1F1F]">round {{ tbState.round }} still tied!</h2>
+                <div class="max-w-md mx-auto space-y-2 text-left">
+                  <div v-for="r in tbState.roundResults" :key="r.groupName" class="px-4 py-2.5 rounded-xl border flex items-center justify-between text-xs sm:text-sm" :class="r.correct ? 'bg-[#E6F4EA] border-[#137333]/30 text-[#072711]' : 'bg-[#FCE8E6] border-[#C5221F]/30 text-[#410E0B]'">
+                    <span class="font-medium">{{ r.groupName }}</span>
+                    <span class="tabular-nums">{{ r.correct ? 'correct' : 'wrong' }} · {{ (r.elapsedMs / 1000).toFixed(1) }}s</span>
+                  </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5 max-w-lg mx-auto">
+                  <button type="button" @click="nextTiebreakerRound" class="md3e-btn flex-1 py-3.5 px-5 bg-[#65558F] hover:bg-[#4F378B] text-white font-medium text-sm cursor-pointer">next sudden-death round</button>
+                  <button type="button" @click="resolveTiebreakerBySpeed" class="md3e-chip py-3 px-4 bg-[#E9EEF6] hover:bg-[#DDE3EA] text-[#1F1F1F] font-medium text-xs sm:text-sm cursor-pointer">break tie by fastest time</button>
+                </div>
+              </div>
+
+              <div v-else-if="tbState.phase === 'winner'" class="g-card rounded-[24px] overflow-hidden">
+                <div class="h-2 w-full g-four-color-bar"></div>
+                <div class="p-6 sm:p-8 text-center space-y-5">
+                  <div class="w-14 h-14 rounded-2xl bg-[#FEF7E0] border border-[#F9AB00]/50 text-[#B06000] flex items-center justify-center mx-auto">
+                    <span class="material-symbols-rounded text-3xl">emoji_events</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="text-xs font-medium text-[#65558F]">tiebreaker complete ({{ tbState.targetScore }} pts)</div>
+                    <h2 class="text-2xl sm:text-4xl font-medium text-[#1F1F1F]">{{ tbState.winnerGroupName }} wins!</h2>
+                  </div>
+                  <div class="flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto pt-1">
+                    <button v-if="topUnresolvedTie" type="button" @click="startTiebreaker(topUnresolvedTie)" class="md3e-btn flex-1 py-3.5 px-5 bg-[#65558F] hover:bg-[#4F378B] text-white font-medium text-sm cursor-pointer">next tie ({{ topUnresolvedTie.score }} pts)</button>
+                    <button type="button" @click="exitTiebreaker(); showHistory = true;" class="md3e-btn flex-1 py-3.5 px-5 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-medium text-sm cursor-pointer">view leaderboard</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </transition>
+        </main>
+
+        <footer class="py-2.5 px-4 flex items-center justify-center gap-1.5 text-xs font-normal text-[#5F6368] text-center">
+          <span>note: just tikam-tikam sahaja bro</span>
+        </footer>
+      </div>
+
+    </div>
+
+    <!-- RULES MODAL -->
+    <transition name="dialog" :duration="{ enter: 380, leave: 260 }" @after-leave="resetSheetDrag">
+      <div v-if="showRules" @click.self="closeSheet('rules')" :style="getBackdropStyle('rules')" :class="['sheet-modal fixed inset-0 overflow-hidden flex items-end sm:items-center justify-center sm:p-6 z-50', { 'is-drag-closing': sheetDrag.target === 'rules' && sheetDrag.closing }]">
+        <div @touchstart="onSheetTouchStart($event, 'rules')" @touchmove="onSheetTouchMove($event)" @touchend="onSheetTouchEnd" @touchcancel="onSheetTouchEnd" @mousedown="onSheetMouseDown($event, 'rules')" :style="getSheetStyle('rules')" class="dialog-content g-modal rounded-t-[28px] rounded-b-none sm:rounded-[28px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-7 max-w-md w-full space-y-4 sm:space-y-5">
+          <div class="w-10 h-1.5 rounded-full bg-[#C4C7C5] mx-auto sm:hidden touch-none cursor-grab active:cursor-grabbing"></div>
+          <div class="flex items-center space-x-3 text-[#1F1F1F]">
+            <span class="material-symbols-rounded text-2xl text-[#0B57D0]">menu_book</span>
+            <h3 class="font-medium text-xl sm:text-2xl text-[#1F1F1F] tracking-tight">game rules</h3>
+          </div>
+          <ul class="text-xs sm:text-sm text-[#444746] space-y-3 leading-relaxed font-normal">
+            <li class="flex items-start space-x-2.5"><span class="material-symbols-rounded text-[#146C2E] text-lg shrink-0">check_circle</span><span>{{ teamData.length }} {{ teamData.length === 1 ? 'group plays' : 'groups play' }} in order (group 1 → {{ teamData.length }}), with present players from 2 hijau drawn at random (excluding absentees from e-datang).</span></li>
+            <li class="flex items-start space-x-2.5"><span class="material-symbols-rounded text-[#0B57D0] text-lg shrink-0">groups</span><span>auto group sizing targets ~3 members per group based on present students (e.g. 29 present → 10 groups, 27 → 9 groups). adjustable anytime before starting.</span></li>
+            <li class="flex items-start space-x-2.5"><span class="material-symbols-rounded text-[#146C2E] text-lg shrink-0">check_circle</span><span>every group (up to 12 groups) gets 9 unique form 2 science questions with zero repeats across groups (100 pts full score).</span></li>
+            <li class="flex items-start space-x-2.5"><span class="material-symbols-rounded text-[#B06000] text-lg shrink-0">schedule</span><span>{{ teamData.length >= 4 ? 2 : 1 }} random "unlucky" {{ teamData.length >= 4 ? 'groups get' : 'group gets' }} section c (reading case study) with a 1:30 total timer.</span></li>
+            <li class="flex items-start space-x-2.5"><span class="material-symbols-rounded text-[#65558F] text-lg shrink-0">auto_awesome</span><span>timers: section a &amp; d = 15s, section b = 20s, section c = 1:30 total, bonus = 30s, tiebreaker = 15s.</span></li>
+          </ul>
+          <div class="flex justify-end pt-1">
+            <button type="button" @click="closeSheet('rules')" class="md3e-btn w-full sm:w-auto px-6 py-2.5 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-medium text-sm cursor-pointer">got it!</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- LEADERBOARD MODAL -->
+    <transition name="dialog" :duration="{ enter: 380, leave: 260 }" @after-leave="resetSheetDrag">
+      <div v-if="showHistory" @click.self="closeSheet('history')" :style="getBackdropStyle('history')" :class="['sheet-modal fixed inset-0 overflow-hidden flex items-end sm:items-center justify-center sm:p-6 z-50', { 'is-drag-closing': sheetDrag.target === 'history' && sheetDrag.closing }]">
+        <div v-animate-size="[historySortBy, sortedHistory.length]" @touchstart="onSheetTouchStart($event, 'history')" @touchmove="onSheetTouchMove($event)" @touchend="onSheetTouchEnd" @touchcancel="onSheetTouchEnd" @mousedown="onSheetMouseDown($event, 'history')" :style="getSheetStyle('history')" class="dialog-content g-modal rounded-t-[28px] rounded-b-none sm:rounded-[28px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 max-w-xl w-full space-y-4">
+          <div class="w-10 h-1.5 rounded-full bg-[#C4C7C5] mx-auto sm:hidden touch-none cursor-grab active:cursor-grabbing"></div>
+
+          <div class="flex items-center justify-between gap-3 min-w-0">
+            <div class="flex items-center space-x-2.5 text-[#1F1F1F] min-w-0">
+              <span class="material-symbols-rounded text-2xl text-[#0B57D0] shrink-0">leaderboard</span>
+              <h3 class="font-medium text-lg sm:text-xl text-[#1F1F1F] tracking-tight truncate">leaderboard &amp; history</h3>
+            </div>
+            <span class="text-xs font-medium text-[#001D35] px-3 py-1 bg-[#C2E7FF] rounded-full whitespace-nowrap shrink-0 leading-none">{{ gameHistory.length }} / {{ teamData.length }} played</span>
+          </div>
+
+          <div v-if="topUnresolvedTie" class="rounded-2xl bg-[#F3E8FD] border border-[#7F67BE]/40 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="text-xs text-[#1F1F1F]">
+              <span class="font-medium">tie at {{ topUnresolvedTie.score }} pts:</span>
+              {{ topUnresolvedTie.groups.map(g => g.groupName).join(', ') }}
+            </div>
+            <button type="button" @click="startTiebreaker(topUnresolvedTie)" class="md3e-chip px-3 py-1.5 bg-[#65558F] hover:bg-[#4F378B] text-white text-xs font-medium shrink-0 cursor-pointer">tiebreaker</button>
+          </div>
+
+          <div class="flex items-center rounded-full border border-[#747775] overflow-hidden text-xs sm:text-sm font-medium">
+            <button type="button" @click="historySortBy = 'time'" :class="['md3e-seg-btn flex-1 py-2 px-3 flex items-center justify-center space-x-1.5 border-r border-[#747775] cursor-pointer', historySortBy === 'time' ? 'bg-[#C2E7FF] text-[#001D35]' : 'bg-white text-[#1F1F1F] hover:bg-[#F0F4F9]']">
+              <span v-if="historySortBy === 'time'" class="material-symbols-rounded text-base">check</span>
+              <span v-else class="material-symbols-rounded text-base">schedule</span>
+              <span>recent</span>
+            </button>
+            <button type="button" @click="historySortBy = 'score'" :class="['md3e-seg-btn flex-1 py-2 px-3 flex items-center justify-center space-x-1.5 cursor-pointer', historySortBy === 'score' ? 'bg-[#C2E7FF] text-[#001D35]' : 'bg-white text-[#1F1F1F] hover:bg-[#F0F4F9]']">
+              <span v-if="historySortBy === 'score'" class="material-symbols-rounded text-base">check</span>
+              <span v-else class="material-symbols-rounded text-base">leaderboard</span>
+              <span>highest score</span>
+            </button>
+          </div>
+
+          <div class="max-h-[48vh] sm:max-h-[52vh] overflow-y-auto space-y-2.5 pr-1 custom-scrollbar">
+            <div v-if="sortedHistory.length === 0" class="text-center py-8 text-sm text-[#5F6368] font-normal">no games played yet!</div>
+            <div v-for="(item, idx) in sortedHistory" :key="item.timestamp || idx" class="p-4 bg-[#F8FAFD] rounded-2xl border border-[#DADCE0] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-2.5 min-w-0">
+                  <span v-if="historySortBy === 'score'" :class="['w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs font-medium shrink-0', idx === 0 ? 'bg-[#FBBC04] text-[#3D2200]' : (idx === 1 ? 'bg-[#DADCE0] text-[#1F1F1F]' : (idx === 2 ? 'bg-[#E8DEF8] text-[#4A4458]' : 'bg-[#E9EEF6] text-[#444746]'))]">#{{ idx + 1 }}</span>
+                  <div class="flex items-center flex-wrap gap-1.5 min-w-0">
+                    <span class="font-medium text-[#1F1F1F] text-sm sm:text-base leading-tight">{{ item.groupName }}</span>
+                    <span class="text-xs text-[#5F6368] font-normal">{{ item.date }}</span>
+                    <span v-if="item.tiebreakBadge" :class="['text-[10px] font-medium px-2 py-0.5 rounded-full', item.tiebreakBadge === 'tb winner' ? 'bg-[#C4EED0] text-[#072711]' : 'bg-[#E9EEF6] text-[#444746]']">{{ item.tiebreakBadge }}</span>
+                  </div>
+                </div>
+                <div class="text-right shrink-0 flex items-baseline gap-2">
+                  <span class="text-xs text-[#146C2E] font-medium">{{ item.correctCount }}/{{ item.totalQuestions || 9 }}</span>
+                  <span class="font-medium text-[#1F1F1F] text-sm sm:text-lg tabular-nums">{{ item.score }} <span class="text-xs font-normal text-[#5F6368]">pts</span></span>
+                </div>
+              </div>
+              <div v-if="getMembersListForHistory(item).length > 0" class="flex flex-wrap gap-1.5 pt-2 border-t border-[#DADCE0]">
+                <span v-for="member in getMembersListForHistory(item)" :key="member" class="px-2 py-0.5 rounded-md bg-white border border-[#DADCE0] text-[11px] sm:text-xs font-normal text-[#444746]">{{ member }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2.5 pt-2 border-t border-[#DADCE0]">
+            <button type="button" @click="promptClearHistory" :disabled="gameHistory.length === 0 && completedGroupIds.length === 0 && !drawnGroupId" class="md3e-chip px-4 py-2.5 text-[#B3261E] hover:bg-[#FCE8E6] font-medium text-xs sm:text-sm disabled:opacity-35 flex items-center space-x-1.5 cursor-pointer">
+              <span class="material-symbols-rounded text-base">delete</span><span>remove history</span>
+            </button>
+            <button type="button" @click="closeSheet('history')" class="md3e-btn px-6 py-2.5 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-medium text-xs sm:text-sm cursor-pointer">close</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- E-DATANG SYNC MODAL -->
+    <transition name="dialog" :duration="{ enter: 380, leave: 260 }" @after-leave="resetSheetDrag">
+      <div v-if="showEdatangModal" @click.self="closeSheet('edatang')" :style="getBackdropStyle('edatang')" :class="['sheet-modal fixed inset-0 overflow-hidden flex items-end sm:items-center justify-center sm:p-6 z-50', { 'is-drag-closing': sheetDrag.target === 'edatang' && sheetDrag.closing }]">
+        <div @touchstart="onSheetTouchStart($event, 'edatang')" @touchmove="onSheetTouchMove($event)" @touchend="onSheetTouchEnd" @touchcancel="onSheetTouchEnd" @mousedown="onSheetMouseDown($event, 'edatang')" :style="getSheetStyle('edatang')" class="dialog-content g-modal rounded-t-[28px] rounded-b-none sm:rounded-[28px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 max-w-md w-full space-y-4">
+          <div class="w-10 h-1.5 rounded-full bg-[#C4C7C5] mx-auto sm:hidden touch-none cursor-grab active:cursor-grabbing"></div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2.5 text-[#1F1F1F]">
+              <span class="material-symbols-rounded text-2xl text-[#0B57D0]">fact_check</span>
+              <h3 class="font-medium text-lg sm:text-xl text-[#1F1F1F] tracking-tight">e-datang sync</h3>
+            </div>
+            <button type="button" @click="closeSheet('edatang')" class="text-xs font-medium text-[#5F6368] hover:text-[#1F1F1F] cursor-pointer">cancel</button>
+          </div>
+          <div class="rounded-2xl bg-[#F0F4F9] border border-[#E1E3E1] p-3 space-y-1">
+            <label class="text-[11px] font-medium text-[#5F6368] block">attendance date (yyyy-mm-dd)</label>
+            <input type="text" v-model="edatangDateInput" placeholder="e.g. 2026-12-02" class="w-full bg-transparent text-sm sm:text-base font-medium text-[#1F1F1F] outline-none select-text" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" @click="setEdatangDateQuick('today')" class="md3e-chip py-2 bg-[#F8FAFD] hover:bg-[#E9EEF6] border border-[#DADCE0] text-xs font-medium text-[#1F1F1F] cursor-pointer">today</button>
+            <button type="button" @click="setEdatangDateQuick('yesterday')" class="md3e-chip py-2 bg-[#F8FAFD] hover:bg-[#E9EEF6] border border-[#DADCE0] text-xs font-medium text-[#1F1F1F] cursor-pointer">yesterday</button>
+            <button type="button" @click="setEdatangDateQuick('before_yesterday')" class="md3e-chip py-2 bg-[#F8FAFD] hover:bg-[#E9EEF6] border border-[#DADCE0] text-xs font-medium text-[#1F1F1F] cursor-pointer">2 days ago</button>
+          </div>
+          <div class="rounded-2xl bg-[#F8FAFD] border border-[#DADCE0] p-3 text-xs text-[#444746] leading-relaxed">
+            uses <span class="font-medium text-[#1F1F1F]">/api/proxy</span> (vercel rewrite) with allorigins fallback to detect 2 hijau absentees.
+          </div>
+          <div class="space-y-2">
+            <button type="button" @click="syncAttendanceForInputDate" class="md3e-btn w-full py-3 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-medium text-sm cursor-pointer">sync now</button>
+            <button type="button" @click="closeSheet('edatang'); openSelectAbsentModal();" class="md3e-chip w-full py-2.5 bg-[#E9EEF6] hover:bg-[#DDE3EA] text-[#1F1F1F] font-medium text-xs sm:text-sm cursor-pointer">manage / select absentees manually</button>
+            <button type="button" @click="showPasteJsonBox = !showPasteJsonBox" class="md3e-chip w-full py-2.5 bg-white hover:bg-[#F0F4F9] border border-[#DADCE0] text-[#444746] font-medium text-xs sm:text-sm cursor-pointer">paste attendance json manually</button>
+          </div>
+          <div v-if="showPasteJsonBox" class="space-y-2 pt-1">
+            <textarea v-model="pastedJsonText" placeholder="paste json array here..." class="w-full h-28 rounded-xl border border-[#DADCE0] bg-[#F8FAFD] p-3 text-xs text-[#1F1F1F] outline-none resize-none select-text"></textarea>
+            <button type="button" @click="applyPastedAttendanceJson" class="md3e-btn w-full py-2.5 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-medium text-xs sm:text-sm cursor-pointer">apply pasted json</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- SELECT ABSENTEES MODAL -->
+    <transition name="dialog" :duration="{ enter: 380, leave: 260 }" @after-leave="resetSheetDrag">
+      <div v-if="showSelectAbsentModal" @click.self="closeSheet('absent')" :style="getBackdropStyle('absent')" :class="['sheet-modal fixed inset-0 overflow-hidden flex items-end sm:items-center justify-center sm:p-6 z-50', { 'is-drag-closing': sheetDrag.target === 'absent' && sheetDrag.closing }]">
+        <div @touchstart="onSheetTouchStart($event, 'absent')" @touchmove="onSheetTouchMove($event)" @touchend="onSheetTouchEnd" @touchcancel="onSheetTouchEnd" @mousedown="onSheetMouseDown($event, 'absent')" :style="getSheetStyle('absent')" class="dialog-content g-modal rounded-t-[28px] rounded-b-none sm:rounded-[28px] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 max-w-lg w-full space-y-3.5">
+          <div class="w-10 h-1.5 rounded-full bg-[#C4C7C5] mx-auto sm:hidden touch-none cursor-grab active:cursor-grabbing"></div>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-medium text-lg sm:text-xl text-[#1F1F1F] tracking-tight">select absentees (2 hijau)</h3>
+            <span class="text-xs font-medium text-[#001D35] px-2.5 py-1 bg-[#C2E7FF] rounded-full">{{ tempSelectedAbsentees.length }} absent · {{ previewGroupCount }} {{ previewGroupCount === 1 ? 'group' : 'groups' }}</span>
+          </div>
+          <input type="text" v-model="absentSearchQuery" placeholder="search student name..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DADCE0] bg-[#F8FAFD] text-xs sm:text-sm text-[#1F1F1F] outline-none focus:border-[#0B57D0] select-text" />
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex gap-1.5">
+              <button type="button" @click="absentFilterTab = 'all'" :class="['md3e-chip px-3 py-1 text-xs font-medium cursor-pointer', absentFilterTab === 'all' ? 'bg-[#0B57D0] text-white' : 'bg-[#E9EEF6] text-[#444746]']">all</button>
+              <button type="button" @click="absentFilterTab = 'absent'" :class="['md3e-chip px-3 py-1 text-xs font-medium cursor-pointer', absentFilterTab === 'absent' ? 'bg-[#0B57D0] text-white' : 'bg-[#E9EEF6] text-[#444746]']">absent</button>
+              <button type="button" @click="absentFilterTab = 'present'" :class="['md3e-chip px-3 py-1 text-xs font-medium cursor-pointer', absentFilterTab === 'present' ? 'bg-[#0B57D0] text-white' : 'bg-[#E9EEF6] text-[#444746]']">present</button>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" @click="tempSelectedAbsentees = []" class="md3e-chip px-2.5 py-1 bg-[#F8FAFD] border border-[#DADCE0] text-[11px] font-medium text-[#444746] cursor-pointer">mark all present</button>
+              <button type="button" @click="resetTempAbsentToEdatang" class="md3e-chip px-2.5 py-1 bg-[#F8FAFD] border border-[#DADCE0] text-[11px] font-medium text-[#444746] cursor-pointer">reset e-datang</button>
+            </div>
+          </div>
+          <div class="max-h-[42vh] overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+            <div v-if="filteredAbsentList.length === 0" class="text-center py-6 text-xs sm:text-sm text-[#5F6368]">no students found.</div>
+            <button type="button" v-for="name in filteredAbsentList" :key="name" @click="toggleTempAbsent(name)" :class="['w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between text-left cursor-pointer transition-colors', tempSelectedAbsentees.includes(name) ? 'bg-[#D3E3FD]/60 border-[#0B57D0]' : 'bg-[#F8FAFD] hover:bg-[#EDF2FA] border-[#DADCE0]']">
+              <div>
+                <div class="text-xs sm:text-sm font-medium text-[#1F1F1F]">{{ name }}</div>
+                <div class="text-[11px]" :class="tempSelectedAbsentees.includes(name) ? 'text-[#0B57D0] font-medium' : 'text-[#5F6368]'">{{ tempSelectedAbsentees.includes(name) ? 'absent (excluded from roll list)' : 'present (in roll list)' }}</div>
+              </div>
+              <span :class="['w-5 h-5 rounded-md border flex items-center justify-center shrink-0', tempSelectedAbsentees.includes(name) ? 'bg-[#0B57D0] border-[#0B57D0] text-white' : 'bg-white border-[#747775]']">
+                <span v-if="tempSelectedAbsentees.includes(name)" class="material-symbols-rounded text-sm">check</span>
+              </span>
+            </button>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1 border-t border-[#DADCE0]">
+            <button type="button" @click="closeSheet('absent')" class="md3e-chip px-4 py-2 text-[#444746] hover:bg-[#E9EEF6] font-medium text-xs sm:text-sm cursor-pointer">cancel</button>
+            <button type="button" @click="applySelectedAbsentees" class="md3e-btn px-6 py-2 bg-[#0B57D0] hover:bg-[#0842A0] text-white font-medium text-xs sm:text-sm cursor-pointer">apply</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- CONFIRM REMOVE HISTORY DIALOG -->
+    <transition name="dialog">
+      <div v-if="showConfirmDialog" @click.self="showConfirmDialog = false" class="alert-modal fixed inset-0 flex items-center justify-center p-4 sm:p-6 z-50">
+        <div class="dialog-content g-modal rounded-[28px] p-6 max-w-sm w-full space-y-4">
+          <div class="flex flex-col items-center text-center space-y-2">
+            <span class="material-symbols-rounded text-3xl text-[#B3261E]">delete_forever</span>
+            <h3 class="font-medium text-xl text-[#1F1F1F] tracking-tight">remove history?</h3>
+            <p class="text-xs sm:text-sm text-[#444746] leading-relaxed font-normal">this will clear all saved scores, reshuffle section c &amp; bonus questions, restore all groups, and reset the student pool.</p>
+          </div>
+          <div class="flex justify-end space-x-2 pt-2">
+            <button type="button" @click="showConfirmDialog = false" class="md3e-chip px-4 py-2.5 text-[#0B57D0] hover:bg-[#EDF2FA] font-medium text-sm cursor-pointer">cancel</button>
+            <button type="button" @click="confirmRemoveHistory" class="md3e-btn px-5 py-2.5 bg-[#B3261E] hover:bg-[#8C1D18] text-white font-medium text-sm cursor-pointer">remove</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, computed, onMounted } = Vue;
+
+    function cloneDep(val) { return Array.isArray(val) ? val.slice() : val; }
+    function depsEqual(a, b) {
+      if (a === b) return true;
+      if (Array.isArray(a) && Array.isArray(b)) {
+        if (a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) return false; }
+        return true;
+      }
+      return false;
+    }
+    function runSizeAnimation(el) {
+      if (!el || !el._animateSizeOpts) return;
+      const opts = el._animateSizeOpts;
+      const currentVisual = el._preSize || el._lastSize;
+      el._preSize = null;
+      if (!currentVisual || (currentVisual.width === 0 && currentVisual.height === 0)) {
+        const r = el.getBoundingClientRect();
+        el._lastSize = { width: r.width, height: r.height };
+        return;
+      }
+      const prevAnim = el._sizeAnim;
+      const liveRect = prevAnim ? el.getBoundingClientRect() : currentVisual;
+      if (prevAnim) { prevAnim.cancel(); el._sizeAnim = null; }
+      const toRect = el.getBoundingClientRect();
+      const fromW = liveRect.width, fromH = liveRect.height, toW = toRect.width, toH = toRect.height;
+      const animH = opts.height && Math.abs(toH - fromH) > 1.5 && fromH > 0 && toH > 0;
+      const animW = opts.width && Math.abs(toW - fromW) > 1.5 && fromW > 0 && toW > 0;
+      el._lastSize = { width: toW, height: toH };
+      if (!animH && !animW) return;
+      const kfFrom = { overflow: 'hidden' }, kfTo = { overflow: 'hidden' };
+      if (animH) { kfFrom.height = `${fromH}px`; kfTo.height = `${toH}px`; }
+      if (animW) { kfFrom.width = `${fromW}px`; kfTo.width = `${toW}px`; }
+      const anim = el.animate([kfFrom, kfTo], { duration: opts.fast ? 320 : 420, easing: 'cubic-bezier(0.38, 1.21, 0.22, 1.00)' });
+      el._sizeAnim = anim;
+      anim.onfinish = () => { if (el._sizeAnim === anim) { el._sizeAnim = null; const s = el.getBoundingClientRect(); el._lastSize = { width: s.width, height: s.height }; } };
+    }
+    const animateSizeDirective = {
+      mounted(el, b) {
+        el._animateSizeOpts = { width: b.modifiers.width || b.modifiers.both || false, height: !b.modifiers.width || b.modifiers.both || false, fast: b.modifiers.fast || false };
+        el._lastWatchedDep = cloneDep(b.value);
+        const r = el.getBoundingClientRect(); el._lastSize = { width: r.width, height: r.height };
+      },
+      beforeUpdate(el, b) {
+        if (b.value !== undefined && depsEqual(b.value, el._lastWatchedDep)) return;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 || r.height > 0) el._preSize = { width: r.width, height: r.height };
+      },
+      updated(el, b) {
+        if (b.value !== undefined && depsEqual(b.value, el._lastWatchedDep)) return;
+        el._lastWatchedDep = cloneDep(b.value);
+        el._animateSizeOpts = { width: b.modifiers.width || b.modifiers.both || false, height: !b.modifiers.width || b.modifiers.both || false, fast: b.modifiers.fast || false };
+        runSizeAnimation(el);
+      },
+      unmounted(el) { if (el._sizeAnim) { el._sizeAnim.cancel(); el._sizeAnim = null; } }
+    };
+
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTick() {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(850, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.05);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+      } catch (e) {}
+    }
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
+      return copy;
+    }
+    function padDateStr(dateStr) {
+      const p = dateStr.split('-');
+      return p.length === 3 ? `${p[0]}-${p[1].padStart(2, '0')}-${p[2].padStart(2, '0')}` : dateStr;
+    }
+    function getRelativeDateStr(daysAgo = 0) {
+      const d = new Date(); d.setDate(d.getDate() - daysAgo);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function formatHumanDate(dateStr) {
+      try {
+        const p = dateStr.split('-');
+        return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toLowerCase();
+      } catch (e) { return dateStr; }
+    }
+    function normalizeCleanString(str) { return (str || "").toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+    function computeAutoGroupCount(presentCnt) { return Math.max(1, Math.min(12, Math.round(Math.max(1, presentCnt) / 3))); }
+
+    const app = createApp({
+      setup() {
+        const currentPage = ref('main');
+        const showRules = ref(false);
+        const showHistory = ref(false);
+        const showConfirmDialog = ref(false);
+        const showEdatangModal = ref(false);
+        const showSelectAbsentModal = ref(false);
+        const slotsCompleted = ref(false);
+        const isRoundActive = computed(() => currentPage.value === 'picker' || currentPage.value === 'quiz' || currentPage.value === 'tiebreaker');
+
+        const drawnGroupId = ref(null);
+        const completedGroupIds = ref([]);
+        const manualGroupCount = ref(null);
+
+        const currentQIndex = ref(0);
+        const selectedAnswerLetter = ref('');
+        const showFeedback = ref(false);
+        const isLastAnswerCorrect = ref(false);
+        const feedbackCorrectAnswerText = ref('');
+        const feedbackExplanation = ref('');
+        const feedbackDurationMs = ref(2000);
+        const totalScore = ref(0);
+        const animatedScore = ref(0);
+        const correctCount = ref(0);
+        const timer = ref(15);
+        let timerInterval = null;
+        const feedbackTimeout = ref(null);
+
+        const toastMessage = ref('');
+        let toastTimer = null;
+        const showToast = (msg) => { toastMessage.value = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastMessage.value = ''; }, 3200); };
+
+        const sheetDrag = reactive({ active: false, dragging: false, closing: false, target: null, startY: 0, offsetY: 0, startTime: 0 });
+        let snapBackTimer = null, lastTouchTime = 0;
+
+        const resetSheetDrag = () => { clearTimeout(snapBackTimer); sheetDrag.active = false; sheetDrag.dragging = false; sheetDrag.closing = false; sheetDrag.target = null; sheetDrag.offsetY = 0; };
+        const closeSheet = (targetName) => {
+          resetSheetDrag();
+          if (targetName === 'rules') showRules.value = false;
+          if (targetName === 'history') showHistory.value = false;
+          if (targetName === 'edatang') showEdatangModal.value = false;
+          if (targetName === 'absent') showSelectAbsentModal.value = false;
+        };
+        const onSheetTouchStart = (e, targetName) => {
+          if (window.innerWidth >= 640 || !e.touches?.[0]) return;
+          lastTouchTime = Date.now();
+          if (e.target.closest('button, a, input, select, textarea')) return;
+          const scroller = e.target.closest('.custom-scrollbar');
+          if (scroller && scroller.scrollTop > 0) return;
+          clearTimeout(snapBackTimer);
+          sheetDrag.active = true; sheetDrag.dragging = false; sheetDrag.closing = false; sheetDrag.target = targetName; sheetDrag.startY = e.touches[0].clientY; sheetDrag.offsetY = 0; sheetDrag.startTime = Date.now();
+        };
+        const onSheetTouchMove = (e) => {
+          if (!sheetDrag.active || !e.touches?.[0]) return;
+          const dy = e.touches[0].clientY - sheetDrag.startY;
+          if (!sheetDrag.dragging) { if (dy < -4) { resetSheetDrag(); return; } if (dy > 6) { sheetDrag.dragging = true; } else return; }
+          if (dy > 0) { if (e.cancelable) e.preventDefault(); sheetDrag.offsetY = dy; } else sheetDrag.offsetY = 0;
+        };
+        const onSheetTouchEnd = () => {
+          lastTouchTime = Date.now();
+          if (!sheetDrag.active) return;
+          if (!sheetDrag.dragging) { resetSheetDrag(); return; }
+          const velocity = sheetDrag.offsetY / Math.max(1, Date.now() - sheetDrag.startTime);
+          const shouldClose = sheetDrag.offsetY > 90 || (sheetDrag.offsetY > 35 && velocity > 0.45);
+          const targetName = sheetDrag.target;
+          sheetDrag.active = false; sheetDrag.dragging = false;
+          if (shouldClose) {
+            sheetDrag.closing = true;
+            if (targetName === 'rules') showRules.value = false;
+            if (targetName === 'history') showHistory.value = false;
+            if (targetName === 'edatang') showEdatangModal.value = false;
+            if (targetName === 'absent') showSelectAbsentModal.value = false;
+          } else {
+            sheetDrag.offsetY = 0;
+            snapBackTimer = setTimeout(() => { if (!sheetDrag.active) sheetDrag.target = null; }, 320);
+          }
+        };
+        const onSheetMouseDown = (e, targetName) => {
+          if (window.innerWidth >= 640 || e.button !== 0) return;
+          if (Date.now() - lastTouchTime < 600) return;
+          if (window.matchMedia && !window.matchMedia('(pointer: fine)').matches) return;
+          if (e.target.closest('button, a, input, textarea, .custom-scrollbar')) return;
+          clearTimeout(snapBackTimer);
+          sheetDrag.active = true; sheetDrag.dragging = false; sheetDrag.closing = false; sheetDrag.target = targetName; sheetDrag.startY = e.clientY; sheetDrag.offsetY = 0; sheetDrag.startTime = Date.now();
+          const onMove = (ev) => { const dy = ev.clientY - sheetDrag.startY; if (!sheetDrag.dragging && dy > 6) sheetDrag.dragging = true; if (sheetDrag.dragging) sheetDrag.offsetY = dy > 0 ? dy : 0; };
+          const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); onSheetTouchEnd(); };
+          window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+        };
+        const getBackdropStyle = (targetName) => {
+          if (typeof window !== 'undefined' && window.innerWidth >= 640) return {};
+          if (sheetDrag.target === targetName && sheetDrag.active && sheetDrag.dragging) {
+            const alpha = Math.max(0, 0.42 * (1 - sheetDrag.offsetY / 360));
+            return { backgroundColor: `rgba(0, 0, 0, ${alpha.toFixed(3)})`, transition: 'none' };
+          }
+          return {};
+        };
+        const getSheetStyle = (targetName) => {
+          if (typeof window !== 'undefined' && window.innerWidth >= 640) return {};
+          if (sheetDrag.target !== targetName) return {};
+          if (sheetDrag.active && sheetDrag.dragging) return { transform: `translate3d(0, ${sheetDrag.offsetY}px, 0)`, transition: 'none' };
+          if (sheetDrag.closing) return { transform: 'translate3d(0, 100%, 0)', transition: 'transform 240ms cubic-bezier(0.32, 0.72, 0, 1)' };
+          if (!sheetDrag.active) return { transform: 'translate3d(0, 0, 0)', transition: 'transform 320ms cubic-bezier(0.32, 0.72, 0, 1)' };
+          return {};
+        };
+
+        const gameHistory = ref([]);
+        const historySortBy = ref('time');
+
+        const allStudentNames = [
+          "ALOYSIUS NG YU YI", "ALVIN TANG ZHENG HAO", "CLEMENT SEAH JI WEN", "ELVIS LOW YI HAO",
+          "GAVIN CHUA WEN JIE", "GUI CEN EN", "JEREMY TAN WEI REN", "JONATHAN ONG KAH FATT",
+          "JOSEPH LIM", "KINGSTON GOH QI HAO", "LAM YU YANG", "LEXUS KUEK CHEN XIAN",
+          "LIM JIA QING", "LOO CHIN SIANG", "LOUIS NG WEI SOONG", "NG JING KAI",
+          "NG YU JIN", "ONG ZHI XIAN", "PANG MIN ZE", "RAYSON BANG WEI XIANG",
+          "RYAN CHOK ZI INN", "SHADEESHAN A/L KATHIRAVAN", "TAN GUAN HAN", "TAN YONG XI",
+          "TAN YU ZHONG", "TAY KIM YAW", "WEE KER SHENG", "XANXUS TAI WEI XUAN", "YEOW JIA WEI"
+        ];
+
+        const remainingStudents = ref([...allStudentNames]);
+        const remainingStudentsCount = computed(() => remainingStudents.value.length);
+        const teamData = reactive([]);
+        const availableGroups = computed(() => teamData.filter(g => !completedGroupIds.value.includes(g.id)));
+
+        const questionsLoaded = ref(false);
+        const readingPassages = ref([]);
+        const sectionAQuestions = ref([]);
+        const sectionBQuestions = ref([]);
+        const sectionDQuestions = ref([]);
+        const c2AdvancedQuestions = ref([]);
+        const tiebreakerQuestions = ref([]);
+
+        async function loadQuestionsBank() {
+          const res = await fetch('./questions.json', { cache: 'no-cache' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (Array.isArray(data.readingPassages) && data.readingPassages.length > 0) {
+            readingPassages.value = data.readingPassages;
+          } else if (data.readingPassage && Array.isArray(data.sectionC)) {
+            readingPassages.value = [{ id: 'default', title: data.readingPassage.title || '', paragraphs: data.readingPassage.paragraphs || [], questions: data.sectionC }];
+          } else {
+            readingPassages.value = [];
+          }
+          sectionAQuestions.value = Array.isArray(data.sectionA) ? data.sectionA : [];
+          sectionBQuestions.value = Array.isArray(data.sectionB) ? data.sectionB : [];
+          sectionDQuestions.value = Array.isArray(data.sectionD) ? data.sectionD : [];
+          c2AdvancedQuestions.value = Array.isArray(data.bonusHard) ? data.bonusHard : [];
+          tiebreakerQuestions.value = Array.isArray(data.tiebreaker) ? data.tiebreaker : [];
+          questionsLoaded.value = true;
+        }
+
+        const attendanceRecords = ref([]);
+        const absentStudents = ref([]);
+        const edatangBannerDismissed = ref(false);
+        const activeEdatangDateStr = ref(getRelativeDateStr(0));
+        const activeEdatangHumanDate = ref(formatHumanDate(activeEdatangDateStr.value));
+        const edatangDateInput = ref(activeEdatangDateStr.value);
+        const showPasteJsonBox = ref(false);
+        const pastedJsonText = ref('');
+
+        const tempSelectedAbsentees = ref([]);
+        const absentSearchQuery = ref('');
+        const absentFilterTab = ref('all');
+
+        const presentCount = computed(() => Math.max(0, allStudentNames.length - absentStudents.value.length));
+        const showEdatangBanner = computed(() => !edatangBannerDismissed.value && absentStudents.value.length > 0);
+        const canEditGroupCount = computed(() => !isRoundActive.value && completedGroupIds.value.length === 0 && !drawnGroupId.value);
+        const maxGroupCount = computed(() => Math.max(1, Math.min(12, presentCount.value || 1)));
+        const previewGroupCount = computed(() => computeAutoGroupCount(Math.max(1, allStudentNames.length - tempSelectedAbsentees.value.length)));
+
+        const absentBannerText = computed(() => {
+          const list = absentStudents.value;
+          const grpWord = `${teamData.length} ${teamData.length === 1 ? 'group' : 'groups'}`;
+          if (list.length === 1) return `${list[0]} is marked absent, so they were excluded from the roll list (${grpWord}).`;
+          if (list.length === 2) return `${list[0]} and ${list[1]} are marked absent, so they were excluded from the roll list (${grpWord}).`;
+          return `${list[0]}, ${list[1]} and ${list.length - 2} other${list.length - 2 > 1 ? 's' : ''} are marked absent, so they were excluded from the roll list (${grpWord}).`;
+        });
+
+        const filteredAbsentList = computed(() => {
+          const q = absentSearchQuery.value.trim().toUpperCase();
+          return allStudentNames.filter(name => {
+            const isAbs = tempSelectedAbsentees.value.includes(name);
+            if (absentFilterTab.value === 'absent' && !isAbs) return false;
+            if (absentFilterTab.value === 'present' && isAbs) return false;
+            if (q && !name.toUpperCase().includes(q)) return false;
+            return true;
+          });
+        });
+
+        function rebalanceGroupCounts() {
+          const unplayed = teamData.filter(g => !completedGroupIds.value.includes(g.id));
+          if (unplayed.length === 0) return;
+          const totalPool = remainingStudents.value.length;
+          const base = Math.floor(totalPool / unplayed.length);
+          const rem = totalPool % unplayed.length;
+          unplayed.forEach((grp, idx) => { grp.playerCount = base + (idx >= (unplayed.length - rem) ? 1 : 0); });
+        }
+
+        function syncGroupStructure() {
+          if (completedGroupIds.value.length > 0 || drawnGroupId.value) { rebalanceGroupCounts(); return; }
+          const poolCount = Math.max(1, remainingStudents.value.length);
+          const targetCount = manualGroupCount.value !== null ? Math.max(1, Math.min(manualGroupCount.value, Math.min(12, poolCount))) : computeAutoGroupCount(poolCount);
+          const nextGroups = [];
+          for (let i = 1; i <= targetCount; i++) nextGroups.push({ id: i, name: `group ${i}`, playerCount: 0, members: [] });
+          teamData.splice(0, teamData.length, ...nextGroups);
+          rebalanceGroupCounts();
+          if (questionsLoaded.value) buildGroupQuestionPlan();
+        }
+
+        const adjustGroupCount = (delta) => {
+          if (!canEditGroupCount.value) return;
+          const next = Math.max(1, Math.min(maxGroupCount.value, teamData.length + delta));
+          if (next === teamData.length) return;
+          manualGroupCount.value = next;
+          syncGroupStructure(); saveState(); playTick();
+        };
+        const resetGroupCountToAuto = () => {
+          if (!canEditGroupCount.value) return;
+          manualGroupCount.value = null;
+          syncGroupStructure(); saveState(); playTick();
+          showToast(`group count set to auto (${teamData.length} ${teamData.length === 1 ? 'group' : 'groups'})`);
+        };
+
+        function findAbsentStudentsFor2H(records) {
+          if (!Array.isArray(records) || records.length === 0) return [];
+          const classRecords = records.filter(r => { const rCls = normalizeCleanString(r.class || r.tingkatan || ""); return rCls === '2H' || rCls === '2HIJAU' || rCls.includes('2HIJAU'); });
+          if (classRecords.length === 0) return [];
+          const hasExplicitStatus = classRecords.some(r => r.status !== undefined || r.kehadiran !== undefined);
+          if (hasExplicitStatus) {
+            const absentSet = new Set(classRecords.filter(r => { const s = String(r.status || r.kehadiran || "").trim().toUpperCase(); return s === 'TH' || s === 'TIDAK HADIR' || s === 'ABSENT' || s === '0' || s === 'FALSE'; }).map(r => normalizeCleanString(r.name || r.nama || "")));
+            return allStudentNames.filter(name => absentSet.has(normalizeCleanString(name)));
+          }
+          const presentSet = new Set(classRecords.map(r => normalizeCleanString(r.name || r.nama || "")));
+          return allStudentNames.filter(name => !presentSet.has(normalizeCleanString(name)));
+        }
+
+        function applyAbsentListToPool(newAbsentList, resetBanner = true) {
+          const alreadyPicked = new Set();
+          teamData.forEach(t => { if (completedGroupIds.value.includes(t.id) || t.id === drawnGroupId.value) (t.members || []).forEach(m => alreadyPicked.add(m)); });
+          const absentSet = new Set(newAbsentList);
+          absentStudents.value = [...newAbsentList];
+          remainingStudents.value = allStudentNames.filter(name => !absentSet.has(name) && !alreadyPicked.has(name));
+          if (completedGroupIds.value.length === 0 && !drawnGroupId.value) manualGroupCount.value = null;
+          syncGroupStructure();
+          if (resetBanner) edatangBannerDismissed.value = newAbsentList.length === 0;
+          saveState();
+        }
+
+        async function fetchWithTimeout(url, timeoutMs = 3800) {
+          const controller = new AbortController();
+          const id = setTimeout(() => controller.abort(), timeoutMs);
+          try { return await fetch(url, { signal: controller.signal }); } finally { clearTimeout(id); }
+        }
+        async function fetchAttendanceRecordsWithFallback(dateStr) {
+          const paddedDate = padDateStr(dateStr);
+          const pureTargetApi = `https://chsmelaka.com/api/school/edatang/getAttendance?date=${paddedDate}`;
+          try { const res = await fetchWithTimeout(`/api/proxy?target=${encodeURIComponent(pureTargetApi)}`, 3600); if (res.ok) { const j = await res.json(); if (Array.isArray(j)) return { success: true, records: j }; } } catch (e) {}
+          try { const res = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(pureTargetApi)}&_t=${Date.now()}`, 4200); if (res.ok) { const j = await res.json(); if (Array.isArray(j)) return { success: true, records: j }; } } catch (e) {}
+          return { success: false };
+        }
+        async function syncEdatangAttendance(showFeedbackToast = false) {
+          const result = await fetchAttendanceRecordsWithFallback(activeEdatangDateStr.value);
+          if (result.success) {
+            attendanceRecords.value = result.records;
+            if (attendanceRecords.value.length > 0 && attendanceRecords.value[0].date) {
+              const serverRawDate = attendanceRecords.value[0].date.substring(0, 10);
+              activeEdatangHumanDate.value = serverRawDate !== activeEdatangDateStr.value ? `${formatHumanDate(activeEdatangDateStr.value)} (server: ${formatHumanDate(serverRawDate)})` : formatHumanDate(activeEdatangDateStr.value);
+            } else activeEdatangHumanDate.value = formatHumanDate(activeEdatangDateStr.value);
+            const detectedAbsent = findAbsentStudentsFor2H(attendanceRecords.value);
+            applyAbsentListToPool(detectedAbsent, true);
+            if (showFeedbackToast) {
+              if (attendanceRecords.value.length === 0) showToast(`synced, but 0 records found for ${activeEdatangDateStr.value}`);
+              else if (detectedAbsent.length > 0) showToast(`excluded ${detectedAbsent.length} absent · ${teamData.length} groups`);
+              else showToast(`all ${allStudentNames.length} present · ${teamData.length} groups`);
+            }
+            return true;
+          } else {
+            if (showFeedbackToast) showToast(`live sync failed for ${activeEdatangDateStr.value}`);
+            return false;
+          }
+        }
+
+        const setEdatangDateQuick = (type) => {
+          activeEdatangDateStr.value = type === 'today' ? getRelativeDateStr(0) : (type === 'yesterday' ? getRelativeDateStr(1) : getRelativeDateStr(2));
+          edatangDateInput.value = activeEdatangDateStr.value;
+          syncAttendanceForInputDate();
+        };
+        const syncAttendanceForInputDate = async () => {
+          if (edatangDateInput.value.trim()) { activeEdatangDateStr.value = padDateStr(edatangDateInput.value.trim()); activeEdatangHumanDate.value = formatHumanDate(activeEdatangDateStr.value); }
+          closeSheet('edatang'); showToast(`syncing e-datang for ${activeEdatangDateStr.value}...`);
+          await syncEdatangAttendance(true);
+        };
+        const applyPastedAttendanceJson = () => {
+          try {
+            const parsed = JSON.parse(pastedJsonText.value.trim());
+            if (!Array.isArray(parsed)) { showToast('json must be an array'); return; }
+            attendanceRecords.value = parsed;
+            if (parsed.length > 0 && parsed[0].date) { activeEdatangDateStr.value = padDateStr(parsed[0].date.substring(0, 10)); activeEdatangHumanDate.value = formatHumanDate(activeEdatangDateStr.value); edatangDateInput.value = activeEdatangDateStr.value; }
+            const detectedAbsent = findAbsentStudentsFor2H(parsed);
+            applyAbsentListToPool(detectedAbsent, true);
+            showPasteJsonBox.value = false; closeSheet('edatang');
+            showToast(`applied ${parsed.length} records (${detectedAbsent.length} absent · ${teamData.length} groups)`);
+          } catch (e) { showToast('invalid json format'); }
+        };
+        const addBackAbsentStudents = () => {
+          if (absentStudents.value.length === 0) return;
+          const count = absentStudents.value.length;
+          applyAbsentListToPool([], false); edatangBannerDismissed.value = true; saveState(); playTick();
+          showToast(`added ${count} student${count > 1 ? 's' : ''} back · ${teamData.length} groups`);
+        };
+        const dismissEdatangBanner = () => { edatangBannerDismissed.value = true; saveState(); };
+        const openSelectAbsentModal = () => { if (isRoundActive.value) return; tempSelectedAbsentees.value = [...absentStudents.value]; absentSearchQuery.value = ''; absentFilterTab.value = 'all'; showSelectAbsentModal.value = true; };
+        const toggleTempAbsent = (name) => { const i = tempSelectedAbsentees.value.indexOf(name); if (i > -1) tempSelectedAbsentees.value.splice(i, 1); else tempSelectedAbsentees.value.push(name); playTick(); };
+        const resetTempAbsentToEdatang = () => { tempSelectedAbsentees.value = [...findAbsentStudentsFor2H(attendanceRecords.value)]; playTick(); showToast('reset to e-datang records'); };
+        const applySelectedAbsentees = () => { applyAbsentListToPool(tempSelectedAbsentees.value, true); closeSheet('absent'); playTick(); showToast(`updated: ${presentCount.value} present, ${absentStudents.value.length} absent · ${teamData.length} groups`); };
+        const getGroupScore = (groupName) => { const found = gameHistory.value.find(h => h.groupName === groupName); return found ? found.score : null; };
+
+        const groupQuestionData = reactive({});
+        const groupMetaData = reactive({});
+
+        function buildGroupQuestionPlan() {
+          const groupIds = teamData.map(g => g.id);
+          if (groupIds.length === 0 || !questionsLoaded.value) return;
+          Object.keys(groupQuestionData).forEach(k => delete groupQuestionData[k]);
+          Object.keys(groupMetaData).forEach(k => delete groupMetaData[k]);
+
+          const makeDeck = (items) => {
+            let pool = shuffleArray(items), idx = 0;
+            return (count) => {
+              const picked = [];
+              while (picked.length < count && items.length > 0) {
+                if (idx >= pool.length) { const nextPool = shuffleArray(items).filter(q => !picked.some(p => p.id === q.id)); pool = nextPool.length > 0 ? nextPool : shuffleArray(items); idx = 0; }
+                const candidate = pool[idx++];
+                if (!picked.some(p => p.id === candidate.id)) picked.push(candidate);
+              }
+              return picked;
+            };
+          };
+
+          const drawA = makeDeck(sectionAQuestions.value);
+          const drawB = makeDeck(sectionBQuestions.value);
+          const drawD = makeDeck(sectionDQuestions.value);
+          const drawC2 = makeDeck(c2AdvancedQuestions.value);
+
+          const shuffledGroups = shuffleArray(groupIds);
+          const shuffledPassages = shuffleArray(readingPassages.value);
+          const readingGroupCount = groupIds.length >= 4 ? Math.min(2, shuffledPassages.length) : Math.min(1, shuffledPassages.length);
+          const unluckyGroupIds = shuffledGroups.slice(0, readingGroupCount);
+          const otherGroupIds = shuffledGroups.slice(readingGroupCount);
+
+          unluckyGroupIds.forEach((gid, idx) => {
+            const chosenPassage = shuffledPassages[idx] || { id: 'default', title: '', paragraphs: [], questions: [] };
+            groupQuestionData[gid] = [...(chosenPassage.questions || []), ...drawC2(1)];
+            groupMetaData[gid] = {
+              isReadingGroup: true,
+              readingPassageId: chosenPassage.id,
+              readingPassage: { id: chosenPassage.id, title: chosenPassage.title, paragraphs: chosenPassage.paragraphs },
+              badgeText: 'unlucky draw! section c (1:30 total) + 1 bonus question'
+            };
+          });
+
+          otherGroupIds.forEach((gid, i) => {
+            if (i % 3 === 2) {
+              groupQuestionData[gid] = [...drawA(4), ...drawD(4), ...drawC2(1)];
+              groupMetaData[gid] = { isReadingGroup: false, badgeText: 'sections a (15s), d (15s) + 1 bonus question (30s)' };
+            } else {
+              groupQuestionData[gid] = [...drawA(4), ...drawB(4), ...drawC2(1)];
+              groupMetaData[gid] = { isReadingGroup: false, badgeText: 'sections a (15s), b (20s) + 1 bonus question (30s)' };
+            }
+          });
+        }
+
+        const currentDrawnTeam = computed(() => teamData.find(t => t.id === drawnGroupId.value));
+        const currentQuestions = computed(() => groupQuestionData[drawnGroupId.value] || []);
+        const currentQuestion = computed(() => currentQuestions.value[currentQIndex.value]);
+        const currentGroupMeta = computed(() => groupMetaData[drawnGroupId.value] || null);
+        const isCurrentQuestionReading = computed(() => Boolean(currentQuestion.value?.isReading));
+
+        const currentReadingPassage = computed(() => {
+          if (currentGroupMeta.value?.readingPassage) return currentGroupMeta.value.readingPassage;
+          const qPassageId = currentQuestion.value?.passageId;
+          if (qPassageId) { const found = readingPassages.value.find(p => p.id === qPassageId); if (found) return found; }
+          return readingPassages.value[0] || { title: '', paragraphs: [] };
+        });
+
+        const formattedTimer = computed(() => isCurrentQuestionReading.value ? `${Math.floor(timer.value / 60)}:${(timer.value % 60).toString().padStart(2, '0')}` : `${timer.value}s`);
+        const isLowTime = computed(() => isCurrentQuestionReading.value ? timer.value <= 15 : timer.value <= 3);
+        const calculateScore = (correct) => { const total = currentQuestions.value.length || 9; return correct >= total ? 100 : Math.min(100, Math.round((correct / total) * 100 * 10) / 10); };
+
+        const finishGroupQuiz = () => {
+          clearInterval(timerInterval); clearTimeout(feedbackTimeout.value); showFeedback.value = false; currentPage.value = 'result';
+          if (drawnGroupId.value && !completedGroupIds.value.includes(drawnGroupId.value)) completedGroupIds.value.push(drawnGroupId.value);
+          const recordTime = new Date();
+          gameHistory.value.unshift({
+            groupName: currentDrawnTeam.value.name,
+            members: [...(currentDrawnTeam.value.members || [])],
+            score: totalScore.value,
+            correctCount: correctCount.value,
+            totalQuestions: currentQuestions.value.length,
+            date: recordTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            timestamp: recordTime.getTime()
+          });
+          saveState(); animateFinalScore();
+        };
+
+        const proceedToNextQuestion = () => {
+          showFeedback.value = false;
+          if (currentPage.value !== 'quiz' || !drawnGroupId.value || currentQuestions.value.length === 0) return;
+          if (isCurrentQuestionReading.value && timer.value <= 0) {
+            const c2Index = currentQuestions.value.findIndex(q => q.section === 'C2');
+            if (c2Index !== -1 && currentQIndex.value < c2Index) { currentQIndex.value = c2Index; saveState(); setupQuestion(null); return; }
+            finishGroupQuiz(); return;
+          }
+          if (currentQIndex.value + 1 < currentQuestions.value.length) {
+            const wasReading = isCurrentQuestionReading.value;
+            currentQIndex.value++;
+            const nextIsReading = Boolean(currentQuestion.value?.isReading);
+            saveState(); setupQuestion(wasReading && nextIsReading ? timer.value : null);
+          } else finishGroupQuiz();
+        };
+
+        const sortedHistory = computed(() => {
+          const list = [...gameHistory.value];
+          if (historySortBy.value === 'score') {
+            return list.sort((a, b) => {
+              if (b.score !== a.score) return b.score - a.score;
+              if ((b.tiebreakPoints || 0) !== (a.tiebreakPoints || 0)) return (b.tiebreakPoints || 0) - (a.tiebreakPoints || 0);
+              return (b.timestamp || 0) - (a.timestamp || 0);
+            });
+          }
+          return list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        });
+
+        const unresolvedTies = computed(() => {
+          const buckets = new Map();
+          gameHistory.value.forEach(item => {
+            const key = `${item.score}__${item.tiebreakPoints || 0}`;
+            if (!buckets.has(key)) buckets.set(key, { key, score: item.score, baseTiebreakPoints: item.tiebreakPoints || 0, groups: [] });
+            buckets.get(key).groups.push(item);
+          });
+          return Array.from(buckets.values()).filter(b => b.groups.length >= 2).sort((a, b) => b.score - a.score);
+        });
+        const topUnresolvedTie = computed(() => unresolvedTies.value[0] || null);
+
+        // TIEBREAKER STATE & LOGIC
+        const tbState = reactive({
+          active: false, phase: 'intro', targetScore: 0, baseTiebreakPoints: 0, round: 1,
+          contenders: [], eliminatedOrder: [], activeTurnIdx: 0, roundResults: [],
+          currentQuestion: null, selectedLetter: '', showFeedback: false, lastCorrect: false,
+          lastElapsedMs: 0, feedbackAnswerText: '', timer: 15, winnerGroupName: '', usedIds: []
+        });
+        let tbTimerInterval = null, tbFeedbackTimeout = null, tbQuestionStartedAt = 0;
+        const tbActiveContenders = computed(() => tbState.contenders.filter(c => !c.eliminated));
+        const tbCurrentContender = computed(() => tbActiveContenders.value[tbState.activeTurnIdx] || null);
+
+        function pickNextTiebreakerQuestion() {
+          const usedMain = new Set();
+          Object.values(groupQuestionData).forEach(qs => { if (Array.isArray(qs)) qs.forEach(q => usedMain.add(q.id)); });
+          tbState.usedIds.forEach(id => usedMain.add(id));
+          let pool = tiebreakerQuestions.value.filter(q => !tbState.usedIds.includes(q.id));
+          if (pool.length === 0) {
+            const fallback = [...sectionAQuestions.value, ...sectionBQuestions.value, ...sectionDQuestions.value].filter(q => !usedMain.has(q.id));
+            pool = fallback.length > 0 ? fallback : shuffleArray(tiebreakerQuestions.value);
+          }
+          const picked = pool[Math.floor(Math.random() * pool.length)];
+          if (picked) tbState.usedIds.push(picked.id);
+          return picked || null;
+        }
+
+        const startTiebreaker = (tieBucket = null) => {
+          const bucket = tieBucket || topUnresolvedTie.value;
+          if (!bucket || bucket.groups.length < 2) return;
+          clearInterval(timerInterval); clearTimeout(feedbackTimeout.value); clearInterval(tbTimerInterval); clearTimeout(tbFeedbackTimeout);
+          showHistory.value = false; initAudio();
+          tbState.active = true; tbState.phase = 'intro'; tbState.targetScore = bucket.score; tbState.baseTiebreakPoints = bucket.baseTiebreakPoints || 0; tbState.round = 1;
+          tbState.contenders = bucket.groups.map(g => ({ groupName: g.groupName, members: [...(g.members || getMembersListForHistory(g))], eliminated: false, eliminatedInRound: null, totalCorrect: 0, totalMs: 0 }));
+          tbState.eliminatedOrder = []; tbState.activeTurnIdx = 0; tbState.roundResults = []; tbState.currentQuestion = null; tbState.selectedLetter = ''; tbState.showFeedback = false; tbState.winnerGroupName = '';
+          currentPage.value = 'tiebreaker'; playTick();
+        };
+
+        const beginTiebreakerTurn = () => {
+          if (!tbCurrentContender.value) return;
+          const q = pickNextTiebreakerQuestion();
+          if (!q) { showToast('no tiebreaker questions available'); return; }
+          clearInterval(tbTimerInterval); clearTimeout(tbFeedbackTimeout);
+          tbState.currentQuestion = q; tbState.selectedLetter = ''; tbState.showFeedback = false; tbState.timer = q.timeLimit || 15; tbState.phase = 'question';
+          tbQuestionStartedAt = performance.now();
+          tbTimerInterval = setInterval(() => {
+            if (currentPage.value !== 'tiebreaker' || tbState.phase !== 'question') { clearInterval(tbTimerInterval); return; }
+            if (tbState.timer > 0) { tbState.timer--; if (tbState.timer === 0) { clearInterval(tbTimerInterval); if (!tbState.showFeedback) submitTiebreakerAnswer(true); } }
+          }, 1000);
+        };
+
+        const selectTiebreakerOption = (letter) => { if (!tbState.showFeedback) { tbState.selectedLetter = letter; playTick(); } };
+        const submitTiebreakerAnswer = (forceTimeout = false) => {
+          if (tbState.phase !== 'question' || !tbState.currentQuestion || tbState.showFeedback) return;
+          if (!tbState.selectedLetter && forceTimeout !== true) return;
+          clearInterval(tbTimerInterval);
+          const q = tbState.currentQuestion, elapsedMs = Math.max(100, Math.round(performance.now() - tbQuestionStartedAt));
+          const isCorrect = tbState.selectedLetter === q.correctLetter, correctOpt = q.options.find(o => o.letter === q.correctLetter);
+          tbState.lastCorrect = isCorrect; tbState.lastElapsedMs = elapsedMs;
+          tbState.feedbackAnswerText = `${q.correctLetter}${correctOpt && correctOpt.text ? '. ' + correctOpt.text : ''}`;
+          tbState.showFeedback = true;
+          const contender = tbCurrentContender.value;
+          if (contender) {
+            if (isCorrect) contender.totalCorrect++;
+            contender.totalMs += elapsedMs;
+            tbState.roundResults.push({ groupName: contender.groupName, correct: isCorrect, elapsedMs });
+          }
+          clearTimeout(tbFeedbackTimeout);
+          tbFeedbackTimeout = setTimeout(() => {
+            tbState.showFeedback = false;
+            if (tbState.activeTurnIdx + 1 < tbActiveContenders.value.length) { tbState.activeTurnIdx++; tbState.phase = 'intro'; }
+            else evaluateTiebreakerRound();
+          }, 1800);
+        };
+
+        function finalizeTiebreakerWinner(orderedWinnersToLosers) {
+          const n = orderedWinnersToLosers.length, basePts = tbState.baseTiebreakPoints;
+          orderedWinnersToLosers.forEach((contender, idx) => {
+            const histItem = gameHistory.value.find(h => h.groupName === contender.groupName && h.score === tbState.targetScore && (h.tiebreakPoints || 0) === basePts);
+            if (histItem) { histItem.tiebreakPoints = basePts + (n - idx); histItem.tiebreakBadge = idx === 0 ? 'tb winner' : `tb #${idx + 1}`; }
+          });
+          tbState.winnerGroupName = orderedWinnersToLosers[0]?.groupName || '';
+          tbState.phase = 'winner'; saveState();
+        }
+        function evaluateTiebreakerRound() {
+          const results = tbState.roundResults, anyCorrect = results.some(r => r.correct), allCorrect = results.every(r => r.correct);
+          if (anyCorrect && !allCorrect) {
+            results.filter(r => !r.correct).sort((a, b) => b.elapsedMs - a.elapsedMs).forEach(l => {
+              const c = tbState.contenders.find(x => x.groupName === l.groupName);
+              if (c && !c.eliminated) { c.eliminated = true; c.eliminatedInRound = tbState.round; tbState.eliminatedOrder.push(c); }
+            });
+            const remaining = tbActiveContenders.value;
+            if (remaining.length === 1) { finalizeTiebreakerWinner([remaining[0], ...tbState.eliminatedOrder.slice().reverse()]); return; }
+          }
+          tbState.phase = 'roundResult';
+        }
+        const nextTiebreakerRound = () => { tbState.round++; tbState.activeTurnIdx = 0; tbState.roundResults = []; tbState.phase = 'intro'; playTick(); };
+        const resolveTiebreakerBySpeed = () => {
+          const sorted = [...tbActiveContenders.value].sort((a, b) => b.totalCorrect !== a.totalCorrect ? b.totalCorrect - a.totalCorrect : a.totalMs - b.totalMs);
+          finalizeTiebreakerWinner([...sorted, ...tbState.eliminatedOrder.slice().reverse()]); playTick();
+        };
+        const exitTiebreaker = () => { clearInterval(tbTimerInterval); clearTimeout(tbFeedbackTimeout); tbState.active = false; currentPage.value = 'main'; };
+
+        const getMembersListForHistory = (item) => {
+          if (item.members && item.members.length > 0) return item.members;
+          const team = teamData.find(t => t.name.toLowerCase() === (item.groupName || '').toLowerCase());
+          return team && team.members ? team.members : [];
+        };
+        const canSubmit = computed(() => showFeedback.value || (!!currentQuestion.value && !!selectedAnswerLetter.value));
+
+        const STORAGE_KEY_STATE = 'jk_science_active_state_v1_2026';
+        const STORAGE_KEY_HISTORY = 'jk_science_game_history_v1_2026';
+        const STORAGE_KEY_COMPLETED = 'jk_science_completed_groups_v1_2026';
+        const STORAGE_KEY_REMAINING_STUDENTS = 'jk_science_remaining_students_v1_2026';
+        const STORAGE_KEY_TEAM_MEMBERS = 'jk_science_team_members_v1_2026';
+        const STORAGE_KEY_QUESTION_PLAN = 'jk_science_question_plan_v1_2026';
+        const STORAGE_KEY_EDATANG = 'jk_science_edatang_v1_2026';
+
+        const saveState = () => {
+          localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify({ currentPage: currentPage.value === 'tiebreaker' ? 'main' : currentPage.value, drawnGroupId: drawnGroupId.value, currentQIndex: currentQIndex.value, totalScore: totalScore.value, correctCount: correctCount.value, timer: timer.value, selectedAnswerLetter: selectedAnswerLetter.value, showFeedback: showFeedback.value, isLastAnswerCorrect: isLastAnswerCorrect.value, feedbackCorrectAnswerText: feedbackCorrectAnswerText.value, feedbackExplanation: feedbackExplanation.value }));
+          localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(gameHistory.value));
+          localStorage.setItem(STORAGE_KEY_COMPLETED, JSON.stringify(completedGroupIds.value));
+          localStorage.setItem(STORAGE_KEY_REMAINING_STUDENTS, JSON.stringify(remainingStudents.value));
+          localStorage.setItem(STORAGE_KEY_QUESTION_PLAN, JSON.stringify({ data: groupQuestionData, meta: groupMetaData }));
+          localStorage.setItem(STORAGE_KEY_EDATANG, JSON.stringify({ absentStudents: absentStudents.value, dismissed: edatangBannerDismissed.value, dateStr: activeEdatangDateStr.value, humanDate: activeEdatangHumanDate.value, manualGroupCount: manualGroupCount.value }));
+          localStorage.setItem(STORAGE_KEY_TEAM_MEMBERS, JSON.stringify({ groupCount: teamData.length, groups: teamData.map(t => ({ id: t.id, name: t.name, playerCount: t.playerCount, members: t.members })) }));
+        };
+
+        const loadSavedState = () => {
+          try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY_EDATANG) || 'null'); if (p) { if (Array.isArray(p.absentStudents)) absentStudents.value = p.absentStudents; if (p.dismissed !== undefined) edatangBannerDismissed.value = p.dismissed; if (p.dateStr) activeEdatangDateStr.value = p.dateStr; if (p.humanDate) activeEdatangHumanDate.value = p.humanDate; if (p.manualGroupCount !== undefined) manualGroupCount.value = p.manualGroupCount; edatangDateInput.value = activeEdatangDateStr.value; } } catch (e) {}
+          try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || 'null'); if (Array.isArray(p)) gameHistory.value = p.map((item, idx) => ({ ...item, timestamp: item.timestamp || (Date.now() - idx * 60000) })); } catch (e) {}
+          try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY_COMPLETED) || 'null'); if (Array.isArray(p)) completedGroupIds.value = p; } catch (e) {}
+          try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY_REMAINING_STUDENTS) || 'null'); if (Array.isArray(p)) remainingStudents.value = p; } catch (e) {}
+          try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY_TEAM_MEMBERS) || 'null'); if (p && Array.isArray(p.groups) && p.groups.length > 0) teamData.splice(0, teamData.length, ...p.groups.map(g => ({ id: g.id, name: g.name || `group ${g.id}`, playerCount: g.playerCount ?? 0, members: Array.isArray(g.members) ? g.members : [] }))); } catch (e) {}
+          if (teamData.length === 0) syncGroupStructure();
+
+          let planLoaded = false;
+          try {
+            const p = JSON.parse(localStorage.getItem(STORAGE_KEY_QUESTION_PLAN) || 'null');
+            if (p && p.data && teamData.every(g => p.data[g.id]?.length === 9)) {
+              teamData.forEach(g => { groupQuestionData[g.id] = p.data[g.id]; groupMetaData[g.id] = p.meta?.[g.id] || null; });
+              planLoaded = true;
+            }
+          } catch (e) {}
+          if (!planLoaded) buildGroupQuestionPlan();
+
+          try {
+            const p = JSON.parse(localStorage.getItem(STORAGE_KEY_STATE) || 'null');
+            if (p) {
+              if (p.drawnGroupId) drawnGroupId.value = p.drawnGroupId;
+              if (p.totalScore !== undefined) totalScore.value = p.totalScore;
+              if (p.correctCount !== undefined) correctCount.value = p.correctCount;
+              if (p.currentQIndex !== undefined) currentQIndex.value = p.currentQIndex;
+              if (p.selectedAnswerLetter) selectedAnswerLetter.value = p.selectedAnswerLetter;
+              if (p.showFeedback !== undefined) showFeedback.value = p.showFeedback;
+              if (p.isLastAnswerCorrect !== undefined) isLastAnswerCorrect.value = p.isLastAnswerCorrect;
+              if (p.feedbackCorrectAnswerText) feedbackCorrectAnswerText.value = p.feedbackCorrectAnswerText;
+              if (p.feedbackExplanation) feedbackExplanation.value = p.feedbackExplanation;
+              if (p.currentPage && p.currentPage !== 'picker' && p.currentPage !== 'tiebreaker') currentPage.value = p.currentPage;
+              if (currentPage.value === 'quiz') {
+                if (!drawnGroupId.value || currentQuestions.value.length === 0) { currentPage.value = 'main'; return; }
+                if (!showFeedback.value) setupQuestion(p.timer !== undefined ? p.timer : null);
+                else { feedbackDurationMs.value = feedbackExplanation.value ? 3200 : 2000; feedbackTimeout.value = setTimeout(() => proceedToNextQuestion(), feedbackDurationMs.value); }
+              } else if (currentPage.value === 'result') {
+                if (!drawnGroupId.value || currentQuestions.value.length === 0) { currentPage.value = 'main'; return; }
+                animatedScore.value = totalScore.value;
+              }
+            }
+          } catch (e) {}
+        };
+
+        const goToMain = () => { if (isRoundActive.value) return; clearInterval(timerInterval); clearTimeout(feedbackTimeout.value); showFeedback.value = false; currentPage.value = 'main'; saveState(); };
+        const promptClearHistory = () => { showConfirmDialog.value = true; };
+
+        const confirmRemoveHistory = () => {
+          clearInterval(timerInterval); clearTimeout(feedbackTimeout.value); clearInterval(tbTimerInterval); clearTimeout(tbFeedbackTimeout);
+          tbState.active = false; tbState.usedIds = [];
+          [STORAGE_KEY_STATE, STORAGE_KEY_HISTORY, STORAGE_KEY_COMPLETED, STORAGE_KEY_REMAINING_STUDENTS, STORAGE_KEY_TEAM_MEMBERS, STORAGE_KEY_QUESTION_PLAN].forEach(k => localStorage.removeItem(k));
+          gameHistory.value = []; completedGroupIds.value = []; teamData.forEach(t => { t.members = []; });
+          drawnGroupId.value = null; totalScore.value = 0; correctCount.value = 0; currentQIndex.value = 0;
+          selectedAnswerLetter.value = ''; showFeedback.value = false; feedbackCorrectAnswerText.value = ''; feedbackExplanation.value = '';
+          const activeAbsent = edatangBannerDismissed.value ? [] : absentStudents.value;
+          applyAbsentListToPool(activeAbsent, !edatangBannerDismissed.value);
+          showConfirmDialog.value = false; closeSheet('history'); currentPage.value = 'main'; saveState();
+        };
+
+        const openMemberSlotPicker = () => {
+          if (!drawnGroupId.value) return;
+          initAudio(); currentPage.value = 'picker'; slotsCompleted.value = false; saveState();
+          const poll = () => { const c = document.getElementById('pickerContainer'); if (c) runRandomMultiPicker(c); else requestAnimationFrame(poll); };
+          requestAnimationFrame(poll);
+        };
+
+        function runRandomMultiPicker(container) {
+          if (!container || !currentDrawnTeam.value) return;
+          container.innerHTML = '';
+          const members = currentDrawnTeam.value.members;
+          const presentPool = allStudentNames.filter(n => !absentStudents.value.includes(n));
+          const spinnerPool = presentPool.length > 0 ? presentPool : allStudentNames;
+          const totalItems = 25, winnerIdx = 20;
+          let activeAnimations = members.length;
+          members.forEach((member, mIdx) => {
+            const winDiv = document.createElement('div'); winDiv.className = 'picker-window';
+            const highlight = document.createElement('div'); highlight.className = 'picker-highlight'; winDiv.appendChild(highlight);
+            const track = document.createElement('div'); track.className = 'picker-track'; winDiv.appendChild(track);
+            container.appendChild(winDiv);
+            const itemWidth = highlight.offsetWidth || 220;
+            for (let i = 0; i < totalItems; i++) {
+              const itemDiv = document.createElement('div'); itemDiv.className = 'picker-item'; itemDiv.style.width = itemWidth + 'px';
+              itemDiv.innerText = i === winnerIdx ? member : spinnerPool[Math.floor(Math.random() * spinnerPool.length)];
+              track.appendChild(itemDiv);
+            }
+            const initialX = -(itemWidth / 2); track.style.transform = `translateX(${initialX}px)`; void track.offsetWidth;
+            const finalX = -(winnerIdx * itemWidth + itemWidth / 2), spinDuration = 2800 + (mIdx * 320);
+            track.style.transition = `transform ${spinDuration}ms cubic-bezier(0.1, 0.9, 0.2, 1)`; track.style.transform = `translateX(${finalX}px)`;
+            let startTime = performance.now(), currentItem = 0;
+            function checkTick(time) {
+              const progress = Math.min((time - startTime) / spinDuration, 1), eased = 1 - Math.pow(1 - progress, 3);
+              const activeIndex = Math.floor(Math.abs(initialX + (finalX - initialX) * eased) / itemWidth);
+              if (activeIndex !== currentItem) { playTick(); currentItem = activeIndex; }
+              if (progress < 1) requestAnimationFrame(checkTick);
+              else { track.children[winnerIdx].classList.add('active'); activeAnimations--; if (activeAnimations === 0) slotsCompleted.value = true; }
+            }
+            requestAnimationFrame(checkTick);
+          });
+        }
+
+        const startNewGame = () => {
+          if (isRoundActive.value || !questionsLoaded.value) return;
+          clearInterval(timerInterval); clearTimeout(feedbackTimeout.value);
+          const avail = availableGroups.value;
+          if (avail.length === 0) { showHistory.value = true; return; }
+          if (remainingStudents.value.length === 0) { showToast('no present students remaining!'); return; }
+          initAudio(); rebalanceGroupCounts();
+          const nextGroup = avail[0]; drawnGroupId.value = nextGroup.id;
+          const presentPool = allStudentNames.filter(n => !absentStudents.value.includes(n));
+          const pool = remainingStudents.value.length >= nextGroup.playerCount ? remainingStudents.value : (remainingStudents.value.length > 0 ? remainingStudents.value : presentPool);
+          const shuffled = shuffleArray(pool);
+          let picked = shuffled.slice(0, Math.min(nextGroup.playerCount, shuffled.length));
+
+          const DUO_A = "LOO CHIN SIANG", DUO_B = "YEOW JIA WEI";
+          if (pool.includes(DUO_A) && pool.includes(DUO_B)) {
+            const hasA = picked.includes(DUO_A), hasB = picked.includes(DUO_B);
+            if (hasA !== hasB) {
+              const missing = hasA ? DUO_B : DUO_A, presentInPicked = hasA ? DUO_A : DUO_B;
+              if (picked.length >= 2) {
+                const swapIdx = picked.findIndex(name => name !== presentInPicked);
+                if (swapIdx !== -1) picked[swapIdx] = missing;
+              } else {
+                const alt = shuffled.find(name => name !== DUO_A && name !== DUO_B);
+                picked = alt ? [alt] : [DUO_A, DUO_B];
+              }
+              picked = shuffleArray(picked);
+            }
+          }
+
+          nextGroup.members = picked;
+          remainingStudents.value = remainingStudents.value.filter(s => !picked.includes(s));
+          openMemberSlotPicker();
+        };
+
+        const startQuiz = () => {
+          clearInterval(timerInterval); clearTimeout(feedbackTimeout.value);
+          currentQIndex.value = 0; totalScore.value = 0; correctCount.value = 0; currentPage.value = 'quiz'; showFeedback.value = false;
+          const initialTimer = currentQuestions.value[0]?.isReading ? 90 : null;
+          saveState(); setupQuestion(initialTimer);
+        };
+        const selectOption = (letter) => { if (!showFeedback.value) { selectedAnswerLetter.value = letter; playTick(); } };
+
+        const setupQuestion = (customTimer = null) => {
+          clearInterval(timerInterval); selectedAnswerLetter.value = ''; showFeedback.value = false; feedbackExplanation.value = '';
+          const q = currentQuestion.value; if (!q) return;
+          timer.value = customTimer !== null ? customTimer : (q.isReading ? 90 : (q.timeLimit || 15));
+          if (timer.value <= 0) { handleActionClick(true); return; }
+          timerInterval = setInterval(() => {
+            if (currentPage.value !== 'quiz' || !currentQuestion.value) { clearInterval(timerInterval); return; }
+            if (timer.value > 0) { timer.value--; if (timer.value === 0) { clearInterval(timerInterval); if (!showFeedback.value) handleActionClick(true); } }
+          }, 1000);
+        };
+
+        const handleActionClick = (forceTimeout = false) => {
+          if (currentPage.value !== 'quiz' || !currentQuestion.value || showFeedback.value) return;
+          if (!canSubmit.value && forceTimeout !== true) return;
+          clearInterval(timerInterval);
+          const q = currentQuestion.value, isCorrect = selectedAnswerLetter.value === q.correctLetter, correctOpt = q.options.find(o => o.letter === q.correctLetter);
+          feedbackCorrectAnswerText.value = `${q.correctLetter}${correctOpt && correctOpt.text ? '. ' + correctOpt.text : ''}`;
+          feedbackExplanation.value = q.explanation || '';
+          feedbackDurationMs.value = q.explanation ? 3200 : 2000;
+          isLastAnswerCorrect.value = isCorrect;
+          if (isCorrect) { correctCount.value++; totalScore.value = calculateScore(correctCount.value); }
+          showFeedback.value = true; saveState();
+          clearTimeout(feedbackTimeout.value);
+          feedbackTimeout.value = setTimeout(() => proceedToNextQuestion(), feedbackDurationMs.value);
+        };
+
+        const animateFinalScore = () => {
+          animatedScore.value = 0; const target = totalScore.value; if (target === 0) return;
+          const step = Math.max(1, target / 20);
+          const counterTimer = setInterval(() => {
+            if (animatedScore.value + step < target) animatedScore.value = Math.round((animatedScore.value + step) * 10) / 10;
+            else { animatedScore.value = target; clearInterval(counterTimer); }
+          }, 35);
+        };
+
+        onMounted(async () => {
+          try { await loadQuestionsBank(); } catch (err) { console.error('Failed to load questions.json:', err); showToast('failed to load questions.json'); }
+          loadSavedState();
+          if (gameHistory.value.length === 0 && !drawnGroupId.value) { const ok = await syncEdatangAttendance(false); if (!ok) syncGroupStructure(); }
+          else rebalanceGroupCounts();
+          const loader = document.getElementById('appLoadingScreen');
+          if (loader) { loader.style.opacity = '0'; loader.style.pointerEvents = 'none'; setTimeout(() => { loader.style.display = 'none'; }, 520); }
+        });
+
+        return {
+          currentPage, isRoundActive, questionsLoaded, showRules, showHistory, showConfirmDialog, showEdatangModal, showSelectAbsentModal,
+          slotsCompleted, gameHistory, historySortBy, sortedHistory, canSubmit, teamData, availableGroups, completedGroupIds, drawnGroupId, currentDrawnTeam,
+          allStudentNames, remainingStudentsCount, getGroupScore, currentReadingPassage, currentQuestions, currentQuestion, currentQIndex, currentGroupMeta,
+          isCurrentQuestionReading, formattedTimer, isLowTime, timer, selectedAnswerLetter, showFeedback, isLastAnswerCorrect,
+          feedbackCorrectAnswerText, feedbackExplanation, feedbackDurationMs, totalScore, animatedScore, correctCount, toastMessage,
+          absentStudents, presentCount, showEdatangBanner, activeEdatangHumanDate, absentBannerText, edatangDateInput, showPasteJsonBox, pastedJsonText,
+          tempSelectedAbsentees, absentSearchQuery, absentFilterTab, filteredAbsentList, manualGroupCount, canEditGroupCount, maxGroupCount, previewGroupCount,
+          adjustGroupCount, resetGroupCountToAuto, setEdatangDateQuick, syncAttendanceForInputDate, applyPastedAttendanceJson, addBackAbsentStudents,
+          dismissEdatangBanner, openSelectAbsentModal, toggleTempAbsent, resetTempAbsentToEdatang, applySelectedAbsentees,
+          startNewGame, goToMain, openMemberSlotPicker, selectOption, startQuiz, handleActionClick, promptClearHistory, confirmRemoveHistory, saveState,
+          getMembersListForHistory, unresolvedTies, topUnresolvedTie, tbState, tbActiveContenders, tbCurrentContender,
+          startTiebreaker, beginTiebreakerTurn, selectTiebreakerOption, submitTiebreakerAnswer, nextTiebreakerRound, resolveTiebreakerBySpeed, exitTiebreaker,
+          sheetDrag, onSheetTouchStart, onSheetTouchMove, onSheetTouchEnd, onSheetMouseDown, getBackdropStyle, getSheetStyle, closeSheet, resetSheetDrag
+        };
+      }
+    });
+
+    app.directive('animate-size', animateSizeDirective);
+    app.mount('#app');
+  </script>
+</body>
+</html>
