@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if the current user is the Admin
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == "pangminze@email.com";
+    }
+
+    // --- USERS COLLECTION ---
+    match /users/{userId} {
+      // Users can read/write their own data. Admin can read all users for Analytics.
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if isAdmin();
+    }
+
+    // --- FEEDBACK COLLECTION ---
+    match /feedback/{feedbackId} {
+      // Anyone logged in can submit feedback. Only admin can read/delete it.
+      allow create: if request.auth != null;
+      allow read, delete: if isAdmin();
+    }
+    
+    // --- APP DATA COLLECTION (School Info, Audit Logs) ---
+    match /appData/{document=**} {
+      // Anyone can read the school lists. Only admin can edit them.
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
