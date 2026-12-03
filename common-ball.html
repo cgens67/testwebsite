@@ -202,11 +202,7 @@
       place-items: center;
     }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
 
     .seed-picker {
       display: flex;
@@ -328,10 +324,7 @@
       gap: 8px;
       transition: border-radius 0.28s var(--ease-spring), transform 0.25s var(--ease-spring), filter 0.2s ease;
     }
-    .github-expr-btn:hover {
-      border-radius: 15px;
-      filter: brightness(0.96);
-    }
+    .github-expr-btn:hover { border-radius: 15px; filter: brightness(0.96); }
     .github-expr-btn:active { transform: scale(0.94); }
 
     .controls-row {
@@ -369,10 +362,7 @@
     }
     .search-pill input::placeholder { color: var(--md-on-surface-variant); opacity: 0.75; }
 
-    .connected-group {
-      display: inline-flex;
-      gap: 3px;
-    }
+    .connected-group { display: inline-flex; gap: 3px; }
     .conn-btn {
       height: 52px;
       padding: 0 18px;
@@ -399,6 +389,13 @@
     .conn-btn:active { transform: scale(0.94); }
 
     .jump-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .jump-left {
       display: flex;
       gap: 8px;
       align-items: center;
@@ -436,6 +433,7 @@
     }
     .tonal-btn:hover { border-radius: 14px; filter: brightness(0.96); }
     .tonal-btn:active { transform: scale(0.94); }
+    .tonal-btn[hidden] { display: none; }
 
     .wavy-loader {
       display: none;
@@ -502,7 +500,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .file-badge { display: inline-flex; align-items: center; gap: 10px; }
+    .file-badge { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
     .file-num-squircle {
       width: 40px; height: 40px;
       border-radius: 14px;
@@ -515,7 +513,14 @@
       place-items: center;
       flex-shrink: 0;
     }
-    .file-title { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+    .file-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .file-meta { font-size: 12px; color: var(--md-on-surface-variant); font-family: var(--font-mono); }
 
     .snippet-preview {
@@ -632,6 +637,9 @@
     .fab-copy-all:active { transform: scale(0.94); }
     .fab-copy-all[hidden] { display: none; }
 
+    /* ==========================================================
+       M3 EXPRESSIVE DIALOGS (READER & SAVE-AS DOWNLOAD)
+       ========================================================== */
     .dialog-backdrop {
       position: fixed;
       inset: 0;
@@ -668,6 +676,7 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--md-outline-variant);
+      gap: 12px;
     }
     .dialog-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
     .dialog-pre {
@@ -689,7 +698,96 @@
       justify-content: flex-end;
       gap: 10px;
       border-top: 1px solid var(--md-outline-variant);
+      flex-wrap: wrap;
     }
+
+    /* Download Format Picker */
+    .dl-field-lbl {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--md-on-surface-variant);
+      margin-bottom: 8px;
+    }
+    .dl-name-input {
+      width: 100%;
+      height: 46px;
+      border-radius: 16px;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      padding: 0 16px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 18px;
+    }
+    .dl-name-input:focus { border-color: var(--md-primary); }
+
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .fmt-tile {
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      border-radius: 20px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.25s var(--ease-spring), border-radius 0.25s var(--ease-spring), background-color 0.2s, border-color 0.2s;
+    }
+    .fmt-tile:hover {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-color: var(--md-primary);
+      border-radius: 14px;
+      transform: translateY(-2px);
+    }
+    .fmt-tile:active { transform: scale(0.94); }
+    .fmt-ext {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fmt-desc {
+      font-size: 12px;
+      opacity: 0.78;
+    }
+
+    .custom-ext-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--md-surface-container);
+      padding: 10px 12px;
+      border-radius: 18px;
+    }
+    .custom-ext-input {
+      flex: 1;
+      height: 40px;
+      border-radius: var(--shape-pill);
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      padding: 0 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+    }
+    .custom-ext-input:focus { border-color: var(--md-primary); }
 
     .snackbar {
       position: fixed;
@@ -785,9 +883,14 @@
       </div>
 
       <div class="jump-bar">
-        <input type="text" id="customFileInput" class="jump-input" placeholder="e.g. 12.txt or notes.txt" onkeydown="if(event.key==='Enter') fetchCustomFile()" />
-        <button class="tonal-btn" onclick="fetchCustomFile()">
-          <span class="material-symbols-rounded" style="font-size:18px;">add_circle</span> Fetch File
+        <div class="jump-left">
+          <input type="text" id="customFileInput" class="jump-input" placeholder="e.g. 12.txt or notes.txt" onkeydown="if(event.key==='Enter') fetchCustomFile()" />
+          <button class="tonal-btn" onclick="fetchCustomFile()">
+            <span class="material-symbols-rounded" style="font-size:18px;">add_circle</span> Fetch File
+          </button>
+        </div>
+        <button class="tonal-btn" id="btnDownloadAll" onclick="openDownloadDialog(null)" hidden>
+          <span class="material-symbols-rounded" style="font-size:18px;">download</span> Download All
         </button>
       </div>
     </section>
@@ -807,6 +910,7 @@
     <span>Copy All</span>
   </button>
 
+  <!-- Full-Text Reader Dialog -->
   <div class="dialog-backdrop" id="readerDialog" onclick="closeReader(event)">
     <div class="dialog-surface" onclick="event.stopPropagation()">
       <div class="dialog-head">
@@ -823,10 +927,64 @@
       </div>
       <div class="dialog-foot">
         <button class="tonal-btn" onclick="closeReader()">Close</button>
+        <button class="tonal-btn" onclick="if(activeDialogFile) openDownloadDialog(activeDialogFile.filename)">
+          <span class="material-symbols-rounded" style="font-size:18px;">download</span> Download
+        </button>
         <button class="btn-copy-expr" id="dlgCopyBtn" style="flex:0 0 auto; padding:0 24px;" onclick="copyFromDialog()">
           <span class="material-symbols-rounded" style="font-size:19px;">content_copy</span>
           <span>Copy Text</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expressive Save-As Download Dialog -->
+  <div class="dialog-backdrop" id="downloadDialog" onclick="closeDownloadDialog(event)">
+    <div class="dialog-surface" style="max-width:480px;" onclick="event.stopPropagation()">
+      <div class="dialog-head">
+        <div>
+          <div class="file-title" id="dlDialogTitle">Save File As</div>
+          <div class="file-meta" id="dlDialogSub">Choose a format to download</div>
+        </div>
+        <button class="icon-btn" onclick="closeDownloadDialog()" aria-label="Close">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <label class="dl-field-lbl" for="dlFileNameInput">Filename</label>
+        <input type="text" id="dlFileNameInput" class="dl-name-input" placeholder="filename" />
+
+        <span class="dl-field-lbl">Export Format</span>
+        <div class="format-grid">
+          <button class="fmt-tile" onclick="downloadAs('txt')">
+            <span class="fmt-ext"><span class="material-symbols-rounded" style="font-size:18px;">description</span> .TXT</span>
+            <span class="fmt-desc">Plain text file</span>
+          </button>
+          <button class="fmt-tile" onclick="downloadAs('json')">
+            <span class="fmt-ext"><span class="material-symbols-rounded" style="font-size:18px;">data_object</span> .JSON</span>
+            <span class="fmt-desc">JSON structured data</span>
+          </button>
+          <button class="fmt-tile" onclick="downloadAs('html')">
+            <span class="fmt-ext"><span class="material-symbols-rounded" style="font-size:18px;">html</span> .HTML</span>
+            <span class="fmt-desc">Web page document</span>
+          </button>
+          <button class="fmt-tile" onclick="downloadAs('md')">
+            <span class="fmt-ext"><span class="material-symbols-rounded" style="font-size:18px;">markdown</span> .MD</span>
+            <span class="fmt-desc">Markdown document</span>
+          </button>
+          <button class="fmt-tile" onclick="downloadAs('csv')">
+            <span class="fmt-ext"><span class="material-symbols-rounded" style="font-size:18px;">table_view</span> .CSV</span>
+            <span class="fmt-desc">Excel / Sheets CSV</span>
+          </button>
+        </div>
+
+        <span class="dl-field-lbl">Custom Extension (js, css, py, xml, etc.)</span>
+        <div class="custom-ext-row">
+          <input type="text" id="dlCustomExt" class="custom-ext-input" placeholder="e.g. js, css, xml" onkeydown="if(event.key==='Enter') downloadCustomExt()" />
+          <button class="tonal-btn" onclick="downloadCustomExt()">
+            <span class="material-symbols-rounded" style="font-size:18px;">download</span> Save
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -840,6 +998,7 @@
     let loadedFiles = [];
     let layoutMode = localStorage.getItem('m3e_layout') || 'grid';
     let activeDialogFile = null;
+    let downloadTargetFilename = null; // null = all filtered files
     let snackbarTimer = null;
 
     function initAppearance() {
@@ -880,7 +1039,6 @@
       document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
     }
 
-    // Fetch single .txt file (supports subfolder or root, allows HTML stored inside .txt)
     async function tryFetchTxt(filename) {
       const cleanName = filename.replace(/^\/+/, '');
       const candidates = [
@@ -894,13 +1052,10 @@
           const res = await fetch(url, { cache: 'no-store' });
           if (!res.ok) continue;
           const ct = (res.headers.get('content-type') || '').toLowerCase();
-          // Reject genuine HTML pages (e.g. 404 SPA fallback), while allowing HTML text inside text/plain .txt files
           if (ct.includes('text/html')) continue;
           const text = await res.text();
           return { filename: cleanName, url, text };
-        } catch {
-          // Try next path candidate
-        }
+        } catch {}
       }
       return null;
     }
@@ -973,15 +1128,20 @@
         .replace(/"/g, '&quot;');
     }
 
-    function renderCards() {
-      const grid = document.getElementById('cardsGrid');
+    function getFilteredFiles() {
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filtered = loadedFiles.filter(f =>
+      return loadedFiles.filter(f =>
         !query || f.filename.toLowerCase().includes(query) || f.text.toLowerCase().includes(query)
       );
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      const filtered = getFilteredFiles();
 
       document.getElementById('fileCount').textContent = loadedFiles.length;
       document.getElementById('fabCopyAll').hidden = filtered.length < 2;
+      document.getElementById('btnDownloadAll').hidden = filtered.length === 0;
 
       if (filtered.length === 0) {
         grid.innerHTML = `
@@ -1006,25 +1166,29 @@
         const lines = file.text ? file.text.split(/\r?\n/).length : 0;
         const chars = file.text.length;
         const badgeLabel = /^\d+$/.test(file.id) ? file.id : file.filename.charAt(0).toUpperCase();
+        const safeName = escapeHtml(file.filename);
         return `
           <article class="snippet-card" id="card-${idx}" style="animation-delay:${Math.min(idx * 45, 360)}ms;">
             <div class="card-head">
               <div class="file-badge">
                 <div class="file-num-squircle">${escapeHtml(badgeLabel)}</div>
-                <div>
-                  <div class="file-title">${escapeHtml(file.filename)}</div>
+                <div style="min-width:0;">
+                  <div class="file-title">${safeName}</div>
                   <div class="file-meta">${lines} ${lines === 1 ? 'line' : 'lines'} &bull; ${chars} chars</div>
                 </div>
               </div>
-              <button class="btn-expand" onclick="openReader('${escapeHtml(file.filename)}')" title="View full text">
+              <button class="btn-expand" onclick="openReader('${safeName}')" title="View full text">
                 <span class="material-symbols-rounded">open_in_full</span>
               </button>
             </div>
-            <div class="snippet-preview" onclick="openReader('${escapeHtml(file.filename)}')">${escapeHtml(file.text || '(Empty file)')}</div>
+            <div class="snippet-preview" onclick="openReader('${safeName}')">${escapeHtml(file.text || '(Empty file)')}</div>
             <div class="card-actions">
-              <button class="btn-copy-expr" id="copyBtn-${idx}" onclick="copySnippet('${escapeHtml(file.filename)}', ${idx})">
+              <button class="btn-copy-expr" id="copyBtn-${idx}" onclick="copySnippet('${safeName}', ${idx})">
                 <span class="material-symbols-rounded" style="font-size:19px;">content_copy</span>
                 <span>Copy</span>
+              </button>
+              <button class="btn-expand" onclick="openDownloadDialog('${safeName}')" title="Save as TXT, JSON, HTML...">
+                <span class="material-symbols-rounded">download</span>
               </button>
             </div>
           </article>`;
@@ -1075,10 +1239,7 @@
     }
 
     async function copyAllSnippets() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filtered = loadedFiles.filter(f =>
-        !query || f.filename.toLowerCase().includes(query) || f.text.toLowerCase().includes(query)
-      );
+      const filtered = getFilteredFiles();
       if (!filtered.length) return;
       const combined = filtered.map(f => f.text).join('\n\n');
       try {
@@ -1124,6 +1285,151 @@
       }
     }
 
+    /* ==========================================================
+       DOWNLOAD / SAVE AS LOGIC
+       ========================================================== */
+    function openDownloadDialog(filename) {
+      downloadTargetFilename = filename;
+      const files = filename ? [loadedFiles.find(f => f.filename === filename)].filter(Boolean) : getFilteredFiles();
+      if (!files.length) return;
+
+      const defaultBase = filename
+        ? filename.replace(/\.[^/.]+$/, '')
+        : `copy-vault-all-${new Date().toISOString().slice(0, 10)}`;
+
+      document.getElementById('dlDialogTitle').textContent = filename ? `Save ${filename}` : `Save All (${files.length} files)`;
+      document.getElementById('dlDialogSub').textContent = 'Pick a format to download immediately';
+      document.getElementById('dlFileNameInput').value = defaultBase;
+      document.getElementById('dlCustomExt').value = '';
+      document.getElementById('downloadDialog').classList.add('open');
+    }
+
+    function closeDownloadDialog(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('downloadDialog').classList.remove('open');
+    }
+
+    function triggerBlobDownload(content, mime, outFilename) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = outFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function csvEscape(val) {
+      return `"${String(val ?? '').replace(/"/g, '""')}"`;
+    }
+
+    function downloadAs(rawExt) {
+      const ext = String(rawExt || 'txt').replace(/^\.+/, '').toLowerCase() || 'txt';
+      const files = downloadTargetFilename
+        ? [loadedFiles.find(f => f.filename === downloadTargetFilename)].filter(Boolean)
+        : getFilteredFiles();
+      if (!files.length) return;
+
+      const rawBase = (document.getElementById('dlFileNameInput').value.trim() || 'snippet')
+        .replace(/[\\/:*?"<>|]+/g, '_')
+        .replace(/\.[^/.]+$/, '');
+      const outName = `${rawBase}.${ext}`;
+
+      let content = '';
+      let mime = 'text/plain;charset=utf-8';
+
+      if (ext === 'json') {
+        mime = 'application/json;charset=utf-8';
+        if (files.length === 1) {
+          try {
+            const parsed = JSON.parse(files[0].text);
+            content = JSON.stringify(parsed, null, 2);
+          } catch {
+            content = JSON.stringify({
+              filename: files[0].filename,
+              lines: files[0].text ? files[0].text.split(/\r?\n/).length : 0,
+              chars: files[0].text.length,
+              content: files[0].text
+            }, null, 2);
+          }
+        } else {
+          content = JSON.stringify(files.map(f => {
+            let parsedVal = f.text;
+            try { parsedVal = JSON.parse(f.text); } catch {}
+            return {
+              filename: f.filename,
+              lines: f.text ? f.text.split(/\r?\n/).length : 0,
+              chars: f.text.length,
+              content: parsedVal
+            };
+          }), null, 2);
+        }
+      } else if (ext === 'html' || ext === 'htm') {
+        mime = 'text/html;charset=utf-8';
+        if (files.length === 1 && (/^\s*<!doctype\s+html/i.test(files[0].text) || /^\s*<html[\s>]/i.test(files[0].text))) {
+          content = files[0].text;
+        } else {
+          const sections = files.map(f => `
+  <section class="card">
+    <h2>${escapeHtml(f.filename)}</h2>
+    <pre>${escapeHtml(f.text)}</pre>
+  </section>`).join('\n');
+          content = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(rawBase)}</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#f5f3ff;color:#1b1a23;margin:0;padding:24px;line-height:1.5;}
+    .wrap{max-width:900px;margin:0 auto;display:grid;gap:16px;}
+    .card{background:#fff;border:1px solid #ddd8ec;border-radius:20px;padding:20px;}
+    h2{margin:0 0 12px;font-size:16px;}
+    pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,monospace;font-size:13px;background:#faf8ff;padding:14px;border-radius:12px;border:1px solid #e6e1f1;}
+  </style>
+</head>
+<body>
+  <main class="wrap">${sections}
+  </main>
+</body>
+</html>`;
+        }
+      } else if (ext === 'md') {
+        mime = 'text/markdown;charset=utf-8';
+        content = files.length === 1
+          ? files[0].text
+          : files.map(f => `## ${f.filename}\n\n\`\`\`\n${f.text}\n\`\`\``).join('\n\n---\n\n');
+      } else if (ext === 'csv') {
+        mime = 'text/csv;charset=utf-8';
+        const rows = files.map(f => [
+          csvEscape(f.filename),
+          f.text ? f.text.split(/\r?\n/).length : 0,
+          f.text.length,
+          csvEscape(f.text)
+        ].join(','));
+        content = '\uFEFF' + ['filename,lines,chars,content', ...rows].join('\n');
+      } else {
+        content = files.length === 1
+          ? files[0].text
+          : files.map(f => `=== ${f.filename} ===\n\n${f.text}`).join('\n\n');
+      }
+
+      triggerBlobDownload(content, mime, outName);
+      closeDownloadDialog();
+      showSnackbar(`Saved ${outName}`, 'download_done');
+    }
+
+    function downloadCustomExt() {
+      const ext = document.getElementById('dlCustomExt').value.trim().replace(/^\.+/, '');
+      if (!ext) {
+        showSnackbar('Enter a file extension (e.g. js, css, xml)', 'error');
+        return;
+      }
+      downloadAs(ext);
+    }
+
     function showSnackbar(message, icon = 'check_circle') {
       const bar = document.getElementById('snackbar');
       bar.querySelector('.material-symbols-rounded').textContent = icon;
@@ -1134,7 +1440,10 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeReader();
+      if (e.key === 'Escape') {
+        closeReader();
+        closeDownloadDialog();
+      }
     });
 
     initAppearance();
