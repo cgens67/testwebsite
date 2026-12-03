@@ -13,7 +13,6 @@
        MATERIAL DESIGN 3 EXPRESSIVE — DESIGN TOKENS
        ========================================================== */
     :root {
-      /* Default Expressive Seed: Indigo / Violet */
       --md-primary: #5B43F0;
       --md-on-primary: #FFFFFF;
       --md-primary-container: #E3DFFF;
@@ -38,20 +37,13 @@
       --md-outline: #797585;
       --md-outline-variant: #CAC4D4;
 
-      --md-error: #BA1A1A;
-      --md-error-container: #FFDAD6;
-      --md-on-error-container: #410002;
-
-      /* Expressive Motion Curves */
       --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
       --ease-expressive: cubic-bezier(0.2, 0.9, 0.3, 1.15);
       --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
-      /* Expressive Shape Scale */
       --shape-extra-large: 32px;
       --shape-large: 24px;
       --shape-medium: 18px;
-      --shape-small: 12px;
       --shape-pill: 9999px;
 
       --font-display: "Plus Jakarta Sans", "Roboto Flex", system-ui, sans-serif;
@@ -59,7 +51,6 @@
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     }
 
-    /* Dark Mode Tokens */
     [data-theme="dark"] {
       --md-primary: #C5BEFF;
       --md-on-primary: #2B009D;
@@ -84,13 +75,8 @@
       --md-on-surface-variant: #CAC4D4;
       --md-outline: #938F9F;
       --md-outline-variant: #484554;
-
-      --md-error: #FFB4AB;
-      --md-error-container: #93000A;
-      --md-on-error-container: #FFDAD6;
     }
 
-    /* Expressive Color Seed Presets */
     [data-seed="coral"] {
       --md-primary: #C83E4D;
       --md-primary-container: #FFDAD9;
@@ -160,7 +146,6 @@
       vertical-align: middle;
     }
 
-    /* Expressive Soft Ambient Backdrop Blobs */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -176,16 +161,8 @@
       transition: background 0.5s ease;
     }
     [data-theme="dark"] .ambient-blob { opacity: 0.16; }
-    .blob-1 {
-      width: 420px; height: 420px;
-      top: -140px; right: -100px;
-      background: var(--md-primary-container);
-    }
-    .blob-2 {
-      width: 360px; height: 360px;
-      bottom: -120px; left: -100px;
-      background: var(--md-tertiary-container);
-    }
+    .blob-1 { width: 420px; height: 420px; top: -140px; right: -100px; background: var(--md-primary-container); }
+    .blob-2 { width: 360px; height: 360px; bottom: -120px; left: -100px; background: var(--md-tertiary-container); }
 
     .app-shell {
       position: relative;
@@ -195,9 +172,6 @@
       padding: 20px 16px 110px;
     }
 
-    /* ==========================================================
-       EXPRESSIVE TOP APP BAR & HERO HEADER
-       ========================================================== */
     .top-bar {
       display: flex;
       align-items: center;
@@ -226,7 +200,6 @@
       color: var(--md-on-primary);
       display: grid;
       place-items: center;
-      font-size: 18px;
     }
 
     .top-actions {
@@ -235,7 +208,6 @@
       gap: 8px;
     }
 
-    /* M3 Expressive Seed Palette Dots */
     .seed-picker {
       display: flex;
       align-items: center;
@@ -274,13 +246,8 @@
       color: var(--md-on-primary-container);
       border-radius: 15px;
     }
-    .icon-btn:active {
-      transform: scale(0.9);
-      border-radius: 12px;
-    }
-    .icon-btn.spinning .material-symbols-rounded {
-      animation: spin 0.7s linear infinite;
-    }
+    .icon-btn:active { transform: scale(0.9); border-radius: 12px; }
+    .icon-btn.spinning .material-symbols-rounded { animation: spin 0.7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .hero-card {
@@ -329,8 +296,9 @@
 
     .stats-cluster {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .stat-badge {
       background: var(--md-primary-container);
@@ -345,9 +313,27 @@
       gap: 8px;
     }
 
-    /* ==========================================================
-       TOOLBAR: SEARCH + EXPRESSIVE CONNECTED BUTTON GROUP
-       ========================================================== */
+    .github-expr-btn {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: var(--shape-pill);
+      background: var(--md-tertiary-container);
+      color: var(--md-on-tertiary-container);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-radius 0.28s var(--ease-spring), transform 0.25s var(--ease-spring), filter 0.2s ease;
+    }
+    .github-expr-btn:hover {
+      border-radius: 15px;
+      filter: brightness(0.96);
+    }
+    .github-expr-btn:active { transform: scale(0.94); }
+
     .controls-row {
       display: flex;
       gap: 12px;
@@ -383,11 +369,9 @@
     }
     .search-pill input::placeholder { color: var(--md-on-surface-variant); opacity: 0.75; }
 
-    /* M3 Expressive Connected Button Group */
     .connected-group {
       display: inline-flex;
       gap: 3px;
-      background: transparent;
     }
     .conn-btn {
       height: 52px;
@@ -414,7 +398,6 @@
     }
     .conn-btn:active { transform: scale(0.94); }
 
-    /* Custom File Loader Bar */
     .jump-bar {
       display: flex;
       gap: 8px;
@@ -423,7 +406,7 @@
     }
     .jump-input {
       height: 40px;
-      width: 165px;
+      width: 175px;
       border-radius: var(--shape-pill);
       border: 1px solid var(--md-outline-variant);
       background: var(--md-surface);
@@ -454,9 +437,6 @@
     .tonal-btn:hover { border-radius: 14px; filter: brightness(0.96); }
     .tonal-btn:active { transform: scale(0.94); }
 
-    /* ==========================================================
-       M3 EXPRESSIVE WAVY PROGRESS LOADER
-       ========================================================== */
     .wavy-loader {
       display: none;
       align-items: center;
@@ -470,17 +450,12 @@
       font-size: 14px;
     }
     .wavy-loader.show { display: flex; }
-    .wavy-svg {
-      width: 120px;
-      height: 18px;
-      flex-shrink: 0;
-    }
+    .wavy-svg { width: 120px; height: 18px; flex-shrink: 0; }
     .wavy-path {
       fill: none;
       stroke: var(--md-primary);
       stroke-width: 3.5;
       stroke-linecap: round;
-      stroke-dasharray: 240;
       animation: waveMove 1.4s linear infinite;
     }
     @keyframes waveMove {
@@ -488,17 +463,12 @@
       100% { transform: translateX(-24px); }
     }
 
-    /* ==========================================================
-       SNIPPET CARDS GRID / STACK
-       ========================================================== */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 16px;
     }
-    .cards-grid.list-view {
-      grid-template-columns: 1fr;
-    }
+    .cards-grid.list-view { grid-template-columns: 1fr; }
 
     .snippet-card {
       background: var(--md-surface-container-low);
@@ -532,11 +502,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .file-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .file-badge { display: inline-flex; align-items: center; gap: 10px; }
     .file-num-squircle {
       width: 40px; height: 40px;
       border-radius: 14px;
@@ -549,17 +515,8 @@
       place-items: center;
       flex-shrink: 0;
     }
-    .file-title {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 16px;
-      color: var(--md-on-surface);
-    }
-    .file-meta {
-      font-size: 12px;
-      color: var(--md-on-surface-variant);
-      font-family: var(--font-mono);
-    }
+    .file-title { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+    .file-meta { font-size: 12px; color: var(--md-on-surface-variant); font-family: var(--font-mono); }
 
     .snippet-preview {
       background: var(--md-surface);
@@ -569,7 +526,6 @@
       font-family: var(--font-mono);
       font-size: 13px;
       line-height: 1.55;
-      color: var(--md-on-surface);
       white-space: pre-wrap;
       word-break: break-word;
       max-height: 170px;
@@ -585,18 +541,10 @@
       background: linear-gradient(transparent, var(--md-surface));
       pointer-events: none;
     }
-    .cards-grid.list-view .snippet-preview {
-      max-height: 240px;
-    }
+    .cards-grid.list-view .snippet-preview { max-height: 240px; }
 
-    .card-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: auto;
-    }
+    .card-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; }
 
-    /* M3 Expressive Morphing Primary Copy Button */
     .btn-copy-expr {
       flex: 1;
       height: 48px;
@@ -616,14 +564,8 @@
     }
     .btn-copy-expr:hover { border-radius: 16px; }
     .btn-copy-expr:active { transform: scale(0.95); border-radius: 12px; }
-    .btn-copy-expr.copied {
-      background: var(--md-tertiary);
-      color: #FFFFFF;
-      border-radius: 16px;
-    }
-    [data-theme="dark"] .btn-copy-expr.copied {
-      color: #003830;
-    }
+    .btn-copy-expr.copied { background: var(--md-tertiary); color: #FFFFFF; border-radius: 16px; }
+    [data-theme="dark"] .btn-copy-expr.copied { color: #003830; }
 
     .btn-expand {
       width: 48px; height: 48px;
@@ -644,9 +586,6 @@
     }
     .btn-expand:active { transform: scale(0.92); }
 
-    /* ==========================================================
-       EMPTY / ERROR STATE
-       ========================================================== */
     .empty-state {
       grid-column: 1 / -1;
       background: var(--md-surface-container-low);
@@ -666,12 +605,8 @@
       color: var(--md-on-primary-container);
       display: grid;
       place-items: center;
-      font-size: 34px;
     }
 
-    /* ==========================================================
-       FLOATING EXPRESSIVE FAB (COPY ALL)
-       ========================================================== */
     .fab-copy-all {
       position: fixed;
       right: 22px;
@@ -693,16 +628,10 @@
       z-index: 40;
       transition: transform 0.3s var(--ease-spring), border-radius 0.3s var(--ease-spring);
     }
-    .fab-copy-all:hover {
-      transform: translateY(-3px) scale(1.03);
-      border-radius: var(--shape-pill);
-    }
+    .fab-copy-all:hover { transform: translateY(-3px) scale(1.03); border-radius: var(--shape-pill); }
     .fab-copy-all:active { transform: scale(0.94); }
     .fab-copy-all[hidden] { display: none; }
 
-    /* ==========================================================
-       M3 EXPRESSIVE READER DIALOG
-       ========================================================== */
     .dialog-backdrop {
       position: fixed;
       inset: 0;
@@ -717,10 +646,7 @@
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
-    .dialog-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .dialog-backdrop.open { opacity: 1; pointer-events: auto; }
     .dialog-surface {
       width: 100%;
       max-width: 720px;
@@ -735,9 +661,7 @@
       transition: transform 0.35s var(--ease-expressive);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
     }
-    .dialog-backdrop.open .dialog-surface {
-      transform: scale(1) translateY(0);
-    }
+    .dialog-backdrop.open .dialog-surface { transform: scale(1) translateY(0); }
     .dialog-head {
       padding: 20px 24px 14px;
       display: flex;
@@ -745,11 +669,7 @@
       justify-content: space-between;
       border-bottom: 1px solid var(--md-outline-variant);
     }
-    .dialog-body {
-      padding: 20px 24px;
-      overflow-y: auto;
-      flex: 1;
-    }
+    .dialog-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
     .dialog-pre {
       margin: 0;
       font-family: var(--font-mono);
@@ -771,9 +691,6 @@
       border-top: 1px solid var(--md-outline-variant);
     }
 
-    /* ==========================================================
-       M3 SNACKBAR
-       ========================================================== */
     .snackbar {
       position: fixed;
       left: 50%;
@@ -795,10 +712,7 @@
       pointer-events: none;
       transition: transform 0.4s var(--ease-spring), opacity 0.25s ease;
     }
-    .snackbar.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
+    .snackbar.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
   </style>
 </head>
 <body data-seed="indigo">
@@ -808,7 +722,6 @@
   </div>
 
   <main class="app-shell">
-    <!-- Top App Bar -->
     <header class="top-bar">
       <div class="brand-chip">
         <div class="brand-icon">
@@ -833,7 +746,6 @@
       </div>
     </header>
 
-    <!-- Expressive Hero Card -->
     <section class="hero-card">
       <div class="hero-top">
         <div>
@@ -844,6 +756,11 @@
           </p>
         </div>
         <div class="stats-cluster">
+          <a class="github-expr-btn" href="https://github.com/Cocomelan/Testosterone-/blob/main/index.html" target="_blank" rel="noopener noreferrer">
+            <span class="material-symbols-rounded" style="font-size:19px;">code</span>
+            <span>GitHub index.html</span>
+            <span class="material-symbols-rounded" style="font-size:17px;">open_in_new</span>
+          </a>
           <div class="stat-badge">
             <span class="material-symbols-rounded">description</span>
             <span id="fileCount">0</span>
@@ -875,7 +792,6 @@
       </div>
     </section>
 
-    <!-- Wavy Progress Bar -->
     <div class="wavy-loader" id="wavyLoader">
       <svg class="wavy-svg" viewBox="0 0 144 18" aria-hidden="true">
         <path class="wavy-path" d="M0 9 Q 6 2, 12 9 T 24 9 T 36 9 T 48 9 T 60 9 T 72 9 T 84 9 T 96 9 T 108 9 T 120 9 T 132 9 T 144 9" />
@@ -883,17 +799,14 @@
       <span id="loaderStatus">Scanning /copy/ directory...</span>
     </div>
 
-    <!-- Snippets Grid -->
     <section class="cards-grid" id="cardsGrid"></section>
   </main>
 
-  <!-- Floating Action Button: Copy All -->
   <button class="fab-copy-all" id="fabCopyAll" onclick="copyAllSnippets()" hidden>
     <span class="material-symbols-rounded">library_add_check</span>
     <span>Copy All</span>
   </button>
 
-  <!-- Full-Text Reader Dialog -->
   <div class="dialog-backdrop" id="readerDialog" onclick="closeReader(event)">
     <div class="dialog-surface" onclick="event.stopPropagation()">
       <div class="dialog-head">
@@ -918,19 +831,17 @@
     </div>
   </div>
 
-  <!-- Snackbar -->
   <div class="snackbar" id="snackbar">
     <span class="material-symbols-rounded" style="font-size:19px;">check_circle</span>
     <span id="snackbarText">Copied to clipboard</span>
   </div>
 
   <script>
-    let loadedFiles = []; // { id, filename, url, text, custom }
+    let loadedFiles = [];
     let layoutMode = localStorage.getItem('m3e_layout') || 'grid';
     let activeDialogFile = null;
     let snackbarTimer = null;
 
-    // Theme & Seed Setup
     function initAppearance() {
       const savedTheme = localStorage.getItem('m3e_theme');
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -948,8 +859,7 @@
     }
 
     function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme') === 'dark';
-      const next = !current;
+      const next = document.documentElement.getAttribute('data-theme') !== 'dark';
       document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
       document.getElementById('iconTheme').textContent = next ? 'light_mode' : 'dark_mode';
       localStorage.setItem('m3e_theme', next ? 'dark' : 'light');
@@ -965,32 +875,36 @@
     function setLayout(mode, skipSave = false) {
       layoutMode = mode;
       if (!skipSave) localStorage.setItem('m3e_layout', mode);
-      const grid = document.getElementById('cardsGrid');
-      grid.classList.toggle('list-view', mode === 'list');
+      document.getElementById('cardsGrid').classList.toggle('list-view', mode === 'list');
       document.getElementById('btnViewGrid').classList.toggle('active', mode === 'grid');
       document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
     }
 
-    // Fetch single .txt file safely (rejects 404s and SPA HTML fallbacks)
+    // Fetch single .txt file (supports subfolder or root, allows HTML stored inside .txt)
     async function tryFetchTxt(filename) {
       const cleanName = filename.replace(/^\/+/, '');
-      const url = `/copy/${encodeURIComponent(cleanName)}`;
-      try {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) return null;
-        const ct = (res.headers.get('content-type') || '').toLowerCase();
-        const text = await res.text();
-        // Guard against Vercel/SPA fallback returning index.html with 200 OK
-        if (ct.includes('text/html') || /^\s*<!doctype\s+html/i.test(text) || /^\s*<html[\s>]/i.test(text)) {
-          return null;
+      const candidates = [
+        new URL(`copy/${encodeURIComponent(cleanName)}`, window.location.href).href,
+        new URL(`/copy/${encodeURIComponent(cleanName)}`, window.location.origin).href
+      ];
+      const uniqueUrls = [...new Set(candidates)];
+
+      for (const url of uniqueUrls) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          // Reject genuine HTML pages (e.g. 404 SPA fallback), while allowing HTML text inside text/plain .txt files
+          if (ct.includes('text/html')) continue;
+          const text = await res.text();
+          return { filename: cleanName, url, text };
+        } catch {
+          // Try next path candidate
         }
-        return { filename: cleanName, url, text };
-      } catch {
-        return null;
       }
+      return null;
     }
 
-    // Auto-discover /copy/1.txt, /copy/2.txt, ...
     async function scanCopyDirectory() {
       const loader = document.getElementById('wavyLoader');
       const status = document.getElementById('loaderStatus');
@@ -1002,7 +916,7 @@
       const found = [];
       let index = 1;
       let consecutiveMisses = 0;
-      const MAX_CONSECUTIVE_MISSES = 2; // allows small gaps (e.g. 1.txt, 3.txt) while stopping cleanly
+      const MAX_CONSECUTIVE_MISSES = 4;
       const MAX_LIMIT = 200;
 
       while (index <= MAX_LIMIT && consecutiveMisses < MAX_CONSECUTIVE_MISSES) {
@@ -1017,7 +931,6 @@
         index++;
       }
 
-      // Preserve manually fetched non-numbered files that aren't duplicates
       customOnes.forEach(c => {
         if (!found.some(f => f.filename.toLowerCase() === c.filename.toLowerCase())) {
           found.push(c);
@@ -1118,7 +1031,6 @@
       }).join('');
     }
 
-    // Clipboard Copy with fallback
     async function writeClipboard(text) {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
