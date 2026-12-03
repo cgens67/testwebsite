@@ -26,6 +26,10 @@
       --md-tertiary-container: #9AF4E3;
       --md-on-tertiary-container: #00201B;
 
+      --md-error: #BA1A1A;
+      --md-error-container: #FFDAD6;
+      --md-on-error-container: #410002;
+
       --md-surface: #FAF8FF;
       --md-surface-container-low: #F3F0FA;
       --md-surface-container: #EDE9F6;
@@ -64,6 +68,10 @@
       --md-tertiary: #7CD8C7;
       --md-tertiary-container: #005046;
       --md-on-tertiary-container: #9AF4E3;
+
+      --md-error: #FFB4AB;
+      --md-error-container: #93000A;
+      --md-on-error-container: #FFDAD6;
 
       --md-surface: #121118;
       --md-surface-container-low: #1B1A22;
@@ -125,10 +133,7 @@
       --md-on-secondary-container: #F6E2CE;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
@@ -290,12 +295,7 @@
       border-radius: var(--shape-pill);
     }
 
-    .stats-cluster {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .stats-cluster { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .stat-badge {
       background: var(--md-primary-container);
       color: var(--md-on-primary-container);
@@ -327,12 +327,7 @@
     .github-expr-btn:hover { border-radius: 15px; filter: brightness(0.96); }
     .github-expr-btn:active { transform: scale(0.94); }
 
-    .controls-row {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .controls-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 
     .search-pill {
       flex: 1 1 240px;
@@ -395,7 +390,7 @@
       flex-wrap: wrap;
       justify-content: space-between;
     }
-    .jump-left {
+    .jump-left, .jump-right {
       display: flex;
       gap: 8px;
       align-items: center;
@@ -475,7 +470,7 @@
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       transition: transform 0.35s var(--ease-spring), border-radius 0.35s var(--ease-spring), border-color 0.25s ease, background-color 0.25s ease;
       animation: cardEnter 0.45s var(--ease-expressive) backwards;
     }
@@ -522,6 +517,23 @@
       white-space: nowrap;
     }
     .file-meta { font-size: 12px; color: var(--md-on-surface-variant); font-family: var(--font-mono); }
+
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: var(--shape-pill);
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-weight: 700;
+      border: none;
+      cursor: default;
+    }
+    .type-pill.json-ok { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+    .type-pill.json-bad { background: var(--md-error-container); color: var(--md-on-error-container); cursor: pointer; }
+    .type-pill.html-tag { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 
     .snippet-preview {
       background: var(--md-surface);
@@ -637,9 +649,6 @@
     .fab-copy-all:active { transform: scale(0.94); }
     .fab-copy-all[hidden] { display: none; }
 
-    /* ==========================================================
-       M3 EXPRESSIVE DIALOGS (READER & SAVE-AS DOWNLOAD)
-       ========================================================== */
     .dialog-backdrop {
       position: fixed;
       inset: 0;
@@ -701,7 +710,6 @@
       flex-wrap: wrap;
     }
 
-    /* Download Format Picker */
     .dl-field-lbl {
       display: block;
       font-family: var(--font-display);
@@ -726,6 +734,22 @@
       margin-bottom: 18px;
     }
     .dl-name-input:focus { border-color: var(--md-primary); }
+
+    .paste-textarea {
+      width: 100%;
+      height: 220px;
+      border-radius: 18px;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+      resize: vertical;
+    }
+    .paste-textarea:focus { border-color: var(--md-primary); }
 
     .format-grid {
       display: grid;
@@ -762,10 +786,7 @@
       align-items: center;
       gap: 6px;
     }
-    .fmt-desc {
-      font-size: 12px;
-      opacity: 0.78;
-    }
+    .fmt-desc { font-size: 12px; opacity: 0.78; }
 
     .custom-ext-row {
       display: flex;
@@ -888,10 +909,15 @@
           <button class="tonal-btn" onclick="fetchCustomFile()">
             <span class="material-symbols-rounded" style="font-size:18px;">add_circle</span> Fetch File
           </button>
+          <button class="tonal-btn" onclick="openPasteDialog()">
+            <span class="material-symbols-rounded" style="font-size:18px;">content_paste_go</span> Paste
+          </button>
         </div>
-        <button class="tonal-btn" id="btnDownloadAll" onclick="openDownloadDialog(null)" hidden>
-          <span class="material-symbols-rounded" style="font-size:18px;">download</span> Download All
-        </button>
+        <div class="jump-right">
+          <button class="tonal-btn" id="btnDownloadAll" onclick="openDownloadDialog(null)" hidden>
+            <span class="material-symbols-rounded" style="font-size:18px;">download</span> Download All
+          </button>
+        </div>
       </div>
     </section>
 
@@ -962,7 +988,7 @@
           </button>
           <button class="fmt-tile" onclick="downloadAs('json')">
             <span class="fmt-ext"><span class="material-symbols-rounded" style="font-size:18px;">data_object</span> .JSON</span>
-            <span class="fmt-desc">JSON structured data</span>
+            <span class="fmt-desc">Valid JSON export</span>
           </button>
           <button class="fmt-tile" onclick="downloadAs('html')">
             <span class="fmt-ext"><span class="material-symbols-rounded" style="font-size:18px;">html</span> .HTML</span>
@@ -989,6 +1015,34 @@
     </div>
   </div>
 
+  <!-- Paste Snippet Dialog -->
+  <div class="dialog-backdrop" id="pasteDialog" onclick="closePasteDialog(event)">
+    <div class="dialog-surface" style="max-width:560px;" onclick="event.stopPropagation()">
+      <div class="dialog-head">
+        <div>
+          <div class="file-title">Paste Snippet / JSON</div>
+          <div class="file-meta">Add text or JSON directly to validate & download</div>
+        </div>
+        <button class="icon-btn" onclick="closePasteDialog()" aria-label="Close">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <label class="dl-field-lbl" for="pasteNameInput">Name</label>
+        <input type="text" id="pasteNameInput" class="dl-name-input" placeholder="e.g. students.json or pasted.txt" value="pasted.txt" />
+        <label class="dl-field-lbl" for="pasteTextInput">Content</label>
+        <textarea id="pasteTextInput" class="paste-textarea" placeholder="Paste your JSON, HTML, or text here..."></textarea>
+      </div>
+      <div class="dialog-foot">
+        <button class="tonal-btn" onclick="closePasteDialog()">Cancel</button>
+        <button class="btn-copy-expr" style="flex:0 0 auto; padding:0 24px;" onclick="addPastedSnippet()">
+          <span class="material-symbols-rounded" style="font-size:19px;">add</span>
+          <span>Add Card</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="snackbar" id="snackbar">
     <span class="material-symbols-rounded" style="font-size:19px;">check_circle</span>
     <span id="snackbarText">Copied to clipboard</span>
@@ -998,7 +1052,7 @@
     let loadedFiles = [];
     let layoutMode = localStorage.getItem('m3e_layout') || 'grid';
     let activeDialogFile = null;
-    let downloadTargetFilename = null; // null = all filtered files
+    let downloadTargetFilename = null;
     let snackbarTimer = null;
 
     function initAppearance() {
@@ -1039,6 +1093,36 @@
       document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
     }
 
+    /* ==========================================================
+       JSON SANITIZER & VALIDATOR (PREVENTS BOM / PASTE BREAKAGE)
+       ========================================================== */
+    function stripBom(raw) {
+      return String(raw ?? '').replace(/^\uFEFF/, '');
+    }
+
+    function tryParseJsonSmart(raw) {
+      const cleaned = stripBom(raw).trim();
+      if (!cleaned) return { ok: false, error: 'Empty content' };
+      try {
+        const parsed = JSON.parse(cleaned);
+        return { ok: true, data: parsed, formatted: JSON.stringify(parsed, null, 2), repaired: false };
+      } catch (e1) {
+        // Fallback: fix trailing commas before ] or } (common paste issue)
+        try {
+          const noTrailing = cleaned.replace(/,\s*([}\]])/g, '$1');
+          const parsed = JSON.parse(noTrailing);
+          return { ok: true, data: parsed, formatted: JSON.stringify(parsed, null, 2), repaired: true };
+        } catch {
+          return { ok: false, error: e1.message };
+        }
+      }
+    }
+
+    function looksLikeJson(text) {
+      const t = stripBom(text).trim();
+      return t.startsWith('[') || t.startsWith('{');
+    }
+
     async function tryFetchTxt(filename) {
       const cleanName = filename.replace(/^\/+/, '');
       const candidates = [
@@ -1053,7 +1137,7 @@
           if (!res.ok) continue;
           const ct = (res.headers.get('content-type') || '').toLowerCase();
           if (ct.includes('text/html')) continue;
-          const text = await res.text();
+          const text = stripBom(await res.text());
           return { filename: cleanName, url, text };
         } catch {}
       }
@@ -1120,6 +1204,43 @@
       showSnackbar(`Loaded /copy/${item.filename}`, 'check_circle');
     }
 
+    function openPasteDialog() {
+      document.getElementById('pasteTextInput').value = '';
+      document.getElementById('pasteDialog').classList.add('open');
+      setTimeout(() => document.getElementById('pasteTextInput').focus(), 50);
+    }
+
+    function closePasteDialog(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('pasteDialog').classList.remove('open');
+    }
+
+    function addPastedSnippet() {
+      const rawName = (document.getElementById('pasteNameInput').value.trim() || 'pasted.txt').replace(/[\\/:*?"<>|]+/g, '_');
+      const rawText = stripBom(document.getElementById('pasteTextInput').value);
+      if (!rawText.trim()) {
+        showSnackbar('Paste some text or JSON first', 'error');
+        return;
+      }
+
+      let finalText = rawText;
+      if (looksLikeJson(rawText)) {
+        const parsed = tryParseJsonSmart(rawText);
+        if (parsed.ok) {
+          finalText = parsed.formatted;
+        }
+      }
+
+      const existingIdx = loadedFiles.findIndex(f => f.filename.toLowerCase() === rawName.toLowerCase());
+      const entry = { id: rawName.replace(/\.[^/.]+$/, ''), filename: rawName, url: '', text: finalText, custom: true };
+      if (existingIdx >= 0) loadedFiles[existingIdx] = entry;
+      else loadedFiles.unshift(entry);
+
+      closePasteDialog();
+      renderCards();
+      showSnackbar(`Added ${rawName}`, 'check_circle');
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -1133,6 +1254,22 @@
       return loadedFiles.filter(f =>
         !query || f.filename.toLowerCase().includes(query) || f.text.toLowerCase().includes(query)
       );
+    }
+
+    function getTypeBadgeHtml(file) {
+      const trimmed = stripBom(file.text).trim();
+      if (looksLikeJson(trimmed)) {
+        const res = tryParseJsonSmart(trimmed);
+        if (res.ok) {
+          const countInfo = Array.isArray(res.data) ? ` • ${res.data.length} items` : '';
+          return `<span class="type-pill json-ok"><span class="material-symbols-rounded" style="font-size:14px;">check_circle</span>Valid JSON${countInfo}</span>`;
+        }
+        return `<button type="button" class="type-pill json-bad" onclick="showSnackbar('${escapeHtml(res.error)}', 'error')"><span class="material-symbols-rounded" style="font-size:14px;">error</span>Invalid JSON (tap for info)</button>`;
+      }
+      if (/^<!doctype\s+html/i.test(trimmed) || /^<html[\s>]/i.test(trimmed)) {
+        return `<span class="type-pill html-tag"><span class="material-symbols-rounded" style="font-size:14px;">code</span>HTML Document</span>`;
+      }
+      return '';
     }
 
     function renderCards() {
@@ -1154,7 +1291,7 @@
             </div>
             <div style="font-size:14px;color:var(--md-on-surface-variant);max-width:420px;line-height:1.5;">
               ${loadedFiles.length === 0
-                ? 'Create a <code>copy</code> folder in your website root and add files named <code>1.txt</code>, <code>2.txt</code>, <code>3.txt</code>, etc.'
+                ? 'Create a <code>copy</code> folder in your website root and add <code>1.txt</code>, <code>2.txt</code>, etc.—or click <b>Paste</b> above.'
                 : 'Try clearing or changing your search keyword.'}
             </div>
             ${loadedFiles.length === 0 ? `<button class="tonal-btn" onclick="scanCopyDirectory()"><span class="material-symbols-rounded" style="font-size:18px;">refresh</span> Try Again</button>` : ''}
@@ -1167,6 +1304,7 @@
         const chars = file.text.length;
         const badgeLabel = /^\d+$/.test(file.id) ? file.id : file.filename.charAt(0).toUpperCase();
         const safeName = escapeHtml(file.filename);
+        const typeBadge = getTypeBadgeHtml(file);
         return `
           <article class="snippet-card" id="card-${idx}" style="animation-delay:${Math.min(idx * 45, 360)}ms;">
             <div class="card-head">
@@ -1181,13 +1319,14 @@
                 <span class="material-symbols-rounded">open_in_full</span>
               </button>
             </div>
+            ${typeBadge}
             <div class="snippet-preview" onclick="openReader('${safeName}')">${escapeHtml(file.text || '(Empty file)')}</div>
             <div class="card-actions">
               <button class="btn-copy-expr" id="copyBtn-${idx}" onclick="copySnippet('${safeName}', ${idx})">
                 <span class="material-symbols-rounded" style="font-size:19px;">content_copy</span>
                 <span>Copy</span>
               </button>
-              <button class="btn-expand" onclick="openDownloadDialog('${safeName}')" title="Save as TXT, JSON, HTML...">
+              <button class="btn-expand" onclick="openDownloadDialog('${safeName}')" title="Save as JSON, TXT, HTML...">
                 <span class="material-symbols-rounded">download</span>
               </button>
             </div>
@@ -1256,7 +1395,7 @@
       if (!file) return;
       activeDialogFile = file;
       const lines = file.text ? file.text.split(/\r?\n/).length : 0;
-      document.getElementById('dlgTitle').textContent = `/copy/${file.filename}`;
+      document.getElementById('dlgTitle').textContent = file.url ? `/copy/${file.filename}` : file.filename;
       document.getElementById('dlgMeta').textContent = `${file.text.length} chars • ${lines} ${lines === 1 ? 'line' : 'lines'}`;
       document.getElementById('dlgPre').textContent = file.text;
       document.getElementById('readerDialog').classList.add('open');
@@ -1285,9 +1424,6 @@
       }
     }
 
-    /* ==========================================================
-       DOWNLOAD / SAVE AS LOGIC
-       ========================================================== */
     function openDownloadDialog(filename) {
       downloadTargetFilename = filename;
       const files = filename ? [loadedFiles.find(f => f.filename === filename)].filter(Boolean) : getFilteredFiles();
@@ -1343,28 +1479,34 @@
       if (ext === 'json') {
         mime = 'application/json;charset=utf-8';
         if (files.length === 1) {
-          try {
-            const parsed = JSON.parse(files[0].text);
-            content = JSON.stringify(parsed, null, 2);
-          } catch {
+          const text = stripBom(files[0].text);
+          const parsed = tryParseJsonSmart(text);
+          if (parsed.ok) {
+            content = parsed.formatted;
+          } else if (looksLikeJson(text)) {
+            showSnackbar(`Invalid JSON: ${parsed.error}`, 'error');
+            return;
+          } else {
             content = JSON.stringify({
               filename: files[0].filename,
-              lines: files[0].text ? files[0].text.split(/\r?\n/).length : 0,
-              chars: files[0].text.length,
-              content: files[0].text
+              lines: text ? text.split(/\r?\n/).length : 0,
+              chars: text.length,
+              content: text
             }, null, 2);
           }
         } else {
-          content = JSON.stringify(files.map(f => {
-            let parsedVal = f.text;
-            try { parsedVal = JSON.parse(f.text); } catch {}
-            return {
+          const parsedAll = files.map(f => tryParseJsonSmart(f.text));
+          if (parsedAll.every(p => p.ok && Array.isArray(p.data))) {
+            // Merge multiple JSON arrays into one valid flat JSON array
+            content = JSON.stringify(parsedAll.flatMap(p => p.data), null, 2);
+          } else {
+            content = JSON.stringify(files.map((f, i) => ({
               filename: f.filename,
               lines: f.text ? f.text.split(/\r?\n/).length : 0,
               chars: f.text.length,
-              content: parsedVal
-            };
-          }), null, 2);
+              content: parsedAll[i].ok ? parsedAll[i].data : f.text
+            })), null, 2);
+          }
         }
       } else if (ext === 'html' || ext === 'htm') {
         mime = 'text/html;charset=utf-8';
@@ -1436,13 +1578,14 @@
       document.getElementById('snackbarText').textContent = message;
       bar.classList.add('show');
       clearTimeout(snackbarTimer);
-      snackbarTimer = setTimeout(() => bar.classList.remove('show'), 2400);
+      snackbarTimer = setTimeout(() => bar.classList.remove('show'), 2600);
     }
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeReader();
         closeDownloadDialog();
+        closePasteDialog();
       }
     });
 
