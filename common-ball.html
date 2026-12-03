@@ -1,552 +1,1232 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MD3 Expressive Common Ball Quiz</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            /* MD3 Expressive Colors */
-            --md-sys-color-primary: #6750A4;
-            --md-sys-color-on-primary: #FFFFFF;
-            --md-sys-color-primary-container: #EADDFF;
-            --md-sys-color-on-primary-container: #21005D;
-            --md-sys-color-secondary-container: #E8DEF8;
-            --md-sys-color-on-secondary-container: #1D192B;
-            --md-sys-color-tertiary-container: #FFD8E4;
-            --md-sys-color-on-tertiary-container: #31111D;
-            --md-sys-color-error: #B3261E;
-            --md-sys-color-on-error: #FFFFFF;
-            --md-sys-color-surface: #FEF7FF;
-            --md-sys-color-on-surface: #1D1B20;
-            --md-sys-color-surface-container: #F3EDF7;
-            --md-sys-color-surface-container-high: #ECE6F0;
-            
-            --md-sys-shape-corner-extra-large: 32px;
-            --md-sys-shape-corner-large: 24px;
-            --md-sys-shape-corner-full: 9999px;
-            
-            /* Emphasized Easing (Mimicking Jetpack Compose) */
-            --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
-            --md-sys-motion-duration-long: 500ms;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Copy Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0" rel="stylesheet" />
+  <style>
+    /* ==========================================================
+       MATERIAL DESIGN 3 EXPRESSIVE — DESIGN TOKENS
+       ========================================================== */
+    :root {
+      /* Default Expressive Seed: Indigo / Violet */
+      --md-primary: #5B43F0;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #E3DFFF;
+      --md-on-primary-container: #190066;
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
+      --md-secondary: #5E5A7D;
+      --md-secondary-container: #E4DFF9;
+      --md-on-secondary-container: #1B1736;
 
-        body {
-            background-color: var(--md-sys-color-surface);
-            color: var(--md-sys-color-on-surface);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            overflow-x: hidden;
-            padding: 24px 16px;
-        }
+      --md-tertiary: #006B5E;
+      --md-tertiary-container: #9AF4E3;
+      --md-on-tertiary-container: #00201B;
 
-        /* Typography */
-        h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; text-align: center; margin-bottom: 8px;}
-        h2 { font-size: 1.75rem; font-weight: 700; margin-bottom: 16px; }
-        h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 12px; }
-        p { font-size: 1rem; line-height: 1.5; margin-bottom: 16px; }
+      --md-surface: #FAF8FF;
+      --md-surface-container-low: #F3F0FA;
+      --md-surface-container: #EDE9F6;
+      --md-surface-container-high: #E6E1F1;
+      --md-surface-container-highest: #DFDAEC;
 
-        /* Screens */
-        .screen {
-            display: none;
-            width: 100%;
-            max-width: 600px;
-            animation: fadeIn 0.4s var(--md-sys-motion-easing-emphasized);
-            flex-direction: column;
-            align-items: center;
-        }
-        .screen.active { display: flex; }
+      --md-on-surface: #1B1A23;
+      --md-on-surface-variant: #484554;
+      --md-outline: #797585;
+      --md-outline-variant: #CAC4D4;
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+      --md-error: #BA1A1A;
+      --md-error-container: #FFDAD6;
+      --md-on-error-container: #410002;
 
-        /* Buttons */
-        .btn {
-            background: var(--md-sys-color-primary);
-            color: var(--md-sys-color-on-primary);
-            border: none;
-            border-radius: var(--md-sys-shape-corner-full);
-            padding: 16px 32px;
-            font-size: 1.125rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            margin-bottom: 12px;
-        }
-        .btn:active { transform: scale(0.96); }
-        .btn-secondary { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-        .btn-tertiary { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+      /* Expressive Motion Curves */
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-expressive: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+      --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
-        /* Wheel Container */
-        .wheel-container {
-            position: relative;
-            width: 320px;
-            height: 320px;
-            margin: 32px 0;
-            border-radius: 50%;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.15);
-            background: var(--md-sys-color-surface-container-high);
-        }
-        #wheelCanvas {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            transition: transform 5s cubic-bezier(0.2, 0.8, 0.1, 1);
-        }
-        .wheel-pointer {
-            position: absolute;
-            top: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 30px;
-            height: 40px;
-            background: var(--md-sys-color-error);
-            clip-path: polygon(50% 100%, 0 0, 100% 0);
-            z-index: 10;
-        }
+      /* Expressive Shape Scale */
+      --shape-extra-large: 32px;
+      --shape-large: 24px;
+      --shape-medium: 18px;
+      --shape-small: 12px;
+      --shape-pill: 9999px;
 
-        /* Cards */
-        .card {
-            background: var(--md-sys-color-surface-container);
-            border-radius: var(--md-sys-shape-corner-extra-large);
-            padding: 32px;
-            width: 100%;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.05);
-            text-align: center;
-        }
+      --font-display: "Plus Jakarta Sans", "Roboto Flex", system-ui, sans-serif;
+      --font-body: "Roboto Flex", "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
 
-        /* Options */
-        .option-btn {
-            background: var(--md-sys-color-surface-container-high);
-            color: var(--md-sys-color-on-surface);
-            border-radius: var(--md-sys-shape-corner-large);
-            padding: 20px;
-            font-size: 1rem;
-            font-weight: 500;
-            border: 2px solid transparent;
-            text-align: left;
-            margin-bottom: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .option-btn:hover { background: var(--md-sys-color-secondary-container); }
-        .option-btn.correct { background: #4CAF50; color: white; border-color: #388E3C; }
-        .option-btn.wrong { background: var(--md-sys-color-error); color: white; border-color: #8C1D18; }
+    /* Dark Mode Tokens */
+    [data-theme="dark"] {
+      --md-primary: #C5BEFF;
+      --md-on-primary: #2B009D;
+      --md-primary-container: #4225D4;
+      --md-on-primary-container: #E3DFFF;
 
-        /* Bottom Sheet for Mobile (Mimics animateContentSize) */
-        .scrim {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.4); z-index: 40; opacity: 0;
-            pointer-events: none; transition: opacity 0.3s;
-        }
-        .scrim.open { opacity: 1; pointer-events: all; }
-        
-        .bottom-sheet {
-            position: fixed;
-            bottom: 0; left: 0; right: 0;
-            background: var(--md-sys-color-surface-container);
-            border-radius: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
-            padding: 0;
-            z-index: 50;
-            max-height: 0;
-            transform: translateY(100%);
-            overflow: hidden;
-            /* Jetpack Compose animateContentSize equivalent */
-            transition: transform 0.4s var(--md-sys-motion-easing-emphasized), 
-                        max-height 0.4s var(--md-sys-motion-easing-emphasized),
-                        padding 0.4s var(--md-sys-motion-easing-emphasized);
-            display: flex; flex-direction: column; align-items: center;
-        }
-        .bottom-sheet.open {
-            transform: translateY(0);
-            max-height: 80vh;
-            padding: 32px 24px;
-        }
-        .bottom-sheet .drag-handle {
-            width: 40px; height: 4px; border-radius: 2px;
-            background: #CAC4D0; margin: -16px auto 24px auto;
-        }
-        .lost-list-container {
-            width: 100%; overflow-y: auto; text-align: left;
-        }
-        .lost-item {
-            padding: 16px; border-bottom: 1px solid var(--md-sys-color-surface-container-high);
-            font-weight: 500;
-        }
+      --md-secondary: #C8C3DC;
+      --md-secondary-container: #464264;
+      --md-on-secondary-container: #E4DFF9;
 
-        /* Result Chip */
-        .score-chip {
-            background: var(--md-sys-color-primary-container);
-            color: var(--md-sys-color-on-primary-container);
-            padding: 12px 24px; border-radius: var(--md-sys-shape-corner-full);
-            font-weight: 800; font-size: 1.5rem; display: inline-block; margin-bottom: 24px;
-        }
-    </style>
+      --md-tertiary: #7CD8C7;
+      --md-tertiary-container: #005046;
+      --md-on-tertiary-container: #9AF4E3;
+
+      --md-surface: #121118;
+      --md-surface-container-low: #1B1A22;
+      --md-surface-container: #201E28;
+      --md-surface-container-high: #2A2833;
+      --md-surface-container-highest: #353340;
+
+      --md-on-surface: #E6E3F0;
+      --md-on-surface-variant: #CAC4D4;
+      --md-outline: #938F9F;
+      --md-outline-variant: #484554;
+
+      --md-error: #FFB4AB;
+      --md-error-container: #93000A;
+      --md-on-error-container: #FFDAD6;
+    }
+
+    /* Expressive Color Seed Presets */
+    [data-seed="coral"] {
+      --md-primary: #C83E4D;
+      --md-primary-container: #FFDAD9;
+      --md-on-primary-container: #41000B;
+      --md-secondary-container: #FBE0DC;
+      --md-on-secondary-container: #331B1A;
+    }
+    [data-theme="dark"][data-seed="coral"] {
+      --md-primary: #FFB3B6;
+      --md-on-primary: #680018;
+      --md-primary-container: #921E2E;
+      --md-on-primary-container: #FFDAD9;
+      --md-secondary-container: #533B39;
+      --md-on-secondary-container: #FBE0DC;
+    }
+
+    [data-seed="teal"] {
+      --md-primary: #006B5E;
+      --md-primary-container: #9AF4E3;
+      --md-on-primary-container: #00201B;
+      --md-secondary-container: #D3ECE6;
+      --md-on-secondary-container: #0A2520;
+    }
+    [data-theme="dark"][data-seed="teal"] {
+      --md-primary: #7CD8C7;
+      --md-on-primary: #003830;
+      --md-primary-container: #005046;
+      --md-on-primary-container: #9AF4E3;
+      --md-secondary-container: #2E4843;
+      --md-on-secondary-container: #D3ECE6;
+    }
+
+    [data-seed="amber"] {
+      --md-primary: #9C5700;
+      --md-primary-container: #FFDDBB;
+      --md-on-primary-container: #331900;
+      --md-secondary-container: #F6E2CE;
+      --md-on-secondary-container: #2A1C0E;
+    }
+    [data-theme="dark"][data-seed="amber"] {
+      --md-primary: #FFBA70;
+      --md-on-primary: #542C00;
+      --md-primary-container: #774000;
+      --md-on-primary-container: #FFDDBB;
+      --md-secondary-container: #4F3F2E;
+      --md-on-secondary-container: #F6E2CE;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      font-family: var(--font-body);
+      transition: background-color 0.35s var(--ease-standard), color 0.35s var(--ease-standard);
+      overflow-x: hidden;
+    }
+
+    .material-symbols-rounded {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+      vertical-align: middle;
+    }
+
+    /* Expressive Soft Ambient Backdrop Blobs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ambient-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.28;
+      transition: background 0.5s ease;
+    }
+    [data-theme="dark"] .ambient-blob { opacity: 0.16; }
+    .blob-1 {
+      width: 420px; height: 420px;
+      top: -140px; right: -100px;
+      background: var(--md-primary-container);
+    }
+    .blob-2 {
+      width: 360px; height: 360px;
+      bottom: -120px; left: -100px;
+      background: var(--md-tertiary-container);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 110px;
+    }
+
+    /* ==========================================================
+       EXPRESSIVE TOP APP BAR & HERO HEADER
+       ========================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--md-surface-container-high);
+      padding: 8px 16px 8px 10px;
+      border-radius: var(--shape-pill);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--md-on-surface);
+    }
+    .brand-icon {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* M3 Expressive Seed Palette Dots */
+    .seed-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--md-surface-container);
+      padding: 6px 10px;
+      border-radius: var(--shape-pill);
+    }
+    .seed-dot {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-spring), border-radius 0.25s ease;
+    }
+    .seed-dot:hover { transform: scale(1.15); }
+    .seed-dot.active {
+      border-color: var(--md-on-surface);
+      border-radius: 7px;
+      transform: scale(1.08);
+    }
+
+    .icon-btn {
+      width: 44px; height: 44px;
+      border: none;
+      border-radius: var(--shape-pill);
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-radius 0.25s var(--ease-spring), transform 0.25s var(--ease-spring), background-color 0.2s ease;
+    }
+    .icon-btn:hover {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-radius: 15px;
+    }
+    .icon-btn:active {
+      transform: scale(0.9);
+      border-radius: 12px;
+    }
+    .icon-btn.spinning .material-symbols-rounded {
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hero-card {
+      background: var(--md-surface-container-low);
+      border-radius: var(--shape-extra-large);
+      padding: 28px 24px;
+      margin-bottom: 20px;
+      border: 1px solid var(--md-outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    .hero-sub {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--md-on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .path-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      padding: 3px 10px;
+      border-radius: var(--shape-pill);
+    }
+
+    .stats-cluster {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .stat-badge {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================
+       TOOLBAR: SEARCH + EXPRESSIVE CONNECTED BUTTON GROUP
+       ========================================================== */
+    .controls-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-pill {
+      flex: 1 1 240px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--md-surface-container-highest);
+      border-radius: var(--shape-pill);
+      padding: 0 18px;
+      height: 52px;
+      border: 2px solid transparent;
+      transition: border-color 0.2s ease, background-color 0.2s ease, border-radius 0.25s var(--ease-spring);
+    }
+    .search-pill:focus-within {
+      border-color: var(--md-primary);
+      background: var(--md-surface);
+      border-radius: 20px;
+    }
+    .search-pill input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--md-on-surface);
+    }
+    .search-pill input::placeholder { color: var(--md-on-surface-variant); opacity: 0.75; }
+
+    /* M3 Expressive Connected Button Group */
+    .connected-group {
+      display: inline-flex;
+      gap: 3px;
+      background: transparent;
+    }
+    .conn-btn {
+      height: 52px;
+      padding: 0 18px;
+      border: none;
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface-variant);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: border-radius 0.3s var(--ease-spring), background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+    .conn-btn:first-child { border-top-left-radius: var(--shape-pill); border-bottom-left-radius: var(--shape-pill); }
+    .conn-btn:last-child { border-top-right-radius: var(--shape-pill); border-bottom-right-radius: var(--shape-pill); }
+    .conn-btn.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      border-radius: var(--shape-pill) !important;
+    }
+    .conn-btn:active { transform: scale(0.94); }
+
+    /* Custom File Loader Bar */
+    .jump-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .jump-input {
+      height: 40px;
+      width: 165px;
+      border-radius: var(--shape-pill);
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      padding: 0 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+    }
+    .jump-input:focus { border-color: var(--md-primary); }
+
+    .tonal-btn {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: var(--shape-pill);
+      border: none;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-radius 0.25s var(--ease-spring), transform 0.2s var(--ease-spring), filter 0.2s;
+    }
+    .tonal-btn:hover { border-radius: 14px; filter: brightness(0.96); }
+    .tonal-btn:active { transform: scale(0.94); }
+
+    /* ==========================================================
+       M3 EXPRESSIVE WAVY PROGRESS LOADER
+       ========================================================== */
+    .wavy-loader {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      padding: 14px 20px;
+      border-radius: var(--shape-large);
+      margin-bottom: 18px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .wavy-loader.show { display: flex; }
+    .wavy-svg {
+      width: 120px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .wavy-path {
+      fill: none;
+      stroke: var(--md-primary);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-dasharray: 240;
+      animation: waveMove 1.4s linear infinite;
+    }
+    @keyframes waveMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-24px); }
+    }
+
+    /* ==========================================================
+       SNIPPET CARDS GRID / STACK
+       ========================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .cards-grid.list-view {
+      grid-template-columns: 1fr;
+    }
+
+    .snippet-card {
+      background: var(--md-surface-container-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--shape-extra-large);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.35s var(--ease-spring), border-radius 0.35s var(--ease-spring), border-color 0.25s ease, background-color 0.25s ease;
+      animation: cardEnter 0.45s var(--ease-expressive) backwards;
+    }
+    .snippet-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--md-primary);
+      border-radius: 26px;
+    }
+    .snippet-card.copied-flash {
+      background: var(--md-tertiary-container);
+      border-color: var(--md-tertiary);
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .file-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .file-num-squircle {
+      width: 40px; height: 40px;
+      border-radius: 14px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .file-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--md-on-surface);
+    }
+    .file-meta {
+      font-size: 12px;
+      color: var(--md-on-surface-variant);
+      font-family: var(--font-mono);
+    }
+
+    .snippet-preview {
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--shape-medium);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--md-on-surface);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 170px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+    .snippet-preview::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 36px;
+      background: linear-gradient(transparent, var(--md-surface));
+      pointer-events: none;
+    }
+    .cards-grid.list-view .snippet-preview {
+      max-height: 240px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    /* M3 Expressive Morphing Primary Copy Button */
+    .btn-copy-expr {
+      flex: 1;
+      height: 48px;
+      border: none;
+      border-radius: var(--shape-pill);
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-radius 0.3s var(--ease-spring), transform 0.25s var(--ease-spring), background-color 0.25s ease, color 0.25s ease;
+    }
+    .btn-copy-expr:hover { border-radius: 16px; }
+    .btn-copy-expr:active { transform: scale(0.95); border-radius: 12px; }
+    .btn-copy-expr.copied {
+      background: var(--md-tertiary);
+      color: #FFFFFF;
+      border-radius: 16px;
+    }
+    [data-theme="dark"] .btn-copy-expr.copied {
+      color: #003830;
+    }
+
+    .btn-expand {
+      width: 48px; height: 48px;
+      border-radius: var(--shape-pill);
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container);
+      color: var(--md-on-surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-radius 0.25s var(--ease-spring), transform 0.2s var(--ease-spring), background-color 0.2s;
+    }
+    .btn-expand:hover {
+      border-radius: 16px;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+    .btn-expand:active { transform: scale(0.92); }
+
+    /* ==========================================================
+       EMPTY / ERROR STATE
+       ========================================================== */
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--md-surface-container-low);
+      border: 1px dashed var(--md-outline);
+      border-radius: var(--shape-extra-large);
+      padding: 44px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .empty-icon-wrap {
+      width: 72px; height: 72px;
+      border-radius: 24px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+    }
+
+    /* ==========================================================
+       FLOATING EXPRESSIVE FAB (COPY ALL)
+       ========================================================== */
+    .fab-copy-all {
+      position: fixed;
+      right: 22px;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      height: 58px;
+      padding: 0 22px;
+      border-radius: 20px;
+      border: none;
+      background: var(--md-tertiary-container);
+      color: var(--md-on-tertiary-container);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+      z-index: 40;
+      transition: transform 0.3s var(--ease-spring), border-radius 0.3s var(--ease-spring);
+    }
+    .fab-copy-all:hover {
+      transform: translateY(-3px) scale(1.03);
+      border-radius: var(--shape-pill);
+    }
+    .fab-copy-all:active { transform: scale(0.94); }
+    .fab-copy-all[hidden] { display: none; }
+
+    /* ==========================================================
+       M3 EXPRESSIVE READER DIALOG
+       ========================================================== */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .dialog-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .dialog-surface {
+      width: 100%;
+      max-width: 720px;
+      max-height: 86dvh;
+      background: var(--md-surface-container-low);
+      border-radius: var(--shape-extra-large);
+      border: 1px solid var(--md-outline-variant);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.92) translateY(16px);
+      transition: transform 0.35s var(--ease-expressive);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    .dialog-backdrop.open .dialog-surface {
+      transform: scale(1) translateY(0);
+    }
+    .dialog-head {
+      padding: 20px 24px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--md-outline-variant);
+    }
+    .dialog-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .dialog-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: var(--md-surface);
+      padding: 18px;
+      border-radius: var(--shape-medium);
+      border: 1px solid var(--md-outline-variant);
+      user-select: text;
+    }
+    .dialog-foot {
+      padding: 14px 24px 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      border-top: 1px solid var(--md-outline-variant);
+    }
+
+    /* ==========================================================
+       M3 SNACKBAR
+       ========================================================== */
+    .snackbar {
+      position: fixed;
+      left: 50%;
+      bottom: max(26px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(80px) scale(0.92);
+      background: var(--md-on-surface);
+      color: var(--md-surface);
+      padding: 12px 20px;
+      border-radius: var(--shape-pill);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.4s var(--ease-spring), opacity 0.25s ease;
+    }
+    .snackbar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+  </style>
 </head>
-<body>
+<body data-seed="indigo">
+  <div class="ambient-bg">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+  </div>
 
-    <!-- WHEEL SCREEN -->
-    <div id="wheelScreen" class="screen active">
-        <h1>Common Ball Quiz</h1>
-        <p>Spin the wheel to select a student!</p>
-        
-        <div class="wheel-container">
-            <div class="wheel-pointer"></div>
-            <canvas id="wheelCanvas" width="600" height="600"></canvas>
+  <main class="app-shell">
+    <!-- Top App Bar -->
+    <header class="top-bar">
+      <div class="brand-chip">
+        <div class="brand-icon">
+          <span class="material-symbols-rounded" style="font-size:19px;">content_paste</span>
         </div>
+        <span>Copy Vault</span>
+      </div>
 
-        <button id="spinBtn" class="btn">Spin the Wheel</button>
-        <button id="viewLostBtn" class="btn btn-secondary">View Lost List</button>
+      <div class="top-actions">
+        <div class="seed-picker" title="Theme Color">
+          <button class="seed-dot active" style="background:#5B43F0;" onclick="setSeed('indigo', this)" aria-label="Indigo theme"></button>
+          <button class="seed-dot" style="background:#C83E4D;" onclick="setSeed('coral', this)" aria-label="Coral theme"></button>
+          <button class="seed-dot" style="background:#006B5E;" onclick="setSeed('teal', this)" aria-label="Teal theme"></button>
+          <button class="seed-dot" style="background:#9C5700;" onclick="setSeed('amber', this)" aria-label="Amber theme"></button>
+        </div>
+        <button class="icon-btn" id="btnTheme" onclick="toggleTheme()" title="Toggle Dark Mode">
+          <span class="material-symbols-rounded" id="iconTheme">dark_mode</span>
+        </button>
+        <button class="icon-btn" id="btnRefresh" onclick="scanCopyDirectory()" title="Rescan /copy/">
+          <span class="material-symbols-rounded">refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Expressive Hero Card -->
+    <section class="hero-card">
+      <div class="hero-top">
+        <div>
+          <h1 class="hero-title">Quick Copy</h1>
+          <p class="hero-sub">
+            Auto-fetching text files from
+            <span class="path-pill">/copy/1.txt, 2.txt, ...</span>
+          </p>
+        </div>
+        <div class="stats-cluster">
+          <div class="stat-badge">
+            <span class="material-symbols-rounded">description</span>
+            <span id="fileCount">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <label class="search-pill">
+          <span class="material-symbols-rounded" style="color:var(--md-on-surface-variant);">search</span>
+          <input type="text" id="searchInput" placeholder="Search by filename or text content..." oninput="renderCards()" />
+        </label>
+
+        <div class="connected-group" role="group" aria-label="Layout toggle">
+          <button class="conn-btn active" id="btnViewGrid" onclick="setLayout('grid')">
+            <span class="material-symbols-rounded" style="font-size:18px;">grid_view</span> Grid
+          </button>
+          <button class="conn-btn" id="btnViewList" onclick="setLayout('list')">
+            <span class="material-symbols-rounded" style="font-size:18px;">view_agenda</span> Stack
+          </button>
+        </div>
+      </div>
+
+      <div class="jump-bar">
+        <input type="text" id="customFileInput" class="jump-input" placeholder="e.g. 12.txt or notes.txt" onkeydown="if(event.key==='Enter') fetchCustomFile()" />
+        <button class="tonal-btn" onclick="fetchCustomFile()">
+          <span class="material-symbols-rounded" style="font-size:18px;">add_circle</span> Fetch File
+        </button>
+      </div>
+    </section>
+
+    <!-- Wavy Progress Bar -->
+    <div class="wavy-loader" id="wavyLoader">
+      <svg class="wavy-svg" viewBox="0 0 144 18" aria-hidden="true">
+        <path class="wavy-path" d="M0 9 Q 6 2, 12 9 T 24 9 T 36 9 T 48 9 T 60 9 T 72 9 T 84 9 T 96 9 T 108 9 T 120 9 T 132 9 T 144 9" />
+      </svg>
+      <span id="loaderStatus">Scanning /copy/ directory...</span>
     </div>
 
-    <!-- QUIZ SCREEN -->
-    <div id="quizScreen" class="screen">
-        <h2 id="studentTurnLabel">Student's Turn</h2>
-        <div class="card">
-            <h3 id="questionProgress">Question 1 of 10</h3>
-            <p id="questionText" style="font-size: 1.25rem; font-weight: 600;"></p>
+    <!-- Snippets Grid -->
+    <section class="cards-grid" id="cardsGrid"></section>
+  </main>
+
+  <!-- Floating Action Button: Copy All -->
+  <button class="fab-copy-all" id="fabCopyAll" onclick="copyAllSnippets()" hidden>
+    <span class="material-symbols-rounded">library_add_check</span>
+    <span>Copy All</span>
+  </button>
+
+  <!-- Full-Text Reader Dialog -->
+  <div class="dialog-backdrop" id="readerDialog" onclick="closeReader(event)">
+    <div class="dialog-surface" onclick="event.stopPropagation()">
+      <div class="dialog-head">
+        <div>
+          <div class="file-title" id="dlgTitle">1.txt</div>
+          <div class="file-meta" id="dlgMeta">0 chars • 0 lines</div>
         </div>
-        <div id="optionsContainer" style="width: 100%;">
-            <!-- Options dynamically added here -->
-        </div>
+        <button class="icon-btn" onclick="closeReader()" aria-label="Close">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <pre class="dialog-pre" id="dlgPre"></pre>
+      </div>
+      <div class="dialog-foot">
+        <button class="tonal-btn" onclick="closeReader()">Close</button>
+        <button class="btn-copy-expr" id="dlgCopyBtn" style="flex:0 0 auto; padding:0 24px;" onclick="copyFromDialog()">
+          <span class="material-symbols-rounded" style="font-size:19px;">content_copy</span>
+          <span>Copy Text</span>
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- RESULT SCREEN -->
-    <div id="resultScreen" class="screen">
-        <h1 id="resultTitle">Result</h1>
-        <div class="card">
-            <p id="resultMsg" style="font-size: 1.125rem;"></p>
-            <div class="score-chip" id="resultScore">0 / 10</div>
-            <h3 id="resultVerdict"></h3>
-        </div>
-        <button id="nextStudentBtn" class="btn">Return to Wheel</button>
-    </div>
+  <!-- Snackbar -->
+  <div class="snackbar" id="snackbar">
+    <span class="material-symbols-rounded" style="font-size:19px;">check_circle</span>
+    <span id="snackbarText">Copied to clipboard</span>
+  </div>
 
-    <!-- BOTTOM SHEET (Lost List) -->
-    <div class="scrim" id="scrim"></div>
-    <div class="bottom-sheet" id="bottomSheet">
-        <div class="drag-handle"></div>
-        <h2>Lost List (Score < 6)</h2>
-        <div class="lost-list-container" id="lostListContainer">
-            <!-- Lost items added here -->
-        </div>
-        <button id="closeSheetBtn" class="btn btn-tertiary" style="margin-top: 24px;">Close</button>
-    </div>
+  <script>
+    let loadedFiles = []; // { id, filename, url, text, custom }
+    let layoutMode = localStorage.getItem('m3e_layout') || 'grid';
+    let activeDialogFile = null;
+    let snackbarTimer = null;
 
-<script>
-    // --- DATA ---
-    const rawStudents = [
-        {"name": "ALOYSIUS NG YU YI"}, {"name": "ALVIN TANG ZHENG HAO"}, {"name": "CLEMENT SEAH JI WEN"}, 
-        {"name": "ELVIS LOW YI HAO"}, {"name": "GAVIN CHUA WEN JIE"}, {"name": "GUI CEN EN"}, 
-        {"name": "JEREMY TAN WEI REN"}, {"name": "JONATHAN ONG KAH FATT"}, {"name": "JOSEPH LIM"}, 
-        {"name": "KINGSTON GOH QI HAO"}, {"name": "LAM YU YANG"}, {"name": "LEXUS KUEK CHEN XIAN"}, 
-        {"name": "LIM JIA QING"}, {"name": "LOO CHIN SIANG"}, {"name": "LOUIS NG WEI SOONG"}, 
-        {"name": "NG JING KAI"}, {"name": "NG YU JIN"}, {"name": "ONG ZHI XIAN"}, 
-        {"name": "RAYSON BANG WEI XIANG"}, {"name": "RYAN CHOK ZI INN"}, {"name": "SHADEESHAN A/L KATHIRAVAN"}, 
-        {"name": "TAN GUAN HAN"}, {"name": "TAN YONG XI"}, {"name": "TAN YU ZHONG"}, 
-        {"name": "TAY KIM YAW"}, {"name": "WEE KER SHENG"}, {"name": "WONG HUNG RUI"}, 
-        {"name": "XANXUS TAI WEI XUAN"}, {"name": "YEOW JIA WEI"}, {"name": "PANG MIN ZE"}
-    ];
+    // Theme & Seed Setup
+    function initAppearance() {
+      const savedTheme = localStorage.getItem('m3e_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      document.getElementById('iconTheme').textContent = isDark ? 'light_mode' : 'dark_mode';
 
-    let students = rawStudents.map(s => s.name);
-    let lostList = [];
+      const savedSeed = localStorage.getItem('m3e_seed') || 'indigo';
+      document.body.setAttribute('data-seed', savedSeed);
+      document.querySelectorAll('.seed-dot').forEach(dot => {
+        dot.classList.toggle('active', dot.getAttribute('onclick').includes(`'${savedSeed}'`));
+      });
 
-    // Question Bank (Mix of World and Malaysia)
-    const questionBank = [
-        { q: "What is the most selling album ever?", opts: ["Thriller", "Back in Black", "Dark Side of the Moon", "The Bodyguard"], ans: 0 },
-        { q: "What is the 2nd largest ocean?", opts: ["Pacific", "Indian", "Atlantic", "Arctic"], ans: 2 },
-        { q: "What is the capital city of Malaysia?", opts: ["George Town", "Kuala Lumpur", "Johor Bahru", "Malacca"], ans: 1 },
-        { q: "What is the national flower of Malaysia?", opts: ["Orchid", "Rafflesia", "Hibiscus", "Lotus"], ans: 2 },
-        { q: "Which is the tallest building in Malaysia?", opts: ["Petronas Twin Towers", "KL Tower", "Exchange 106", "Merdeka 118"], ans: 3 },
-        { q: "In what year did Malaysia gain independence?", opts: ["1957", "1963", "1969", "1955"], ans: 0 },
-        { q: "What is the largest state in Malaysia?", opts: ["Pahang", "Sabah", "Sarawak", "Perak"], ans: 2 },
-        { q: "Which planet is closest to the Sun?", opts: ["Venus", "Earth", "Mars", "Mercury"], ans: 3 },
-        { q: "What is the longest river in the world?", opts: ["Amazon", "Nile", "Yangtze", "Mississippi"], ans: 1 },
-        { q: "Which element has the chemical symbol 'O'?", opts: ["Osmium", "Oxygen", "Gold", "Iron"], ans: 1 },
-        { q: "What is the national animal of Malaysia?", opts: ["Orangutan", "Hornbill", "Malayan Tiger", "Tapir"], ans: 2 },
-        { q: "Who was the first Prime Minister of Malaysia?", opts: ["Mahathir Mohamad", "Tunku Abdul Rahman", "Najib Razak", "Hussein Onn"], ans: 1 },
-        { q: "What is the currency of Malaysia?", opts: ["Dollar", "Rupiah", "Baht", "Ringgit"], ans: 3 },
-        { q: "Which continent is the Sahara Desert located in?", opts: ["Asia", "North America", "Africa", "Australia"], ans: 2 },
-        { q: "What is the hardest natural substance on Earth?", opts: ["Gold", "Iron", "Diamond", "Quartz"], ans: 2 },
-        { q: "How many states (and federal territories combined functionally as states) make up Malaysia?", opts: ["11", "13", "14", "15"], ans: 1 },
-        { q: "Which city is known as the historical city of Malaysia?", opts: ["Kuala Lumpur", "Ipoh", "Malacca", "Penang"], ans: 2 },
-        { q: "What is the largest planet in our solar system?", opts: ["Saturn", "Jupiter", "Uranus", "Neptune"], ans: 1 },
-        { q: "Who painted the Mona Lisa?", opts: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Claude Monet"], ans: 2 },
-        { q: "Which ocean is off the California coast?", opts: ["Atlantic", "Pacific", "Indian", "Southern"], ans: 1 },
-        { q: "Which is the highest mountain in Malaysia?", opts: ["Mount Tahan", "Mount Kinabalu", "Mount Jerai", "Mount Santubong"], ans: 1 },
-        { q: "What is the coldest place on Earth?", opts: ["Greenland", "Siberia", "Antarctica", "Alaska"], ans: 2 },
-        { q: "Who wrote the Harry Potter series?", opts: ["J.R.R. Tolkien", "George R.R. Martin", "C.S. Lewis", "J.K. Rowling"], ans: 3 },
-        { q: "What is a popular Malaysian coconut milk rice dish?", opts: ["Nasi Goreng", "Nasi Lemak", "Nasi Kandar", "Nasi Dagang"], ans: 1 },
-        { q: "What is the capital of Japan?", opts: ["Kyoto", "Osaka", "Tokyo", "Hokkaido"], ans: 2 },
-        { q: "What is the most populated country in the world as of 2024?", opts: ["China", "India", "USA", "Indonesia"], ans: 1 },
-        { q: "Which animal is the tallest in the world?", opts: ["Elephant", "Giraffe", "Ostrich", "Kangaroo"], ans: 1 },
-        { q: "Which Malaysian island is known as the 'Pearl of the Orient'?", opts: ["Langkawi", "Tioman", "Redang", "Penang"], ans: 3 },
-        { q: "What gas do plants absorb from the atmosphere?", opts: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"], ans: 2 },
-        { q: "How many colors are in a rainbow?", opts: ["5", "6", "7", "8"], ans: 2 },
-        { q: "Which famous tech company's logo is an Apple with a bite taken out of it?", opts: ["Microsoft", "Google", "Apple", "IBM"], ans: 2 },
-        { q: "What is the main ingredient in guacamole?", opts: ["Tomato", "Avocado", "Onion", "Pepper"], ans: 1 },
-        { q: "Which Malaysian state is famous for its bridge, the longest in Southeast Asia upon its completion?", opts: ["Johor", "Penang", "Kedah", "Selangor"], ans: 1 },
-        { q: "What is the largest bone in the human body?", opts: ["Femur", "Tibia", "Fibula", "Humerus"], ans: 0 },
-        { q: "Which is the smallest country in the world?", opts: ["Monaco", "Nauru", "Vatican City", "Tuvalu"], ans: 2 },
-        { q: "What popular sport is played at Wimbledon?", opts: ["Cricket", "Football", "Tennis", "Rugby"], ans: 2 },
-        { q: "What do pandas primarily eat?", opts: ["Eucalyptus", "Bamboo", "Insects", "Fish"], ans: 1 },
-        { q: "What is the chemical formula for water?", opts: ["CO2", "H2O", "O2", "NaCl"], ans: 1 },
-        { q: "Which planet is known as the Red Planet?", opts: ["Mars", "Venus", "Jupiter", "Saturn"], ans: 0 },
-        { q: "What language has the most native speakers?", opts: ["English", "Spanish", "Hindi", "Mandarin"], ans: 3 }
-    ];
+      setLayout(layoutMode, true);
+    }
 
-    // --- STATE ---
-    let currentStudent = "";
-    let currentQuestions = [];
-    let currentQuestionIndex = 0;
-    let score = 0;
-    let wheelRotation = 0;
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = !current;
+      document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
+      document.getElementById('iconTheme').textContent = next ? 'light_mode' : 'dark_mode';
+      localStorage.setItem('m3e_theme', next ? 'dark' : 'light');
+    }
 
-    // --- ELEMENTS ---
-    const wheelScreen = document.getElementById('wheelScreen');
-    const quizScreen = document.getElementById('quizScreen');
-    const resultScreen = document.getElementById('resultScreen');
-    
-    const wheelCanvas = document.getElementById('wheelCanvas');
-    const ctx = wheelCanvas.getContext('2d');
-    const spinBtn = document.getElementById('spinBtn');
-    
-    const studentTurnLabel = document.getElementById('studentTurnLabel');
-    const questionProgress = document.getElementById('questionProgress');
-    const questionText = document.getElementById('questionText');
-    const optionsContainer = document.getElementById('optionsContainer');
+    function setSeed(seed, el) {
+      document.body.setAttribute('data-seed', seed);
+      localStorage.setItem('m3e_seed', seed);
+      document.querySelectorAll('.seed-dot').forEach(d => d.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
 
-    const resultMsg = document.getElementById('resultMsg');
-    const resultScore = document.getElementById('resultScore');
-    const resultVerdict = document.getElementById('resultVerdict');
-    const nextStudentBtn = document.getElementById('nextStudentBtn');
+    function setLayout(mode, skipSave = false) {
+      layoutMode = mode;
+      if (!skipSave) localStorage.setItem('m3e_layout', mode);
+      const grid = document.getElementById('cardsGrid');
+      grid.classList.toggle('list-view', mode === 'list');
+      document.getElementById('btnViewGrid').classList.toggle('active', mode === 'grid');
+      document.getElementById('btnViewList').classList.toggle('active', mode === 'list');
+    }
 
-    // Bottom Sheet
-    const viewLostBtn = document.getElementById('viewLostBtn');
-    const bottomSheet = document.getElementById('bottomSheet');
-    const scrim = document.getElementById('scrim');
-    const closeSheetBtn = document.getElementById('closeSheetBtn');
-    const lostListContainer = document.getElementById('lostListContainer');
-
-    // --- WHEEL LOGIC ---
-    const colors = [
-        "#EADDFF", "#FFD8E4", "#C3E8FF", "#F2B8B5", "#D8E2FF",
-        "#E8DEF8", "#FFDBC2", "#C2F0E0"
-    ];
-
-    function drawWheel() {
-        if(students.length === 0) {
-            ctx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
-            ctx.fillStyle = "#E8DEF8";
-            ctx.beginPath(); ctx.arc(300, 300, 300, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#1D192B";
-            ctx.font = "bold 32px Inter";
-            ctx.textAlign = "center";
-            ctx.fillText("All Done!", 300, 310);
-            spinBtn.disabled = true;
-            return;
+    // Fetch single .txt file safely (rejects 404s and SPA HTML fallbacks)
+    async function tryFetchTxt(filename) {
+      const cleanName = filename.replace(/^\/+/, '');
+      const url = `/copy/${encodeURIComponent(cleanName)}`;
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return null;
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        const text = await res.text();
+        // Guard against Vercel/SPA fallback returning index.html with 200 OK
+        if (ct.includes('text/html') || /^\s*<!doctype\s+html/i.test(text) || /^\s*<html[\s>]/i.test(text)) {
+          return null;
         }
-
-        const arc = (Math.PI * 2) / students.length;
-        ctx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
-
-        for (let i = 0; i < students.length; i++) {
-            const angle = i * arc;
-            ctx.beginPath();
-            ctx.arc(300, 300, 300, angle, angle + arc, false);
-            ctx.lineTo(300, 300);
-            ctx.fillStyle = colors[i % colors.length];
-            ctx.fill();
-            ctx.save();
-            
-            // Draw text
-            ctx.fillStyle = "#1D1B20";
-            ctx.translate(300 + Math.cos(angle + arc / 2) * 150, 300 + Math.sin(angle + arc / 2) * 150);
-            ctx.rotate(angle + arc / 2);
-            ctx.textAlign = "right";
-            ctx.font = students.length > 20 ? "bold 12px Inter" : "bold 16px Inter";
-            ctx.fillText(students[i], 130, 5);
-            ctx.restore();
-        }
+        return { filename: cleanName, url, text };
+      } catch {
+        return null;
+      }
     }
 
-    function spinWheel() {
-        if (students.length === 0) return;
-        spinBtn.disabled = true;
+    // Auto-discover /copy/1.txt, /copy/2.txt, ...
+    async function scanCopyDirectory() {
+      const loader = document.getElementById('wavyLoader');
+      const status = document.getElementById('loaderStatus');
+      const refreshBtn = document.getElementById('btnRefresh');
+      loader.classList.add('show');
+      refreshBtn.classList.add('spinning');
 
-        const spins = 5; // Extra rotations
-        const degreesPerSlice = 360 / students.length;
-        const randomSlice = Math.floor(Math.random() * students.length);
-        
-        // Calculate target rotation to land on randomSlice
-        const targetDegrees = (spins * 360) + (360 - (randomSlice * degreesPerSlice)) - (degreesPerSlice / 2);
-        
-        wheelRotation += targetDegrees;
-        wheelCanvas.style.transform = `rotate(${wheelRotation}deg)`;
+      const customOnes = loadedFiles.filter(f => f.custom);
+      const found = [];
+      let index = 1;
+      let consecutiveMisses = 0;
+      const MAX_CONSECUTIVE_MISSES = 2; // allows small gaps (e.g. 1.txt, 3.txt) while stopping cleanly
+      const MAX_LIMIT = 200;
 
-        // Wait for animation to finish
-        setTimeout(() => {
-            currentStudent = students[randomSlice];
-            startQuiz();
-        }, 5100);
-    }
-
-    // --- QUIZ LOGIC ---
-    function shuffleArray(array) {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
-    }
-
-    function startQuiz() {
-        score = 0;
-        currentQuestionIndex = 0;
-        // Grab 10 random unique questions
-        const shuffledBank = shuffleArray([...questionBank]);
-        currentQuestions = shuffledBank.slice(0, 10);
-        
-        studentTurnLabel.innerText = `${currentStudent}'s Turn`;
-        showScreen(quizScreen);
-        renderQuestion();
-    }
-
-    function renderQuestion() {
-        const q = currentQuestions[currentQuestionIndex];
-        questionProgress.innerText = `Question ${currentQuestionIndex + 1} of 10`;
-        questionText.innerText = q.q;
-        optionsContainer.innerHTML = '';
-
-        q.opts.forEach((opt, idx) => {
-            const btn = document.createElement('button');
-            btn.className = 'option-btn';
-            btn.innerText = opt;
-            btn.onclick = () => handleAnswer(btn, idx === q.ans);
-            optionsContainer.appendChild(btn);
-        });
-    }
-
-    function handleAnswer(btn, isCorrect) {
-        // Disable all options
-        const allBtns = optionsContainer.querySelectorAll('button');
-        allBtns.forEach(b => b.disabled = true);
-
-        if (isCorrect) {
-            btn.classList.add('correct');
-            score++;
+      while (index <= MAX_LIMIT && consecutiveMisses < MAX_CONSECUTIVE_MISSES) {
+        status.textContent = `Checking /copy/${index}.txt...`;
+        const item = await tryFetchTxt(`${index}.txt`);
+        if (item) {
+          found.push({ id: String(index), ...item, custom: false });
+          consecutiveMisses = 0;
         } else {
-            btn.classList.add('wrong');
-            // Show correct answer
-            allBtns[currentQuestions[currentQuestionIndex].ans].classList.add('correct');
+          consecutiveMisses++;
         }
+        index++;
+      }
 
-        setTimeout(() => {
-            currentQuestionIndex++;
-            if (currentQuestionIndex < 10) {
-                renderQuestion();
-            } else {
-                finishQuiz();
-            }
-        }, 1200);
-    }
-
-    function finishQuiz() {
-        // Remove student from wheel
-        students = students.filter(s => s !== currentStudent);
-        
-        resultMsg.innerText = `Great effort, ${currentStudent}!`;
-        resultScore.innerText = `${score} / 10`;
-
-        if (score >= 6) {
-            resultVerdict.innerText = "🎉 YOU WIN! 🎉";
-            resultVerdict.style.color = "#388E3C";
-        } else {
-            resultVerdict.innerText = "❌ YOU LOSE! ❌";
-            resultVerdict.style.color = "var(--md-sys-color-error)";
-            lostList.push(`${currentStudent} (Score: ${score})`);
-            updateLostListUI();
+      // Preserve manually fetched non-numbered files that aren't duplicates
+      customOnes.forEach(c => {
+        if (!found.some(f => f.filename.toLowerCase() === c.filename.toLowerCase())) {
+          found.push(c);
         }
+      });
 
-        showScreen(resultScreen);
+      loadedFiles = found;
+      loader.classList.remove('show');
+      refreshBtn.classList.remove('spinning');
+      renderCards();
     }
 
-    // --- NAVIGATION & UI ---
-    function showScreen(screenEl) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        screenEl.classList.add('active');
+    async function fetchCustomFile() {
+      const input = document.getElementById('customFileInput');
+      let name = input.value.trim();
+      if (!name) return;
+      if (!name.includes('.')) name += '.txt';
+
+      const item = await tryFetchTxt(name);
+      if (!item) {
+        showSnackbar(`Could not find /copy/${name}`, 'error');
+        return;
+      }
+
+      const existingIdx = loadedFiles.findIndex(f => f.filename.toLowerCase() === item.filename.toLowerCase());
+      const entry = { id: name.replace(/\.txt$/i, ''), ...item, custom: true };
+      if (existingIdx >= 0) loadedFiles[existingIdx] = entry;
+      else loadedFiles.push(entry);
+
+      input.value = '';
+      renderCards();
+      showSnackbar(`Loaded /copy/${item.filename}`, 'check_circle');
     }
 
-    nextStudentBtn.addEventListener('click', () => {
-        // Reset canvas transition for instant reset of visual degrees, or just draw
-        wheelCanvas.style.transition = 'none';
-        wheelCanvas.style.transform = `rotate(0deg)`;
-        wheelRotation = 0;
-        
-        // Slight delay to allow CSS reset to apply before re-enabling transition
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = loadedFiles.filter(f =>
+        !query || f.filename.toLowerCase().includes(query) || f.text.toLowerCase().includes(query)
+      );
+
+      document.getElementById('fileCount').textContent = loadedFiles.length;
+      document.getElementById('fabCopyAll').hidden = filtered.length < 2;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon-wrap">
+              <span class="material-symbols-rounded" style="font-size:34px;">folder_off</span>
+            </div>
+            <div style="font-family:var(--font-display);font-size:20px;font-weight:800;">
+              ${loadedFiles.length === 0 ? 'No files found in /copy/' : 'No matching snippets'}
+            </div>
+            <div style="font-size:14px;color:var(--md-on-surface-variant);max-width:420px;line-height:1.5;">
+              ${loadedFiles.length === 0
+                ? 'Create a <code>copy</code> folder in your website root and add files named <code>1.txt</code>, <code>2.txt</code>, <code>3.txt</code>, etc.'
+                : 'Try clearing or changing your search keyword.'}
+            </div>
+            ${loadedFiles.length === 0 ? `<button class="tonal-btn" onclick="scanCopyDirectory()"><span class="material-symbols-rounded" style="font-size:18px;">refresh</span> Try Again</button>` : ''}
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((file, idx) => {
+        const lines = file.text ? file.text.split(/\r?\n/).length : 0;
+        const chars = file.text.length;
+        const badgeLabel = /^\d+$/.test(file.id) ? file.id : file.filename.charAt(0).toUpperCase();
+        return `
+          <article class="snippet-card" id="card-${idx}" style="animation-delay:${Math.min(idx * 45, 360)}ms;">
+            <div class="card-head">
+              <div class="file-badge">
+                <div class="file-num-squircle">${escapeHtml(badgeLabel)}</div>
+                <div>
+                  <div class="file-title">${escapeHtml(file.filename)}</div>
+                  <div class="file-meta">${lines} ${lines === 1 ? 'line' : 'lines'} &bull; ${chars} chars</div>
+                </div>
+              </div>
+              <button class="btn-expand" onclick="openReader('${escapeHtml(file.filename)}')" title="View full text">
+                <span class="material-symbols-rounded">open_in_full</span>
+              </button>
+            </div>
+            <div class="snippet-preview" onclick="openReader('${escapeHtml(file.filename)}')">${escapeHtml(file.text || '(Empty file)')}</div>
+            <div class="card-actions">
+              <button class="btn-copy-expr" id="copyBtn-${idx}" onclick="copySnippet('${escapeHtml(file.filename)}', ${idx})">
+                <span class="material-symbols-rounded" style="font-size:19px;">content_copy</span>
+                <span>Copy</span>
+              </button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    // Clipboard Copy with fallback
+    async function writeClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+
+    async function copySnippet(filename, cardIdx) {
+      const file = loadedFiles.find(f => f.filename === filename);
+      if (!file) return;
+      try {
+        await writeClipboard(file.text);
+        if (navigator.vibrate) navigator.vibrate(12);
+
+        const btn = document.getElementById(`copyBtn-${cardIdx}`);
+        const card = document.getElementById(`card-${cardIdx}`);
+        if (btn) {
+          btn.classList.add('copied');
+          btn.innerHTML = `<span class="material-symbols-rounded" style="font-size:19px;">check</span><span>Copied!</span>`;
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = `<span class="material-symbols-rounded" style="font-size:19px;">content_copy</span><span>Copy</span>`;
+          }, 1600);
+        }
+        if (card) {
+          card.classList.add('copied-flash');
+          setTimeout(() => card.classList.remove('copied-flash'), 650);
+        }
+        showSnackbar(`Copied ${file.filename} to clipboard`);
+      } catch {
+        showSnackbar('Clipboard permission denied', 'error');
+      }
+    }
+
+    async function copyAllSnippets() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = loadedFiles.filter(f =>
+        !query || f.filename.toLowerCase().includes(query) || f.text.toLowerCase().includes(query)
+      );
+      if (!filtered.length) return;
+      const combined = filtered.map(f => f.text).join('\n\n');
+      try {
+        await writeClipboard(combined);
+        if (navigator.vibrate) navigator.vibrate(15);
+        showSnackbar(`Copied all ${filtered.length} files to clipboard`);
+      } catch {
+        showSnackbar('Failed to copy all files', 'error');
+      }
+    }
+
+    function openReader(filename) {
+      const file = loadedFiles.find(f => f.filename === filename);
+      if (!file) return;
+      activeDialogFile = file;
+      const lines = file.text ? file.text.split(/\r?\n/).length : 0;
+      document.getElementById('dlgTitle').textContent = `/copy/${file.filename}`;
+      document.getElementById('dlgMeta').textContent = `${file.text.length} chars • ${lines} ${lines === 1 ? 'line' : 'lines'}`;
+      document.getElementById('dlgPre').textContent = file.text;
+      document.getElementById('readerDialog').classList.add('open');
+    }
+
+    function closeReader(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('readerDialog').classList.remove('open');
+      activeDialogFile = null;
+    }
+
+    async function copyFromDialog() {
+      if (!activeDialogFile) return;
+      try {
+        await writeClipboard(activeDialogFile.text);
+        const btn = document.getElementById('dlgCopyBtn');
+        btn.classList.add('copied');
+        btn.innerHTML = `<span class="material-symbols-rounded" style="font-size:19px;">check</span><span>Copied!</span>`;
         setTimeout(() => {
-            wheelCanvas.style.transition = 'transform 5s cubic-bezier(0.2, 0.8, 0.1, 1)';
-            drawWheel();
-            spinBtn.disabled = students.length === 0;
-            showScreen(wheelScreen);
-        }, 50);
+          btn.classList.remove('copied');
+          btn.innerHTML = `<span class="material-symbols-rounded" style="font-size:19px;">content_copy</span><span>Copy Text</span>`;
+        }, 1600);
+        showSnackbar(`Copied ${activeDialogFile.filename} to clipboard`);
+      } catch {
+        showSnackbar('Clipboard permission denied', 'error');
+      }
+    }
+
+    function showSnackbar(message, icon = 'check_circle') {
+      const bar = document.getElementById('snackbar');
+      bar.querySelector('.material-symbols-rounded').textContent = icon;
+      document.getElementById('snackbarText').textContent = message;
+      bar.classList.add('show');
+      clearTimeout(snackbarTimer);
+      snackbarTimer = setTimeout(() => bar.classList.remove('show'), 2400);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeReader();
     });
 
-    spinBtn.addEventListener('click', spinWheel);
-
-    // --- BOTTOM SHEET LOGIC (animateContentSize Mimic) ---
-    function updateLostListUI() {
-        lostListContainer.innerHTML = '';
-        if(lostList.length === 0) {
-            lostListContainer.innerHTML = '<div class="lost-item" style="color: #666;">No one has lost yet!</div>';
-        } else {
-            lostList.forEach(name => {
-                const div = document.createElement('div');
-                div.className = 'lost-item';
-                div.innerText = name;
-                lostListContainer.appendChild(div);
-            });
-        }
-    }
-
-    function openBottomSheet() {
-        updateLostListUI();
-        scrim.classList.add('open');
-        bottomSheet.classList.add('open');
-    }
-
-    function closeBottomSheet() {
-        scrim.classList.remove('open');
-        bottomSheet.classList.remove('open');
-    }
-
-    viewLostBtn.addEventListener('click', openBottomSheet);
-    closeSheetBtn.addEventListener('click', closeBottomSheet);
-    scrim.addEventListener('click', closeBottomSheet);
-
-    // Init
-    drawWheel();
-
-</script>
+    initAppearance();
+    scanCopyDirectory();
+  </script>
 </body>
 </html>
