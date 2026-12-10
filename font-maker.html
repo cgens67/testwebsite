@@ -226,7 +226,7 @@
     /* ==========================================================================
        M3 EXPRESSIVE SHAPE-MORPHING BUTTONS
        ========================================================================== */
-    .btn, .seg-btn, .tool-btn, .chip, .m-nav-btn {
+    .btn, .seg-btn, .tool-btn, .chip, .m-nav-btn, .preset-chip {
       border: none; font-family: inherit; font-weight: 700;
       cursor: pointer; outline: none; border-radius: 22px;
       white-space: nowrap; flex-shrink: 0;
@@ -246,7 +246,8 @@
     .btn:active, .btn.is-morphing,
     .seg-btn:active, .seg-btn.is-morphing,
     .tool-btn:active, .tool-btn.is-morphing,
-    .chip:active, .chip.is-morphing {
+    .chip:active, .chip.is-morphing,
+    .preset-chip:active, .preset-chip.is-morphing {
       border-radius: 8px !important;
       transform: scale(0.91);
     }
@@ -387,7 +388,7 @@
     .load-more-btn { grid-column: 1 / -1; margin-top: 4px; }
 
     /* ==========================================================================
-       CENTER STAGE — STACKED HUD + CANVAS
+       CENTER STAGE — STACKED HUD + FLOATING DOODLE / ROUND BARS
        ========================================================================== */
     .stage {
       position: relative;
@@ -427,7 +428,7 @@
     .tool-btn:hover { background: var(--md-surface-container-highest); color: var(--md-on-surface); }
     .tool-btn.active { background: var(--md-primary); color: var(--md-on-primary); border-radius: 12px; }
 
-    .doodle-bar {
+    .sub-bar {
       display: none;
       flex-wrap: wrap; align-items: center; justify-content: center;
       gap: 6px 10px; padding: 8px 12px;
@@ -435,9 +436,9 @@
       backdrop-filter: blur(12px);
       border: 1.5px solid var(--md-primary); border-radius: 22px;
       box-shadow: 0 10px 26px rgba(0,0,0,0.14);
-      max-width: min(560px, 100%);
+      max-width: min(580px, 100%);
     }
-    .doodle-bar.visible { display: flex; animation: barPopIn 320ms var(--spring-bouncy); }
+    .sub-bar.visible { display: flex; animation: barPopIn 320ms var(--spring-bouncy); }
     @keyframes barPopIn {
       from { opacity: 0; transform: translateY(-8px) scale(0.94); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -699,9 +700,7 @@
       background: var(--md-surface-container-lowest);
       color: var(--md-on-surface);
       padding: 8px 12px; border-radius: 16px;
-      font-family: inherit; font-size: 12.5px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-      transition: all 280ms var(--spring-bouncy);
+      font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;
     }
     .preset-chip.active {
       background: var(--md-primary-container);
@@ -871,6 +870,9 @@
               <span class="material-symbols-rounded">circle</span> Oval
             </button>
             <div class="dock-sep"></div>
+            <button class="tool-btn" id="btn-open-round-dock" title="Manual Round Corners">
+              <span class="material-symbols-rounded">rounded_corner</span> Round
+            </button>
             <button class="tool-btn" id="btn-open-auto-dock" title="Automatic Very Slight Font Edit">
               <span class="material-symbols-rounded">auto_fix_high</span> Auto
             </button>
@@ -892,7 +894,8 @@
             </button>
           </div>
 
-          <div class="doodle-bar" id="doodle-bar">
+          <!-- Floating Doodle Bar -->
+          <div class="sub-bar" id="doodle-bar">
             <div class="doodle-size-group">
               <div class="doodle-dot-preview" title="Doodle Tip Size">
                 <div class="doodle-dot-inner" id="doodle-dot-inner" style="width:10px;height:10px;"></div>
@@ -909,6 +912,22 @@
             </button>
             <button class="chip" id="btn-palm-reject" title="Only Stylus Pen Draws (Fingers Pan/Zoom)">
               <span class="material-symbols-rounded">pan_tool</span> Palm Reject
+            </button>
+          </div>
+
+          <!-- Floating Manual Corner Rounding Bar -->
+          <div class="sub-bar" id="round-bar">
+            <div class="doodle-size-group">
+              <span class="material-symbols-rounded" style="color:var(--md-primary);">rounded_corner</span>
+              <span style="font-size:11.5px;font-weight:700;">Radius</span>
+              <input type="range" class="doodle-slider" id="round-radius" min="4" max="80" value="24" />
+              <span class="doodle-val" id="round-radius-val">24</span>
+            </div>
+            <button class="btn btn-primary" id="btn-apply-round-manual" style="padding:6px 12px;font-size:12px;">
+              Round All Corners
+            </button>
+            <button class="btn btn-icon" id="btn-close-round" style="width:28px;height:28px;" title="Close">
+              <span class="material-symbols-rounded" style="font-size:16px;">close</span>
             </button>
           </div>
 
@@ -961,9 +980,14 @@ The quick font</textarea>
 
           <div class="card-section">
             <h3>Letter &amp; Quick Effects</h3>
-            <button class="btn btn-tonal" id="btn-open-auto-panel" style="width:100%;">
-              <span class="material-symbols-rounded">auto_fix_high</span> Auto Subtle Edit (Magic Nudge)
-            </button>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-tonal" id="btn-open-auto-panel" style="flex:1;font-size:12px;">
+                <span class="material-symbols-rounded">auto_fix_high</span> Auto Edit
+              </button>
+              <button class="btn btn-tonal" id="btn-round-panel" style="flex:1;font-size:12px;">
+                <span class="material-symbols-rounded">rounded_corner</span> Round Corners
+              </button>
+            </div>
             <div class="field-grid">
               <div class="field">
                 <label>Letter Width</label>
@@ -1053,7 +1077,7 @@ The quick font</textarea>
           </div>
           <div>
             <strong style="font-size:17px;display:block;">Auto Subtle Edit</strong>
-            <small style="color:var(--md-on-surface-variant);">Automatically tweak letters very slightly</small>
+            <small style="color:var(--md-on-surface-variant);">Tweak fonts cleanly &amp; very slightly</small>
           </div>
         </div>
         <button class="btn btn-icon" id="btn-close-auto">
@@ -1064,7 +1088,10 @@ The quick font</textarea>
       <div class="field">
         <label>Style</label>
         <div class="preset-grid" id="auto-presets">
-          <button class="preset-chip active" data-preset="humanize">
+          <button class="preset-chip active" data-preset="round">
+            <span class="material-symbols-rounded">rounded_corner</span> Round Corners
+          </button>
+          <button class="preset-chip" data-preset="humanize">
             <span class="material-symbols-rounded">gesture</span> Humanize
           </button>
           <button class="preset-chip" data-preset="tail">
@@ -1083,7 +1110,7 @@ The quick font</textarea>
       </div>
 
       <p class="modal-desc" id="auto-preset-desc">
-        Subtly nudges points by a few units so digital outlines feel slightly hand-crafted while staying watertight.
+        Smoothly softens sharp corners into clean Bézier curves without shrinking tight segments or breaking smooth bowls.
       </p>
 
       <div class="field">
@@ -1255,6 +1282,8 @@ The quick font</textarea>
       filter: 'all',
       search: '',
       tool: 'select',
+      roundBarOpen: false,
+      roundRadius: 24,
       doodleSize: 46,
       usePressure: true,
       palmReject: false,
@@ -1272,7 +1301,7 @@ The quick font</textarea>
       mobileTab: 'glyphs',
       hasFittedEditor: false,
       isDirty: false,
-      autoPreset: 'humanize',
+      autoPreset: 'round',
       autoScope: 'all'
     };
 
@@ -1414,15 +1443,11 @@ The quick font</textarea>
     }
 
     let autosaveTimer = null;
-    function updateUnsavedUI() {
-      $('btn-saves').classList.toggle('dirty', state.isDirty);
-    }
-
+    function updateUnsavedUI() { $('btn-saves').classList.toggle('dirty', state.isDirty); }
     async function refreshSavesCountBadge() {
       const list = await Store.listSaves();
       $('saves-count-badge').textContent = list.length ? `(${list.length})` : '';
     }
-
     function markDirty() {
       state.isDirty = true;
       updateUnsavedUI();
@@ -1432,7 +1457,6 @@ The quick font</textarea>
         Store.saveAutosave(buildSnapshotObject());
       }, 550);
     }
-
     function markSaved() {
       clearTimeout(autosaveTimer);
       state.isDirty = false;
@@ -1451,7 +1475,6 @@ The quick font</textarea>
         $('confirm-msg').textContent = message;
         $('confirm-icon').textContent = icon;
         $('confirm-icon-wrap').classList.toggle('danger', danger);
-
         const okBtn = $('confirm-ok'), cancelBtn = $('confirm-cancel');
         okBtn.textContent = confirmText;
         okBtn.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
@@ -1480,19 +1503,213 @@ The quick font</textarea>
     }
 
     /* ==========================================================================
+       CORNER ROUNDING ENGINE (EXACT BEZIER FILLET + DE CASTELJAU CURVE SPLIT)
+       ========================================================================== */
+    function lerpPt(a, b, t) {
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    }
+
+    function splitCubicAt(p0, p1, p2, p3, t) {
+      const a = lerpPt(p0, p1, t), b = lerpPt(p1, p2, t), c = lerpPt(p2, p3, t);
+      const d = lerpPt(a, b, t), e = lerpPt(b, c, t), f = lerpPt(d, e, t);
+      return { left: [p0, a, d, f], right: [f, e, c, p3] };
+    }
+
+    function sliceCubic(p0, p1, p2, p3, t0, t1) {
+      if (t0 <= 0.0001 && t1 >= 0.9999) return [p0, p1, p2, p3];
+      const first = splitCubicAt(p0, p1, p2, p3, t1).left;
+      if (t0 <= 0.0001) return first;
+      return splitCubicAt(first[0], first[1], first[2], first[3], t0 / t1).right;
+    }
+
+    function approxCubicLen(p0, p1, p2, p3) {
+      const chord = Math.hypot(p3.x - p0.x, p3.y - p0.y);
+      const net = Math.hypot(p1.x - p0.x, p1.y - p0.y) + Math.hypot(p2.x - p1.x, p2.y - p1.y) + Math.hypot(p3.x - p2.x, p3.y - p2.y);
+      return (chord + net) * 0.5;
+    }
+
+    // Rounds sharp corners on contours; if selectedByContour Map is provided, rounds ONLY those vertices!
+    function roundContoursCorners(contours, radius, selectedByContour = null) {
+      if (radius < 2) return { contours, changed: false };
+      let anyChanged = false;
+
+      const outContours = contours.map((origContour, ci) => {
+        if (!origContour.cmds || origContour.cmds.length < 3) return deepClone(origContour);
+        const selSet = selectedByContour ? (selectedByContour.get(ci) || new Set()) : null;
+        if (selSet && selSet.size === 0) return deepClone(origContour);
+
+        // Normalize contour: track original index, drop duplicate closing L & tiny zero-len steps, elevate Q -> C
+        const raw = origContour.cmds;
+        const pts = [];
+        let cx = 0, cy = 0;
+
+        for (let idx = 0; idx < raw.length; idx++) {
+          const cmd = raw[idx];
+          if (cmd.type === 'M') {
+            pts.push({ origIdx: idx, pt: { x: cmd.x, y: cmd.y }, inSeg: null });
+            cx = cmd.x; cy = cmd.y;
+          } else if (cmd.type === 'L') {
+            if (Math.hypot(cmd.x - cx, cmd.y - cy) < 0.5) {
+              // If user selected duplicate closing vertex, forward selection to vertex 0
+              if (selSet && selSet.has(idx) && pts.length > 0) selSet.add(pts[0].origIdx);
+              continue;
+            }
+            pts.push({ origIdx: idx, pt: { x: cmd.x, y: cmd.y }, inSeg: { type: 'L' } });
+            cx = cmd.x; cy = cmd.y;
+          } else if (cmd.type === 'C') {
+            pts.push({
+              origIdx: idx, pt: { x: cmd.x, y: cmd.y },
+              inSeg: { type: 'C', p1: { x: cmd.x1, y: cmd.y1 }, p2: { x: cmd.x2, y: cmd.y2 } }
+            });
+            cx = cmd.x; cy = cmd.y;
+          } else if (cmd.type === 'Q') {
+            const p1 = { x: cx + (2 / 3) * (cmd.x1 - cx), y: cy + (2 / 3) * (cmd.y1 - cy) };
+            const p2 = { x: cmd.x + (2 / 3) * (cmd.x1 - cmd.x), y: cmd.y + (2 / 3) * (cmd.y1 - cmd.y) };
+            pts.push({ origIdx: idx, pt: { x: cmd.x, y: cmd.y }, inSeg: { type: 'C', p1, p2 } });
+            cx = cmd.x; cy = cmd.y;
+          }
+        }
+
+        // Remove closing L if it coincides with M
+        if (origContour.closed && pts.length > 2) {
+          const first = pts[0], last = pts[pts.length - 1];
+          if (last.inSeg && last.inSeg.type === 'L' && Math.hypot(last.pt.x - first.pt.x, last.pt.y - first.pt.y) < 0.8) {
+            if (selSet && selSet.has(last.origIdx)) selSet.add(first.origIdx);
+            pts.pop();
+          }
+        }
+
+        const N = pts.length;
+        if (N < 3) return deepClone(origContour);
+
+        // Build segments segs[s] connecting vertex s -> (s+1)%N
+        const segCount = origContour.closed ? N : N - 1;
+        const segs = [];
+        for (let s = 0; s < segCount; s++) {
+          const v0 = pts[s], v1 = pts[(s + 1) % N];
+          const rawSeg = v1.inSeg || { type: 'L' }; // closing wrap back to M is straight L
+          const len = rawSeg.type === 'L'
+            ? Math.hypot(v1.pt.x - v0.pt.x, v1.pt.y - v0.pt.y)
+            : approxCubicLen(v0.pt, rawSeg.p1, rawSeg.p2, v1.pt);
+          segs.push({ p0: v0.pt, p3: v1.pt, type: rawSeg.type, p1: rawSeg.p1, p2: rawSeg.p2, len, t0: 0, t1: 1 });
+        }
+
+        const roundCorner = new Array(N).fill(null);
+
+        for (let i = 0; i < N; i++) {
+          if (!origContour.closed && (i === 0 || i === N - 1)) continue;
+          if (selSet && !selSet.has(pts[i].origIdx)) continue;
+
+          const inIdx = (i - 1 + segCount) % segCount;
+          const outIdx = i;
+          const inS = segs[inIdx], outS = segs[outIdx];
+          if (inS.len < 4 || outS.len < 4) continue;
+
+          const cornerPt = pts[i].pt;
+          // Incoming unit tangent at cornerPt
+          let ux, uy;
+          if (inS.type === 'L') {
+            ux = cornerPt.x - inS.p0.x; uy = cornerPt.y - inS.p0.y;
+          } else {
+            const ref = Math.hypot(cornerPt.x - inS.p2.x, cornerPt.y - inS.p2.y) > 0.5 ? inS.p2 : inS.p1;
+            ux = cornerPt.x - ref.x; uy = cornerPt.y - ref.y;
+          }
+          const uLen = Math.hypot(ux, uy) || 1;
+          ux /= uLen; uy /= uLen;
+
+          // Outgoing unit tangent at cornerPt
+          let vx, vy;
+          if (outS.type === 'L') {
+            vx = outS.p3.x - cornerPt.x; vy = outS.p3.y - cornerPt.y;
+          } else {
+            const ref = Math.hypot(outS.p1.x - cornerPt.x, outS.p1.y - cornerPt.y) > 0.5 ? outS.p1 : outS.p2;
+            vx = ref.x - cornerPt.x; vy = ref.y - cornerPt.y;
+          }
+          const vLen = Math.hypot(vx, vy) || 1;
+          vx /= vLen; vy /= vLen;
+
+          const dot = ux * vx + uy * vy;
+          // Skip smooth tangent joins (dot > 0.94 => < ~20 deg turn) and degenerate hairpins
+          if (dot > 0.94 || dot < -0.995) continue;
+
+          const d = Math.min(radius, inS.len * 0.42, outS.len * 0.42);
+          if (d < 2) continue;
+
+          const trimIn = Math.min(0.42, d / inS.len);
+          const trimOut = Math.min(0.42, d / outS.len);
+          inS.t1 = Math.min(inS.t1, 1 - trimIn);
+          outS.t0 = Math.max(outS.t0, trimOut);
+          roundCorner[i] = { cornerPt };
+          anyChanged = true;
+        }
+
+        if (!anyChanged) return deepClone(origContour);
+
+        // Extract trimmed sub-segments
+        const trimmed = segs.map(s => {
+          if (s.type === 'L') {
+            return { type: 'L', start: lerpPt(s.p0, s.p3, s.t0), end: lerpPt(s.p0, s.p3, s.t1) };
+          }
+          const [q0, q1, q2, q3] = sliceCubic(s.p0, s.p1, s.p2, s.p3, s.t0, s.t1);
+          return { type: 'C', start: q0, c1: q1, c2: q2, end: q3 };
+        });
+
+        // Reassemble contour with fillet curves connecting trimmed segments
+        const newCmds = [{ type: 'M', x: Math.round(trimmed[0].start.x), y: Math.round(trimmed[0].start.y) }];
+        const k = 0.55228475;
+
+        for (let s = 0; s < segCount; s++) {
+          const seg = trimmed[s];
+          if (Math.hypot(seg.end.x - seg.start.x, seg.end.y - seg.start.y) >= 0.6) {
+            if (seg.type === 'L') {
+              newCmds.push({ type: 'L', x: Math.round(seg.end.x), y: Math.round(seg.end.y) });
+            } else {
+              newCmds.push({
+                type: 'C',
+                x1: Math.round(seg.c1.x), y1: Math.round(seg.c1.y),
+                x2: Math.round(seg.c2.x), y2: Math.round(seg.c2.y),
+                x: Math.round(seg.end.x), y: Math.round(seg.end.y)
+              });
+            }
+          }
+
+          const nextV = (s + 1) % N;
+          if (roundCorner[nextV] && (origContour.closed || nextV !== 0)) {
+            const A = seg.end;
+            const B = trimmed[nextV % segCount].start;
+            const P = roundCorner[nextV].cornerPt;
+            const c1 = lerpPt(A, P, k);
+            const c2 = lerpPt(B, P, k);
+            newCmds.push({
+              type: 'C',
+              x1: Math.round(c1.x), y1: Math.round(c1.y),
+              x2: Math.round(c2.x), y2: Math.round(c2.y),
+              x: Math.round(B.x), y: Math.round(B.y)
+            });
+          }
+        }
+
+        return { closed: origContour.closed, cmds: newCmds };
+      });
+
+      return { contours: outContours, changed: anyChanged };
+    }
+
+    /* ==========================================================================
        AUTOMATIC VERY SLIGHT FONT EDIT ("AUTO SUBTLE EDIT")
        ========================================================================== */
     const presetDescriptions = {
-      humanize: 'Subtly nudges points by a few units so outlines feel gently hand-crafted while staying watertight.',
-      tail: 'Slightly elongates lower-right terminals & tails (like "t", "a", "e", "u") for subtle flair.',
+      round: 'Smoothly softens sharp corners into clean Bézier curves without shrinking tight segments or breaking smooth bowls.',
+      humanize: 'Applies a smooth, ultra-gentle organic contour wave (no ugly zig-zags on SF Pro or Roboto) while keeping baselines level.',
+      tail: 'Slightly elongates curved terminals & tails (like "t", "c", "e", "g", "j", "q", "s", "y", "Q") — leaving A, H, M, N, etc. untouched!',
       weight: 'Thickens strokes by ~1–4% (like a subtle optical grade) while keeping letters anchored on the baseline.',
       tilt: 'Applies a gentle 1°–5° forward slant without going full italic.',
       bounce: 'Adds a slight organic baseline hop and micro-tilt to each letter so text feels subtly alive.'
     };
 
-    function openAutoEditModal() {
-      $('auto-edit-modal').classList.add('open');
-    }
+    const TAIL_GLYPHS = new Set(['c', 'e', 'g', 'j', 'l', 'q', 's', 't', 'y', 'J', 'Q']);
+
+    function openAutoEditModal() { $('auto-edit-modal').classList.add('open'); }
     $('btn-open-auto-dock').addEventListener('click', openAutoEditModal);
     $('btn-open-auto-panel').addEventListener('click', openAutoEditModal);
     $('btn-close-auto').addEventListener('click', () => $('auto-edit-modal').classList.remove('open'));
@@ -1519,72 +1736,95 @@ The quick font</textarea>
       $('auto-amount-val').textContent = `${v} (${label})`;
     });
 
-    function applySubtleEditToGlyph(g, preset, amount) {
+    function applySubtleEditToGlyph(g, preset, amount, isBatchAll = false) {
       if (!g || !g.contours.length) return false;
       const scaleEm = (state.unitsPerEm || 1000) / 1000;
 
+      if (preset === 'round') {
+        const radius = amount * 6.5 * scaleEm; // default 3 => ~20 units per 1000 UPM
+        const res = roundContoursCorners(g.contours, radius, null);
+        if (!res.changed) return false;
+        g.contours = res.contours;
+        g.edited = true;
+        return true;
+      }
+
       if (preset === 'humanize') {
-        const amp = amount * 2.5 * scaleEm; // e.g., at 3 -> ±7.5 units out of 1000!
-        const deltaMap = new Map();
-        const getJitter = (x, y) => {
-          const key = `${Math.round(x)}:${Math.round(y)}`;
-          if (!deltaMap.has(key)) {
-            deltaMap.set(key, {
-              dx: (Math.random() * 2 - 1) * amp,
-              dy: (Math.random() * 2 - 1) * amp
-            });
-          }
-          return deltaMap.get(key);
+        // Low-frequency smooth spatial harmonic field (safe for SF Pro / Roboto dense curves!)
+        const amp = amount * 1.45 * scaleEm; // default 3 => ~4.3 units max per 1000 UPM
+        const px = Math.random() * Math.PI * 2, py = Math.random() * Math.PI * 2;
+        const px2 = Math.random() * Math.PI * 2, py2 = Math.random() * Math.PI * 2;
+        const f1 = 0.011 / scaleEm;
+        const f2 = 0.025 / scaleEm;
+
+        const field = (x, y) => {
+          const nx = Math.sin(y * f1 + px) * 0.65 + Math.cos(x * f2 + px2) * 0.35;
+          const ny = Math.cos(x * f1 + py) * 0.65 + Math.sin(y * f2 + py2) * 0.35;
+          const baseDamp = Math.min(1, Math.abs(y) / (45 * scaleEm));
+          return {
+            x: Math.round(x + nx * amp),
+            y: Math.round(y + ny * amp * baseDamp)
+          };
         };
 
         for (const c of g.contours) {
-          const deltas = c.cmds.map(cmd => cmd.x !== undefined ? getJitter(cmd.x, cmd.y) : { dx: 0, dy: 0 });
-          for (let i = 0; i < c.cmds.length; i++) {
-            const cmd = c.cmds[i];
-            const d = deltas[i];
-            const prevD = deltas[Math.max(0, i - 1)];
-            if (cmd.x !== undefined) {
-              cmd.x = Math.round(cmd.x + d.dx);
-              cmd.y = Math.round(cmd.y + d.dy);
-            }
-            if (cmd.type === 'C') {
-              cmd.x1 = Math.round(cmd.x1 + prevD.dx + (Math.random() - 0.5) * amp * 0.35);
-              cmd.y1 = Math.round(cmd.y1 + prevD.dy + (Math.random() - 0.5) * amp * 0.35);
-              cmd.x2 = Math.round(cmd.x2 + d.dx + (Math.random() - 0.5) * amp * 0.35);
-              cmd.y2 = Math.round(cmd.y2 + d.dy + (Math.random() - 0.5) * amp * 0.35);
-            } else if (cmd.type === 'Q') {
-              cmd.x1 = Math.round(cmd.x1 + (prevD.dx + d.dx) * 0.5 + (Math.random() - 0.5) * amp * 0.25);
-              cmd.y1 = Math.round(cmd.y1 + (prevD.dy + d.dy) * 0.5 + (Math.random() - 0.5) * amp * 0.25);
-            }
+          for (const cmd of c.cmds) {
+            if (cmd.x !== undefined) { const p = field(cmd.x, cmd.y); cmd.x = p.x; cmd.y = p.y; }
+            if (cmd.x1 !== undefined) { const p = field(cmd.x1, cmd.y1); cmd.x1 = p.x; cmd.y1 = p.y; }
+            if (cmd.x2 !== undefined) { const p = field(cmd.x2, cmd.y2); cmd.x2 = p.x; cmd.y2 = p.y; }
           }
         }
-      } else if (preset === 'tail') {
+        g.edited = true;
+        return true;
+      }
+
+      if (preset === 'tail') {
+        const ch = g.unicode ? String.fromCodePoint(g.unicode) : '';
+        if (isBatchAll) {
+          if (!TAIL_GLYPHS.has(ch)) return false;
+          // Also skip purely straight rectangular glyphs like plain sans-serif 'l' with zero curves
+          const hasCurves = g.contours.some(c => c.cmds.some(cmd => cmd.type === 'C' || cmd.type === 'Q'));
+          if (ch === 'l' && !hasCurves) return false;
+        }
+
         const amp = amount * 11 * scaleEm;
         const adv = g.advanceWidth || (500 * scaleEm);
-        const yThresh = state.xHeight * 0.48;
+        const isDescenderTail = ['g', 'j', 'q', 'y'].includes(ch);
+        const yThresh = isDescenderTail ? 20 * scaleEm : state.xHeight * 0.38;
+        const xStart = isDescenderTail ? adv * 0.35 : adv * 0.54;
         let maxExtended = 0;
 
         const nudgeTailPt = (x, y) => {
-          if (y < yThresh && x > adv * 0.55) {
-            const wx = Math.min(1, Math.max(0, (x / adv - 0.55) / 0.45));
-            const wy = Math.min(1, Math.max(0, (yThresh - y) / Math.max(1, yThresh)));
-            const shiftX = Math.round(wx * wy * amp);
+          if (y < yThresh && x > xStart) {
+            const wx = Math.min(1, Math.max(0, (x - xStart) / Math.max(1, adv - xStart)));
+            const wy = Math.min(1, Math.max(0, (yThresh - y) / Math.max(1, yThresh - state.descender)));
+            const shiftX = Math.round(wx * (isDescenderTail ? 0.65 : 1) * amp);
+            const shiftY = isDescenderTail ? Math.round(wy * amp * 0.45) : (Math.abs(y) < 22 ? 0 : Math.round(wx * wy * amp * 0.08));
             maxExtended = Math.max(maxExtended, shiftX);
-            const shiftY = Math.abs(y) < 22 ? 0 : Math.round(wx * wy * amp * 0.08);
             return { x: x + shiftX, y: y - shiftY };
           }
           return { x, y };
         };
 
+        let touched = false;
         for (const c of g.contours) {
           for (const cmd of c.cmds) {
-            if (cmd.x !== undefined) { const p = nudgeTailPt(cmd.x, cmd.y); cmd.x = p.x; cmd.y = p.y; }
+            if (cmd.x !== undefined) {
+              const p = nudgeTailPt(cmd.x, cmd.y);
+              if (p.x !== cmd.x || p.y !== cmd.y) touched = true;
+              cmd.x = p.x; cmd.y = p.y;
+            }
             if (cmd.x1 !== undefined) { const p = nudgeTailPt(cmd.x1, cmd.y1); cmd.x1 = p.x; cmd.y1 = p.y; }
             if (cmd.x2 !== undefined) { const p = nudgeTailPt(cmd.x2, cmd.y2); cmd.x2 = p.x; cmd.y2 = p.y; }
           }
         }
+        if (!touched) return false;
         if (maxExtended > 0) g.advanceWidth = Math.round(g.advanceWidth + maxExtended * 0.65);
-      } else if (preset === 'weight') {
+        g.edited = true;
+        return true;
+      }
+
+      if (preset === 'weight') {
         let minX = Infinity, maxX = -Infinity;
         for (const c of g.contours) for (const cmd of c.cmds) {
           if (cmd.x !== undefined) { minX = Math.min(minX, cmd.x); maxX = Math.max(maxX, cmd.x); }
@@ -1599,14 +1839,22 @@ The quick font</textarea>
           if (cmd.x2 !== undefined) { cmd.x2 = Math.round((cmd.x2 - cx) * sx + cx); cmd.y2 = Math.round(cmd.y2 * sy); }
         }
         g.advanceWidth = Math.round(g.advanceWidth * sx);
-      } else if (preset === 'tilt') {
-        const shear = amount * 0.015; // e.g., at 3 -> ~2.6° gentle slant
+        g.edited = true;
+        return true;
+      }
+
+      if (preset === 'tilt') {
+        const shear = amount * 0.015;
         for (const c of g.contours) for (const cmd of c.cmds) {
           if (cmd.x !== undefined) cmd.x = Math.round(cmd.x + cmd.y * shear);
           if (cmd.x1 !== undefined) cmd.x1 = Math.round(cmd.x1 + cmd.y1 * shear);
           if (cmd.x2 !== undefined) cmd.x2 = Math.round(cmd.x2 + cmd.y2 * shear);
         }
-      } else if (preset === 'bounce') {
+        g.edited = true;
+        return true;
+      }
+
+      if (preset === 'bounce') {
         let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
         for (const c of g.contours) for (const cmd of c.cmds) {
           if (cmd.x !== undefined) {
@@ -1628,10 +1876,10 @@ The quick font</textarea>
           if (cmd.x1 !== undefined) { const p = rot(cmd.x1, cmd.y1); cmd.x1 = p.x; cmd.y1 = p.y; }
           if (cmd.x2 !== undefined) { const p = rot(cmd.x2, cmd.y2); cmd.x2 = p.x; cmd.y2 = p.y; }
         }
+        g.edited = true;
+        return true;
       }
-
-      g.edited = true;
-      return true;
+      return false;
     }
 
     $('btn-apply-auto').addEventListener('click', async () => {
@@ -1643,42 +1891,89 @@ The quick font</textarea>
       await withLoader(scopeAll ? 'Subtly Editing Font…' : 'Applying Micro-Edit…', () => {
         if (!scopeAll) {
           const g = activeGlyph();
-          if (!g || !g.contours.length) {
-            showToast('This letter has no shapes to edit yet!');
+          if (!g || !g.contours.length) { showToast('This letter has no shapes to edit yet!'); return; }
+          pushUndo();
+          const changed = applySubtleEditToGlyph(g, preset, amount, false);
+          if (!changed) {
+            state.undoStack.pop();
+            showToast('No matching corners or tails found on this letter');
             return;
           }
-          pushUndo();
-          applySubtleEditToGlyph(g, preset, amount);
-          markDirty();
-          updateInspector();
-          updateGlyphCardThumbnail(state.activeGlyphIdx);
-          refreshLiveFont();
-          drawCanvas();
-          showToast(`Applied slight ${preset} to this letter!`);
+          markDirty(); updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
+          showToast(`Applied ${preset} to this letter!`);
         } else {
           const patches = [];
           state.glyphs.forEach((g, idx) => {
-            if (idx === 0 || !g.contours.length) return; // skip .notdef & spaces
-            patches.push({
-              idx,
-              contours: deepClone(g.contours),
-              advanceWidth: g.advanceWidth,
-              edited: g.edited
-            });
-            applySubtleEditToGlyph(g, preset, amount);
+            if (idx === 0 || !g.contours.length) return;
+            const prevContours = deepClone(g.contours);
+            const prevAdv = g.advanceWidth;
+            const prevEdited = g.edited;
+            if (applySubtleEditToGlyph(g, preset, amount, true)) {
+              patches.push({ idx, contours: prevContours, advanceWidth: prevAdv, edited: prevEdited });
+            }
           });
-          if (!patches.length) { showToast('No drawn letters to edit yet!'); return; }
+          if (!patches.length) { showToast('No eligible letters changed'); return; }
           state.undoStack.push({ wholeFont: true, patches });
           if (state.undoStack.length > 60) state.undoStack.shift();
           state.redoStack = [];
-          markDirty();
-          updateInspector();
-          renderGlyphGrid(false);
-          refreshLiveFont();
-          drawCanvas();
-          showToast(`Subtly edited ${patches.length} letters! (Tap Undo to revert)`);
+          markDirty(); updateInspector(); renderGlyphGrid(false); refreshLiveFont(); drawCanvas();
+          showToast(`Applied ${preset} to ${patches.length} letters! (Tap Undo to revert)`);
         }
       });
+    });
+
+    /* ==========================================================================
+       MANUAL CORNER ROUNDING BAR
+       ========================================================================== */
+    function toggleRoundBar(forceOpen = null) {
+      state.roundBarOpen = forceOpen !== null ? forceOpen : !state.roundBarOpen;
+      if (state.roundBarOpen && state.tool === 'doodle') setTool('select');
+      $('round-bar').classList.toggle('visible', state.roundBarOpen);
+      $('btn-open-round-dock').classList.toggle('active', state.roundBarOpen);
+      updateRoundButtonLabel();
+    }
+
+    function updateRoundButtonLabel() {
+      const selAnchors = state.selectedNodes.filter(n => n.role === 'anchor');
+      $('btn-apply-round-manual').textContent = selAnchors.length > 0
+        ? `Round Selected (${selAnchors.length})`
+        : 'Round All Corners';
+    }
+
+    $('btn-open-round-dock').addEventListener('click', () => toggleRoundBar());
+    $('btn-close-round').addEventListener('click', () => toggleRoundBar(false));
+    $('btn-round-panel').addEventListener('click', () => {
+      if (isMobileUI()) switchMobileTab('editor');
+      toggleRoundBar(true);
+    });
+    $('round-radius').addEventListener('input', (e) => {
+      state.roundRadius = Number(e.target.value);
+      $('round-radius-val').textContent = state.roundRadius;
+    });
+    $('btn-apply-round-manual').addEventListener('click', () => {
+      const g = activeGlyph();
+      if (!g || !g.contours.length) { showToast('No shapes on this letter yet!'); return; }
+      const selAnchors = state.selectedNodes.filter(n => n.role === 'anchor');
+      let selectedMap = null;
+      if (selAnchors.length > 0) {
+        selectedMap = new Map();
+        for (const n of selAnchors) {
+          if (!selectedMap.has(n.contourIdx)) selectedMap.set(n.contourIdx, new Set());
+          selectedMap.get(n.contourIdx).add(n.cmdIdx);
+        }
+      }
+      const res = roundContoursCorners(g.contours, state.roundRadius, selectedMap);
+      if (!res.changed) {
+        showToast(selAnchors.length ? 'Selected point(s) are already smooth or edges too short' : 'No sharp corners found to round');
+        return;
+      }
+      pushUndo();
+      g.contours = res.contours;
+      g.edited = true;
+      state.selectedNodes = [];
+      markDirty();
+      updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
+      showToast(`Rounded corners (Radius ${state.roundRadius})!`);
     });
 
     /* ==========================================================================
@@ -1697,12 +1992,10 @@ The quick font</textarea>
       const box = $('saves-list');
       box.innerHTML = '';
       $('saves-count-badge').textContent = saves.length ? `(${saves.length})` : '';
-
       if (!saves.length) {
         box.innerHTML = `<p class="modal-desc" style="text-align:center;padding:18px 8px;">No saved drafts yet. Name your font above and tap <strong>Save Draft</strong>!</p>`;
         return;
       }
-
       for (const s of saves) {
         const isCurrent = s.id === state.currentSaveId;
         const row = document.createElement('div');
@@ -1807,9 +2100,8 @@ The quick font</textarea>
       overlay.classList.add('show');
       const start = performance.now();
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      try {
-        return await fn();
-      } finally {
+      try { return await fn(); }
+      finally {
         const elapsed = performance.now() - start;
         if (elapsed < 360) await new Promise(r => setTimeout(r, 360 - elapsed));
         overlay.classList.remove('show');
@@ -1821,9 +2113,7 @@ The quick font</textarea>
       document.querySelectorAll('.workspace > [data-tab]').forEach(el => {
         el.classList.toggle('mobile-active', el.dataset.tab === tab);
       });
-      document.querySelectorAll('.m-nav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.mTab === tab);
-      });
+      document.querySelectorAll('.m-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.mTab === tab));
       if (tab === 'editor') {
         requestAnimationFrame(() => {
           resizeCanvas();
@@ -1837,7 +2127,7 @@ The quick font</textarea>
     });
 
     /* ==========================================================================
-       CONTOUR <-> OPENTYPE PATH & STYLUS STROKE-TO-OUTLINE ENGINE
+       CONTOUR <-> OPENTYPE PATH & STYLUS DOODLE ENGINE
        ========================================================================== */
     function commandsToContours(commands) {
       const contours = [];
@@ -1892,7 +2182,6 @@ The quick font</textarea>
 
     function doodleStrokeToContour(rawPts) {
       if (!rawPts.length) return null;
-
       const decimated = [rawPts[0]];
       for (let i = 1; i < rawPts.length; i++) {
         const last = decimated[decimated.length - 1];
@@ -1900,8 +2189,7 @@ The quick font</textarea>
       }
 
       if (decimated.length === 1) {
-        const { x, y, r } = decimated[0];
-        const k = 0.5522847498;
+        const { x, y, r } = decimated[0], k = 0.5522847498;
         return {
           closed: true,
           cmds: [
@@ -2037,7 +2325,7 @@ The quick font</textarea>
       selectGlyph(tIdx >= 0 ? tIdx : 1, false);
       renderGlyphGrid(true);
       refreshLiveFont();
-      if (!silent) showToast("Demo Font loaded — try Auto Subtle Edit or drag 't' tail!");
+      if (!silent) showToast("Demo Font loaded — try Round Corners or Auto Edit!");
     }
 
     async function createBlankFont() {
@@ -2084,12 +2372,8 @@ The quick font</textarea>
         $('mini-sample-text').textContent = draft.previewText.split('\n')[0] || 'tall tail';
       }
       state.undoStack = []; state.redoStack = [];
-      if (isNamedSave) {
-        markSaved();
-      } else {
-        state.isDirty = true;
-        updateUnsavedUI();
-      }
+      if (isNamedSave) markSaved();
+      else { state.isDirty = true; updateUnsavedUI(); }
       syncMetaInputs();
       selectGlyph(Math.min(draft.activeGlyphIdx || 0, Math.max(0, state.glyphs.length - 1)), false);
       renderGlyphGrid(true);
@@ -2276,8 +2560,7 @@ The quick font</textarea>
           state.glyphs[p.idx].edited = p.edited;
         });
         state.selectedNodes = [];
-        markDirty();
-        updateInspector(); renderGlyphGrid(false); refreshLiveFont(); drawCanvas();
+        markDirty(); updateInspector(); renderGlyphGrid(false); refreshLiveFont(); drawCanvas();
         showToast('Undid Auto Edit across font');
         return;
       }
@@ -2286,8 +2569,7 @@ The quick font</textarea>
       state.redoStack.push({ glyphIdx: snap.glyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth, edited: g.edited });
       g.contours = snap.contours; g.advanceWidth = snap.advanceWidth; g.edited = snap.edited ?? true;
       state.selectedNodes = [];
-      markDirty();
-      updateInspector(); updateGlyphCardThumbnail(snap.glyphIdx); refreshLiveFont(); drawCanvas();
+      markDirty(); updateInspector(); updateGlyphCardThumbnail(snap.glyphIdx); refreshLiveFont(); drawCanvas();
     }
 
     function redo() {
@@ -2305,8 +2587,7 @@ The quick font</textarea>
           state.glyphs[p.idx].edited = p.edited;
         });
         state.selectedNodes = [];
-        markDirty();
-        updateInspector(); renderGlyphGrid(false); refreshLiveFont(); drawCanvas();
+        markDirty(); updateInspector(); renderGlyphGrid(false); refreshLiveFont(); drawCanvas();
         showToast('Redid Auto Edit across font');
         return;
       }
@@ -2315,8 +2596,7 @@ The quick font</textarea>
       state.undoStack.push({ glyphIdx: snap.glyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth, edited: g.edited });
       g.contours = snap.contours; g.advanceWidth = snap.advanceWidth; g.edited = snap.edited ?? true;
       state.selectedNodes = [];
-      markDirty();
-      updateInspector(); updateGlyphCardThumbnail(snap.glyphIdx); refreshLiveFont(); drawCanvas();
+      markDirty(); updateInspector(); updateGlyphCardThumbnail(snap.glyphIdx); refreshLiveFont(); drawCanvas();
     }
 
     function selectGlyph(idx, jumpToEditorOnMobile = false) {
@@ -2352,6 +2632,7 @@ The quick font</textarea>
       $('inp-adv-width').value = Math.round(g.advanceWidth);
       $('inp-unicode').value = g.unicode !== undefined ? 'U+' + g.unicode.toString(16).toUpperCase().padStart(4, '0') : '—';
       $('nudge-pad').classList.toggle('visible', state.selectedNodes.length > 0 && state.tool === 'select');
+      updateRoundButtonLabel();
 
       const ptWrap = $('pt-coords-wrap');
       const ix = $('inp-pt-x'), iy = $('inp-pt-y');
@@ -2993,13 +3274,14 @@ The quick font</textarea>
       state.doodlePts = [];
       document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
 
+      if (tool === 'doodle') toggleRoundBar(false);
       const g = activeGlyph();
       if (tool === 'doodle' && g && g.contours.length === 0) state.traceGuide = true;
       $('btn-trace-guide').classList.toggle('active', state.traceGuide);
       $('doodle-bar').classList.toggle('visible', tool === 'doodle');
 
       const hints = {
-        select: "Drag a box around dots (like 't' tail) & pull! • Scroll to zoom • Space+Drag to pan",
+        select: "Drag a box around dots (like 't' tail) & pull! • Select corners & tap Round! • Space+Drag to pan",
         doodle: "Draw freely with a stylus pen, finger, or mouse — toggle Roboto Guide above to trace!",
         pen: "Tap points to draw a polygon • Tap the first dot (or Enter) to close it",
         rect: "Tap anywhere on the canvas to drop a rectangle",
@@ -3057,14 +3339,14 @@ The quick font</textarea>
       {
         tab: 'editor',
         target: () => $('stage'),
-        title: '3. Pull & Reshape Dots',
-        text: 'Drag a box around the bottom tail dots (or tap a dot) and pull them outward! On mobile, pinch with 2 fingers to zoom, and use the bottom-left arrows for tiny nudges.'
+        title: '3. Pull Dots & Round Corners',
+        text: 'Drag a box around dots (like "t" tail) to stretch them, or select sharp corners and tap "Round" to turn sharp edges into smooth curves!'
       },
       {
         tab: 'editor',
         target: () => $('tool-dock'),
         title: '4. Doodle, Auto Edit & Roboto Guide',
-        text: 'Use "Doodle" for stylus/finger sketching, "Roboto Guide" to trace letters, or "Auto" to automatically apply a very slight organic tweak across the whole font!'
+        text: 'Use "Doodle" for stylus/finger sketching, "Roboto Guide" to trace letters, or "Auto" to round corners, humanize, or boost tails across the whole font!'
       },
       {
         tab: 'preview',
@@ -3346,7 +3628,7 @@ The quick font</textarea>
     });
 
     /* ==========================================================================
-       BOOT: CHECK FOR UNSAVED DRAFT & LOAD SAVES COUNT
+       BOOT
        ========================================================================== */
     async function boot() {
       updateDoodlePreviewDot();
