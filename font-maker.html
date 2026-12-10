@@ -154,7 +154,6 @@
       -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
     }
 
-    /* Material Symbols Rounded */
     .material-symbols-rounded {
       font-family: 'Material Symbols Rounded';
       font-weight: normal; font-style: normal;
@@ -163,11 +162,7 @@
       display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr;
       -webkit-font-smoothing: antialiased;
       font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24;
-      vertical-align: middle;
-      flex-shrink: 0;
-    }
-    .icon-filled {
-      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle; flex-shrink: 0;
     }
 
     /* ==========================================================================
@@ -179,7 +174,7 @@
     }
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 8px 14px;
+      gap: 8px; padding: 8px 14px;
       background: var(--md-surface-container-low);
       border: 1px solid var(--md-outline-variant);
       border-radius: var(--shape-xl);
@@ -187,24 +182,24 @@
       flex-wrap: wrap;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; }
     .brand-badge {
-      width: 38px; height: 38px; display: grid; place-items: center;
+      width: 36px; height: 36px; display: grid; place-items: center;
       color: var(--md-on-primary); position: relative; cursor: pointer; flex-shrink: 0;
     }
     .brand-badge svg {
-      width: 38px; height: 38px; fill: var(--md-primary);
+      width: 36px; height: 36px; fill: var(--md-primary);
       transition: transform var(--dur-slow) var(--spring-bouncy), fill var(--dur-med) var(--spring-effects);
     }
     .brand-badge:hover svg { transform: rotate(45deg) scale(1.08); }
     .brand-badge:active svg { transform: rotate(90deg) scale(0.9); }
-    .brand-badge span { position: absolute; font-weight: 900; font-size: 15px; }
+    .brand-badge span { position: absolute; font-weight: 900; font-size: 14px; }
 
     .brand-title { display: flex; flex-direction: column; line-height: 1.15; }
     .brand-title strong { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; }
     .brand-title small { font-size: 11px; color: var(--md-on-surface-variant); font-weight: 500; }
 
-    .topbar-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .topbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     /* ==========================================================================
        M3 EXPRESSIVE SHAPE-MORPHING BUTTONS
@@ -212,6 +207,7 @@
     .btn, .seg-btn, .tool-btn, .chip, .m-nav-btn {
       border: none; font-family: inherit; font-weight: 700;
       cursor: pointer; outline: none; border-radius: 22px;
+      white-space: nowrap; flex-shrink: 0;
       transition:
         border-radius 340ms var(--spring-bouncy),
         transform 340ms var(--spring-bouncy),
@@ -221,9 +217,8 @@
     }
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
-      gap: 6px; font-size: 13px; padding: 8px 14px;
+      gap: 5px; font-size: 13px; padding: 8px 14px;
       background: var(--md-surface-container-high); color: var(--md-on-surface);
-      white-space: nowrap;
     }
     .btn:hover { transform: translateY(-1px); }
     .btn:active, .btn.is-morphing,
@@ -246,7 +241,7 @@
       display: inline-flex; background: var(--md-surface-container-highest);
       padding: 4px; border-radius: 24px; gap: 4px;
     }
-    .seg-btn { background: transparent; color: var(--md-on-surface-variant); font-size: 12.5px; padding: 7px 13px; }
+    .seg-btn { background: transparent; color: var(--md-on-surface-variant); font-size: 12.5px; padding: 6px 12px; }
     .seg-btn.active {
       background: var(--md-primary); color: var(--md-on-primary);
       border-radius: 13px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
@@ -276,9 +271,10 @@
       display: flex; flex-direction: column; min-height: 0; overflow: hidden;
     }
     .panel-header {
-      padding: 13px 16px 10px; display: flex; align-items: center;
+      padding: 12px 15px 10px; display: flex; align-items: center;
       justify-content: space-between; gap: 8px;
       border-bottom: 1px solid var(--md-outline-variant);
+      flex-shrink: 0;
     }
     .panel-title { font-size: 14px; font-weight: 700; }
 
@@ -288,18 +284,21 @@
       background: color-mix(in srgb, var(--md-primary-container) 42%, transparent);
       text-align: center; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
+      flex-shrink: 0;
       transition: transform 320ms var(--spring-bouncy), background-color 200ms var(--spring-effects);
     }
     .upload-box:hover, .upload-box.dragover { transform: scale(1.02); background: var(--md-primary-container); }
+    .upload-box .upload-text { display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .upload-box p { margin: 0; font-size: 12px; color: var(--md-on-surface-variant); font-weight: 500; }
     .pill-mini {
       display: inline-block; font-size: 10.5px; font-weight: 700;
       padding: 3px 9px; border-radius: 14px;
-      background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); margin-top: 4px;
+      background: var(--md-surface-container-highest); color: var(--md-on-surface-variant);
+      white-space: nowrap; flex-shrink: 0;
     }
     .pill-mini.ready { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
 
-    .filter-bar { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+    .filter-bar { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
     .input-m3 {
       width: 100%; padding: 9px 12px; border-radius: var(--shape-md);
       border: 1.5px solid var(--md-outline-variant);
@@ -360,7 +359,7 @@
     }
 
     /* ==========================================================================
-       CENTER STAGE — VECTOR CANVAS & STYLUS DOODLE BAR
+       CENTER STAGE — STACKED HUD + CANVAS (NO OVERLAP!)
        ========================================================================== */
     .stage {
       position: relative;
@@ -373,43 +372,58 @@
       width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none;
     }
 
+    .stage-hud-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      pointer-events: none; z-index: 12;
+    }
+    .stage-hud-top > * { pointer-events: auto; }
+
     .floating-dock {
-      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
       display: flex; align-items: center; gap: 3px; padding: 5px 7px;
       background: color-mix(in srgb, var(--md-surface-container-high) 92%, transparent);
       backdrop-filter: blur(12px);
       border: 1px solid var(--md-outline-variant);
       border-radius: 26px;
       box-shadow: 0 8px 28px rgba(0,0,0,0.10);
-      z-index: 12; max-width: calc(100% - 20px); overflow-x: auto; scrollbar-width: none;
+      max-width: 100%; overflow-x: auto; scrollbar-width: none;
     }
     .floating-dock::-webkit-scrollbar { display: none; }
     .dock-sep { width: 1px; height: 20px; background: var(--md-outline-variant); margin: 0 2px; flex-shrink: 0; }
     .tool-btn {
       background: transparent; color: var(--md-on-surface-variant);
       font-size: 12px; padding: 6px 10px;
-      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 4px;
     }
     .tool-btn .material-symbols-rounded { font-size: 17px; }
     .tool-btn:hover { background: var(--md-surface-container-highest); color: var(--md-on-surface); }
     .tool-btn.active { background: var(--md-primary); color: var(--md-on-primary); border-radius: 12px; }
 
-    /* Stylus & Doodle Size Bar */
+    /* Stylus & Doodle Size Bar — Properly Wrapped & Contained */
     .doodle-bar {
-      position: absolute; top: 62px; left: 50%; transform: translateX(-50%) translateY(-10px) scale(0.95);
-      display: flex; align-items: center; gap: 10px; padding: 7px 13px;
-      background: color-mix(in srgb, var(--md-surface-container-high) 95%, transparent);
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 10px;
+      padding: 8px 12px;
+      background: color-mix(in srgb, var(--md-surface-container-high) 96%, transparent);
       backdrop-filter: blur(12px);
       border: 1.5px solid var(--md-primary);
-      border-radius: 24px;
+      border-radius: 22px;
       box-shadow: 0 10px 26px rgba(0,0,0,0.14);
-      z-index: 11; max-width: calc(100% - 24px);
-      opacity: 0; pointer-events: none;
-      transition: opacity 200ms ease, transform 360ms var(--spring-bouncy);
+      max-width: min(560px, 100%);
     }
     .doodle-bar.visible {
-      opacity: 1; pointer-events: auto;
-      transform: translateX(-50%) translateY(0) scale(1);
+      display: flex;
+      animation: barPopIn 320ms var(--spring-bouncy);
+    }
+    @keyframes barPopIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.94); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .doodle-size-group {
+      display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
     }
     .doodle-dot-preview {
       width: 24px; height: 24px; border-radius: 50%;
@@ -421,24 +435,21 @@
       border-radius: 50%; background: var(--md-primary);
       transition: width 120ms ease, height 120ms ease;
     }
-    .doodle-slider { width: 96px; accent-color: var(--md-primary); cursor: pointer; }
+    .doodle-slider { width: 88px; accent-color: var(--md-primary); cursor: pointer; }
     .doodle-val {
       font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
-      min-width: 26px; text-align: center; color: var(--md-primary);
+      min-width: 24px; text-align: center; color: var(--md-primary);
     }
 
-    /* Mobile Mini Live Preview */
+    /* Mobile Live Mini-Preview Strip */
     .mobile-mini-preview {
-      display: none; position: absolute; top: 62px; left: 12px; right: 12px;
-      padding: 6px 12px;
+      display: none; width: 100%; padding: 6px 12px;
       background: color-mix(in srgb, var(--md-surface-container) 92%, transparent);
       backdrop-filter: blur(8px);
       border: 1px solid var(--md-outline-variant); border-radius: 16px;
       align-items: center; justify-content: space-between; gap: 10px;
-      z-index: 8; pointer-events: none;
-      transition: top 320ms var(--spring-spatial);
+      pointer-events: none !important;
     }
-    .doodle-bar.visible ~ .mobile-mini-preview { top: 114px; }
     .mobile-mini-preview .mini-sample {
       font-family: 'LiveStudioFont', sans-serif; font-size: 24px; line-height: 1.1;
       color: var(--md-on-surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -521,13 +532,13 @@
     .mobile-nav {
       display: none; background: var(--md-surface-container-low);
       border: 1px solid var(--md-outline-variant); border-radius: 26px;
-      padding: 6px; gap: 6px; justify-content: space-around;
+      padding: 5px; gap: 5px; justify-content: space-around;
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
     .m-nav-btn {
       flex: 1; background: transparent; color: var(--md-on-surface-variant);
-      padding: 7px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 11.5px;
+      padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px;
     }
     .m-nav-btn .material-symbols-rounded { font-size: 20px; }
     .m-nav-btn.active {
@@ -639,27 +650,56 @@
     .modal-backdrop.open .modal-card { transform: scale(1) translateY(0); }
 
     /* ==========================================================================
-       RESPONSIVE MOBILE UI (<= 860px)
+       MOBILE-FIRST OVERHAUL (<= 860px)
        ========================================================================== */
     @media (max-width: 860px) {
-      .app-shell { padding: 8px; gap: 8px; }
-      .topbar { padding: 8px 12px; border-radius: 22px; }
+      .app-shell { padding: 6px; gap: 6px; }
+      .topbar { padding: 7px 10px; border-radius: 20px; gap: 6px; }
+      .brand-badge { width: 32px; height: 32px; }
+      .brand-badge svg { width: 32px; height: 32px; }
+      .brand-title strong { font-size: 15px; }
       .brand-title small { display: none; }
       .swatch-row { display: none; }
-      .btn { padding: 8px 11px; font-size: 12px; }
-      .seg-btn { padding: 6px 10px; font-size: 11.5px; }
+      .btn { padding: 7px 10px; font-size: 12px; }
+      .btn-icon { width: 32px; height: 32px; padding: 6px; }
+      .hide-mobile-label { display: none; }
+      .seg-btn { padding: 5px 10px; font-size: 11.5px; }
 
       .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr; }
       .workspace > .panel, .workspace > .stage { display: none; }
       .workspace > .mobile-active { display: flex; }
 
-      .glyph-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
-      .glyph-card svg { width: 38px; height: 38px; }
+      /* Full-page natural scrolling inside Letters tab on mobile! */
+      #panel-glyphs {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      #panel-glyphs .glyph-grid {
+        overflow-y: visible;
+        flex: none;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      /* Compact 1-row Upload Bar on mobile */
+      .upload-box {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+        margin: 8px 10px;
+        padding: 9px 12px;
+        gap: 10px;
+        border-radius: 16px;
+      }
+      .upload-box .upload-text { align-items: flex-start; flex: 1; min-width: 0; }
+      .upload-box .upload-text p { font-size: 11px; }
+      .upload-box .pill-mini { margin-top: 0; }
+
+      .glyph-card svg { width: 40px; height: 40px; }
 
       .floating-hint { display: none; }
       .mobile-mini-preview { display: flex; }
-      .nudge-pad.visible { bottom: 12px; left: 10px; }
-      .floating-zoom { bottom: 12px; right: 10px; }
+      .nudge-pad.visible { bottom: 10px; left: 10px; }
+      .floating-zoom { bottom: 10px; right: 10px; }
       .mobile-nav { display: flex; }
       .doodle-slider { width: 72px; }
     }
@@ -683,31 +723,31 @@
       </div>
 
       <div class="topbar-group">
-        <div class="segmented" id="mode-switcher">
-          <button class="seg-btn active" id="mode-edit-btn">Edit Font</button>
-          <button class="seg-btn" id="mode-create-btn">Create New</button>
-        </div>
-        <button class="btn btn-tonal" id="btn-load-demo">
-          <span class="material-symbols-rounded">auto_awesome</span> Demo
-        </button>
-        <button class="btn btn-primary" id="btn-export">
-          <span class="material-symbols-rounded">download</span> Export .OTF
-        </button>
-      </div>
-
-      <div class="topbar-group">
         <div class="swatch-row" title="Expressive Palettes">
           <button class="swatch active" data-theme-pick="orchid" style="background:#7B2CBF"></button>
           <button class="swatch" data-theme-pick="tangerine" style="background:#D84315"></button>
           <button class="swatch" data-theme-pick="lime" style="background:#006B58"></button>
           <button class="swatch" data-theme-pick="cobalt" style="background:#1D4ED8"></button>
         </div>
+        <button class="btn btn-tonal" id="btn-load-demo">
+          <span class="material-symbols-rounded">auto_awesome</span> Demo
+        </button>
+        <button class="btn btn-primary" id="btn-export">
+          <span class="material-symbols-rounded">download</span> Export<span class="hide-mobile-label"> .OTF</span>
+        </button>
         <button class="btn btn-icon" id="btn-toggle-dark" title="Toggle Dark/Light">
           <span class="material-symbols-rounded" id="dark-mode-ico">dark_mode</span>
         </button>
-        <button class="btn btn-tertiary" id="btn-help" style="padding:8px 12px;" title="Start Tutorial">
-          <span class="material-symbols-rounded">help</span> Help
+        <button class="btn btn-tertiary btn-icon" id="btn-help" title="Tutorial">
+          <span class="material-symbols-rounded">help</span>
         </button>
+      </div>
+
+      <div class="topbar-group">
+        <div class="segmented" id="mode-switcher">
+          <button class="seg-btn active" id="mode-edit-btn">Edit Font</button>
+          <button class="seg-btn" id="mode-create-btn">Create New</button>
+        </div>
       </div>
     </header>
 
@@ -724,10 +764,12 @@
 
         <div class="upload-box" id="dropzone">
           <input type="file" id="file-input" accept=".ttf,.otf,.woff,.woff2" hidden />
-          <span class="material-symbols-rounded" style="font-size:28px;color:var(--md-primary);">upload_file</span>
-          <strong style="font-size:13px;">Tap or Drop Font File</strong>
-          <p>.ttf, .otf, .woff, .woff2</p>
-          <span class="pill-mini" id="woff2-status">Loading WOFF2 WASM…</span>
+          <span class="material-symbols-rounded" style="font-size:24px;color:var(--md-primary);">upload_file</span>
+          <div class="upload-text">
+            <strong style="font-size:13px;">Tap or Drop Font File</strong>
+            <p>.ttf, .otf, .woff, .woff2</p>
+          </div>
+          <span class="pill-mini" id="woff2-status">Loading WOFF2…</span>
         </div>
 
         <div class="filter-bar">
@@ -746,61 +788,68 @@
 
       <!-- PANEL 2: INTERACTIVE VECTOR & STYLUS CANVAS -->
       <section class="stage" data-tab="editor" id="stage">
-        <div class="floating-dock" id="tool-dock">
-          <button class="tool-btn active" data-tool="select">
-            <span class="material-symbols-rounded">near_me</span> Move
-          </button>
-          <button class="tool-btn" data-tool="doodle" id="btn-tool-doodle">
-            <span class="material-symbols-rounded">brush</span> Doodle
-          </button>
-          <button class="tool-btn" data-tool="pen">
-            <span class="material-symbols-rounded">draw</span> Polygon
-          </button>
-          <button class="tool-btn" data-tool="rect">
-            <span class="material-symbols-rounded">crop_square</span> Rect
-          </button>
-          <button class="tool-btn" data-tool="oval">
-            <span class="material-symbols-rounded">circle</span> Oval
-          </button>
-          <div class="dock-sep"></div>
-          <button class="tool-btn" id="btn-snap">
-            <span class="material-symbols-rounded">grid_on</span> Snap
-          </button>
-          <button class="tool-btn" id="btn-undo" title="Undo">
-            <span class="material-symbols-rounded">undo</span>
-          </button>
-          <button class="tool-btn" id="btn-redo" title="Redo">
-            <span class="material-symbols-rounded">redo</span>
-          </button>
-          <div class="dock-sep"></div>
-          <button class="tool-btn" id="btn-del-pt" title="Delete Selected Point">
-            <span class="material-symbols-rounded">delete</span> Pt
-          </button>
-          <button class="tool-btn" id="btn-reset-glyph" title="Reset Glyph">
-            <span class="material-symbols-rounded">restart_alt</span>
-          </button>
-        </div>
-
-        <!-- Floating Stylus & Doodle Size Bar -->
-        <div class="doodle-bar" id="doodle-bar">
-          <div class="doodle-dot-preview" title="Doodle Tip Size">
-            <div class="doodle-dot-inner" id="doodle-dot-inner" style="width:10px;height:10px;"></div>
+        <div class="stage-hud-top">
+          <div class="floating-dock" id="tool-dock">
+            <button class="tool-btn active" data-tool="select">
+              <span class="material-symbols-rounded">near_me</span> Move
+            </button>
+            <button class="tool-btn" data-tool="doodle" id="btn-tool-doodle">
+              <span class="material-symbols-rounded">brush</span> Doodle
+            </button>
+            <button class="tool-btn" data-tool="pen">
+              <span class="material-symbols-rounded">draw</span> Polygon
+            </button>
+            <button class="tool-btn" data-tool="rect">
+              <span class="material-symbols-rounded">crop_square</span> Rect
+            </button>
+            <button class="tool-btn" data-tool="oval">
+              <span class="material-symbols-rounded">circle</span> Oval
+            </button>
+            <div class="dock-sep"></div>
+            <button class="tool-btn" id="btn-snap">
+              <span class="material-symbols-rounded">grid_on</span> Snap
+            </button>
+            <button class="tool-btn" id="btn-undo" title="Undo">
+              <span class="material-symbols-rounded">undo</span>
+            </button>
+            <button class="tool-btn" id="btn-redo" title="Redo">
+              <span class="material-symbols-rounded">redo</span>
+            </button>
+            <div class="dock-sep"></div>
+            <button class="tool-btn" id="btn-del-pt" title="Delete Selected Point">
+              <span class="material-symbols-rounded">delete</span> Pt
+            </button>
+            <button class="tool-btn" id="btn-reset-glyph" title="Reset Glyph">
+              <span class="material-symbols-rounded">restart_alt</span>
+            </button>
           </div>
-          <span style="font-size:11.5px;font-weight:700;">Size</span>
-          <input type="range" class="doodle-slider" id="doodle-size" min="12" max="120" value="46" />
-          <span class="doodle-val" id="doodle-size-val">46</span>
-          <button class="chip active" id="btn-pressure" title="Use Stylus Pen Pressure">
-            <span class="material-symbols-rounded">line_weight</span> Pressure
-          </button>
-          <button class="chip" id="btn-palm-reject" title="Only Stylus Pen Draws (Fingers Pan/Zoom)">
-            <span class="material-symbols-rounded">pan_tool</span> Palm Reject
-          </button>
-        </div>
 
-        <!-- Mobile Live Mini-Preview Strip -->
-        <div class="mobile-mini-preview" id="mobile-mini-preview">
-          <small>Live</small>
-          <div class="mini-sample" id="mini-sample-text">tall tail test</div>
+          <!-- Floating Stylus, Doodle Size & Roboto Tracing Guide Bar -->
+          <div class="doodle-bar" id="doodle-bar">
+            <div class="doodle-size-group">
+              <div class="doodle-dot-preview" title="Doodle Tip Size">
+                <div class="doodle-dot-inner" id="doodle-dot-inner" style="width:10px;height:10px;"></div>
+              </div>
+              <span style="font-size:11.5px;font-weight:700;">Size</span>
+              <input type="range" class="doodle-slider" id="doodle-size" min="12" max="120" value="46" />
+              <span class="doodle-val" id="doodle-size-val">46</span>
+            </div>
+            <button class="chip" id="btn-trace-guide" title="Show Roboto Letter Behind Canvas to Trace">
+              <span class="material-symbols-rounded">font_download</span> Roboto Guide
+            </button>
+            <button class="chip active" id="btn-pressure" title="Use Stylus Pen Pressure">
+              <span class="material-symbols-rounded">line_weight</span> Pressure
+            </button>
+            <button class="chip" id="btn-palm-reject" title="Only Stylus Pen Draws (Fingers Pan/Zoom)">
+              <span class="material-symbols-rounded">pan_tool</span> Palm Reject
+            </button>
+          </div>
+
+          <!-- Mobile Live Mini-Preview Strip -->
+          <div class="mobile-mini-preview" id="mobile-mini-preview">
+            <small>Live</small>
+            <div class="mini-sample" id="mini-sample-text">tall tail test</div>
+          </div>
         </div>
 
         <canvas id="editor-canvas"></canvas>
@@ -988,10 +1037,11 @@ The quick font</textarea>
       filter: 'all',
       search: '',
       tool: 'select',          // 'select' | 'doodle' | 'pen' | 'rect' | 'oval'
-      doodleSize: 46,          // stroke diameter in font units
-      usePressure: true,       // stylus pressure sensitivity
-      palmReject: false,       // stylus-only doodle when active
-      doodlePts: [],           // active freehand stroke [{ x, y, r }]
+      doodleSize: 46,
+      usePressure: true,
+      palmReject: false,
+      traceGuide: false,       // Roboto tracing guide in Doodle mode
+      doodlePts: [],
       snapGrid: false,
       gridSize: 25,
       selectedNodes: [],
@@ -1116,11 +1166,9 @@ The quick font</textarea>
       return d || 'M0 0';
     }
 
-    // Converts a stylus/finger doodle stroke [{x, y, r}] into a smooth closed font contour
     function doodleStrokeToContour(rawPts) {
       if (!rawPts.length) return null;
 
-      // 1. Distance decimation to remove jitter while preserving detail
       const decimated = [rawPts[0]];
       for (let i = 1; i < rawPts.length; i++) {
         const last = decimated[decimated.length - 1];
@@ -1129,7 +1177,6 @@ The quick font</textarea>
         }
       }
 
-      // Single dot / tap -> clean closed circle
       if (decimated.length === 1) {
         const { x, y, r } = decimated[0];
         const k = 0.5522847498;
@@ -1145,7 +1192,6 @@ The quick font</textarea>
         };
       }
 
-      // 2. Chaikin smoothing pass for natural calligraphy feel
       let pts = decimated;
       if (pts.length >= 3) {
         const smooth = [pts[0]];
@@ -1158,9 +1204,7 @@ The quick font</textarea>
         pts = smooth;
       }
 
-      // 3. Offset left & right boundaries with rounded endcaps
-      const left = [], right = [];
-      const tangents = [];
+      const left = [], right = [], tangents = [];
       for (let i = 0; i < pts.length; i++) {
         const prev = pts[Math.max(0, i - 1)];
         const next = pts[Math.min(pts.length - 1, i + 1)];
@@ -1174,7 +1218,6 @@ The quick font</textarea>
       }
 
       const poly = [...left];
-      // End cap
       const lastP = pts[pts.length - 1], lastT = tangents[tangents.length - 1];
       const endAng = Math.atan2(lastT.ty, lastT.tx);
       for (let s = 1; s <= 4; s++) {
@@ -1182,7 +1225,6 @@ The quick font</textarea>
         poly.push({ x: lastP.x + Math.cos(a) * lastP.r, y: lastP.y + Math.sin(a) * lastP.r });
       }
       for (let i = right.length - 1; i >= 0; i--) poly.push(right[i]);
-      // Start cap
       const firstP = pts[0], firstT = tangents[0];
       const startAng = Math.atan2(firstT.ty, firstT.tx);
       for (let s = 1; s <= 4; s++) {
@@ -1190,7 +1232,6 @@ The quick font</textarea>
         poly.push({ x: firstP.x + Math.cos(a) * firstP.r, y: firstP.y + Math.sin(a) * firstP.r });
       }
 
-      // 4. Convert polygon to smooth closed quadratic Bézier contour
       const n = poly.length;
       const mid = (a, b) => ({ x: Math.round((a.x + b.x) / 2), y: Math.round((a.y + b.y) / 2) });
       const startMid = mid(poly[n - 1], poly[0]);
@@ -1283,11 +1324,13 @@ The quick font</textarea>
           state.glyphs.push({ name: ch, unicode: ch.charCodeAt(0), advanceWidth: 560, contours: [], originalContours: [], edited: false });
         }
         syncMetaInputs();
+        state.traceGuide = true;
+        $('btn-trace-guide').classList.add('active');
         selectGlyph(2, isMobileUI());
         setTool('doodle');
         renderGlyphGrid();
         refreshLiveFont();
-        showToast('Blank font ready — draw with your stylus or finger!');
+        showToast('Blank font ready — trace the Roboto guide with Doodle!');
       });
     }
 
@@ -1528,7 +1571,6 @@ The quick font</textarea>
       const grid = $('glyph-grid');
       grid.innerHTML = '';
       let visibleCount = 0;
-      const vb = `0 ${-state.ascender} ${state.unitsPerEm} ${state.unitsPerEm}`;
 
       state.glyphs.forEach((g, idx) => {
         if (!glyphMatchesFilter(g)) return;
@@ -1537,6 +1579,10 @@ The quick font</textarea>
         card.className = 'glyph-card' + (idx === state.activeGlyphIdx ? ' active' : '') + (g.edited ? ' edited' : '');
         card.dataset.idx = idx;
 
+        // Center each glyph horizontally inside its SVG thumbnail
+        const gw = g.advanceWidth || 500;
+        const padX = (state.unitsPerEm - gw) / 2;
+        const vb = `${-padX} ${-state.ascender} ${state.unitsPerEm} ${state.unitsPerEm}`;
         const d = contoursToSvgPathD(g.contours);
         const label = g.unicode ? (g.unicode === 32 ? 'space' : String.fromCodePoint(g.unicode)) : g.name;
         card.innerHTML = `<svg viewBox="${vb}"><g transform="scale(1,-1)"><path d="${d}"></path></g></svg><span class="g-label">${label}</span>`;
@@ -1556,7 +1602,7 @@ The quick font</textarea>
     }
 
     /* ==========================================================================
-       CANVAS RENDERING & STYLUS / MULTI-TOUCH INTERACTION
+       CANVAS RENDERING, ROBOTO TRACING GUIDE & STYLUS INTERACTION
        ========================================================================== */
     function resizeCanvas() {
       const rect = $('stage').getBoundingClientRect();
@@ -1571,13 +1617,13 @@ The quick font</textarea>
     function fitView() {
       const rect = $('stage').getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
-      const topPad = isMobileUI() ? 130 : 120;
-      const h = Math.max(160, rect.height - topPad);
+      const topPad = isMobileUI() ? 160 : 140;
+      const h = Math.max(150, rect.height - topPad);
       state.view.scale = Math.min(rect.width / ((state.unitsPerEm || 1000) * 0.9), h / (state.unitsPerEm || 1000));
       const g = activeGlyph();
       const gw = (g ? g.advanceWidth : 550) * state.view.scale;
       state.view.offsetX = (rect.width - gw) / 2;
-      state.view.offsetY = rect.height * (isMobileUI() ? 0.76 : 0.72);
+      state.view.offsetY = rect.height * (isMobileUI() ? 0.78 : 0.74);
       $('zoom-label').textContent = Math.round(state.view.scale * 220) + '%';
     }
 
@@ -1640,6 +1686,26 @@ The quick font</textarea>
       ctx.beginPath(); ctx.arc(sxAdv, f2s(0, 0).y, isMobileUI() ? 9 : 6, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
+      // Roboto Font Tracing Guide (when enabled in Doodle mode)
+      if (state.tool === 'doodle' && state.traceGuide && g.unicode && g.unicode !== 32) {
+        const ch = String.fromCodePoint(g.unicode);
+        const fontPx = state.unitsPerEm * state.view.scale;
+        const centerPt = f2s(g.advanceWidth / 2, 0);
+        ctx.save();
+        ctx.font = `700 ${fontPx}px "Roboto", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = colPrimary;
+        ctx.globalAlpha = 0.10;
+        ctx.fillText(ch, centerPt.x, centerPt.y);
+        ctx.strokeStyle = colPrimary;
+        ctx.globalAlpha = 0.40;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 5]);
+        ctx.strokeText(ch, centerPt.x, centerPt.y);
+        ctx.restore();
+      }
+
       // Filled Shape + Outline
       ctx.save();
       ctx.beginPath();
@@ -1656,7 +1722,6 @@ The quick font</textarea>
       ctx.globalAlpha = 0.9; ctx.strokeStyle = colOnSurf; ctx.lineWidth = 2; ctx.stroke();
       ctx.restore();
 
-      // Hide dense control points while actively doodling so stylus stroke stays crisp
       if (state.tool !== 'doodle') {
         const isSel = (ci, mi, role) => state.selectedNodes.some(n => n.contourIdx === ci && n.cmdIdx === mi && n.role === role);
         const touchScale = isMobileUI() ? 1.35 : 1;
@@ -1695,14 +1760,10 @@ The quick font</textarea>
         });
       }
 
-      // Active Stylus Doodle Preview
       if (state.doodlePts.length > 0) {
         ctx.save();
-        ctx.fillStyle = colPrimary;
-        ctx.strokeStyle = colPrimary;
-        ctx.globalAlpha = 0.65;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        ctx.fillStyle = colPrimary; ctx.strokeStyle = colPrimary;
+        ctx.globalAlpha = 0.65; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         if (state.doodlePts.length === 1) {
           const sp = f2s(state.doodlePts[0].x, state.doodlePts[0].y);
           ctx.beginPath(); ctx.arc(sp.x, sp.y, state.doodlePts[0].r * state.view.scale, 0, Math.PI * 2); ctx.fill();
@@ -1717,7 +1778,6 @@ The quick font</textarea>
         ctx.restore();
       }
 
-      // Active Polygon Pen Preview
       if (state.tool === 'pen' && state.penPoints.length > 0) {
         ctx.save();
         ctx.strokeStyle = colTertiary; ctx.lineWidth = 2.5;
@@ -1832,7 +1892,6 @@ The quick font</textarea>
       const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
       activePointers.set(e.pointerId, { x: sx, y: sy });
 
-      // Two-finger Pinch Zoom & Pan
       if (activePointers.size === 2) {
         if (state.drag && state.drag.mode === 'nodes') {
           activeGlyph().contours = state.drag.snapshot;
@@ -1860,10 +1919,8 @@ The quick font</textarea>
         return;
       }
 
-      // Doodle Tool (Supports Stylus Pen + Palm Rejection!)
       if (state.tool === 'doodle') {
         if (state.palmReject && e.pointerType === 'touch') {
-          // Finger pans safely while Palm Reject is active
           state.drag = { mode: 'pan', startX: sx, startY: sy, origOX: state.view.offsetX, origOY: state.view.offsetY };
           return;
         }
@@ -2063,6 +2120,12 @@ The quick font</textarea>
       state.doodleSize = Number(e.target.value);
       updateDoodlePreviewDot();
     });
+    $('btn-trace-guide').addEventListener('click', () => {
+      state.traceGuide = !state.traceGuide;
+      $('btn-trace-guide').classList.toggle('active', state.traceGuide);
+      drawCanvas();
+      showToast(state.traceGuide ? 'Roboto tracing guide ON' : 'Roboto tracing guide OFF');
+    });
     $('btn-pressure').addEventListener('click', () => {
       state.usePressure = !state.usePressure;
       $('btn-pressure').classList.toggle('active', state.usePressure);
@@ -2079,10 +2142,18 @@ The quick font</textarea>
       state.penPoints = [];
       state.doodlePts = [];
       document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+
+      // Auto-enable Roboto tracing guide if switching to Doodle on an empty letter
+      const g = activeGlyph();
+      if (tool === 'doodle' && g && g.contours.length === 0) {
+        state.traceGuide = true;
+      }
+      $('btn-trace-guide').classList.toggle('active', state.traceGuide);
       $('doodle-bar').classList.toggle('visible', tool === 'doodle');
+
       const hints = {
         select: "Drag a box around dots (like 't' tail) & pull! • Scroll to zoom • Space+Drag to pan",
-        doodle: "Draw freely with a stylus pen, finger, or mouse — adjusts automatically into clean font curves!",
+        doodle: "Draw freely with a stylus pen, finger, or mouse — toggle Roboto Guide above to trace!",
         pen: "Tap points to draw a polygon • Tap the first dot (or Enter) to close it",
         rect: "Tap anywhere on the canvas to drop a rectangle",
         oval: "Tap anywhere on the canvas to drop an oval"
@@ -2144,8 +2215,8 @@ The quick font</textarea>
       {
         tab: 'editor',
         target: () => $('tool-dock'),
-        title: '4. Doodle With a Stylus or Draw Shapes',
-        text: 'Use "Doodle" to sketch freely with a stylus pen, finger, or mouse (with adjustable Doodle Size & pressure!), or tap "Create New" at the top to invent a whole font from scratch.'
+        title: '4. Doodle + Roboto Tracing Guide',
+        text: 'Pick "Doodle" to draw with a stylus pen, finger, or mouse! You can set your Doodle Size, enable Palm Reject, or turn on "Roboto Guide" to trace over Roboto letters.'
       },
       {
         tab: 'preview',
@@ -2157,7 +2228,7 @@ The quick font</textarea>
         tab: 'preview',
         target: () => $('btn-export'),
         title: '6. Download Your Font (.OTF)',
-        text: 'Finished? Tap "Export .OTF" anytime to download a real OpenType font file you can install or use anywhere!'
+        text: 'Finished? Tap "Export" anytime to download a real OpenType font file you can install or use anywhere!'
       }
     ];
 
@@ -2363,7 +2434,7 @@ The quick font</textarea>
       state.glyphs.push({ name: val, unicode: code, advanceWidth: Math.round(state.unitsPerEm * 0.56), contours: [], originalContours: [], edited: true });
       selectGlyph(state.glyphs.length - 1, true);
       setTool('doodle');
-      showToast(`Added "${val}" — doodle with your stylus or finger!`);
+      showToast(`Added "${val}" — trace the Roboto guide with Doodle!`);
     });
 
     window.addEventListener('keydown', (e) => {
