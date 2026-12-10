@@ -384,9 +384,7 @@
       content: ''; position: absolute; top: 5px; right: 5px;
       width: 7px; height: 7px; border-radius: 50%; background: var(--md-tertiary);
     }
-    .load-more-btn {
-      grid-column: 1 / -1; margin-top: 4px;
-    }
+    .load-more-btn { grid-column: 1 / -1; margin-top: 4px; }
 
     /* ==========================================================================
        CENTER STAGE — STACKED HUD + CANVAS
@@ -566,7 +564,7 @@
     .m-nav-btn:active { transform: scale(0.92); border-radius: 10px; }
 
     /* ==========================================================================
-       MODALS, SAVES LIST, CONFIRMATION, RECOVERY & LOADER
+       MODALS, AUTO-EDIT, SAVES LIST, CONFIRMATION, RECOVERY & LOADER
        ========================================================================== */
     .loader-overlay {
       position: fixed; inset: 0; z-index: 950;
@@ -672,7 +670,6 @@
     .modal-desc { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--md-on-surface-variant); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
-    /* Multiple Saves List */
     .saves-list {
       overflow-y: auto; max-height: 44dvh;
       display: flex; flex-direction: column; gap: 8px;
@@ -683,7 +680,6 @@
       padding: 11px 12px; border-radius: 18px;
       background: var(--md-surface-container-lowest);
       border: 1.5px solid var(--md-outline-variant);
-      transition: transform 280ms var(--spring-bouncy), border-color 180ms ease;
     }
     .save-item.current {
       border-color: var(--md-primary);
@@ -696,6 +692,23 @@
     }
     .save-info small { display: block; font-size: 11.5px; color: var(--md-on-surface-variant); margin-top: 2px; }
     .save-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    .preset-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .preset-chip {
+      border: 1.5px solid var(--md-outline-variant);
+      background: var(--md-surface-container-lowest);
+      color: var(--md-on-surface);
+      padding: 8px 12px; border-radius: 16px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 280ms var(--spring-bouncy);
+    }
+    .preset-chip.active {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-color: var(--md-primary);
+      border-radius: 11px;
+    }
 
     /* ==========================================================================
        MOBILE-FIRST OVERHAUL (<= 860px)
@@ -717,29 +730,18 @@
       .workspace > .panel, .workspace > .stage { display: none; }
       .workspace > .mobile-active { display: flex; height: 100%; min-height: 0; }
 
-      /* Rock-solid native block scrolling for Letters tab on mobile */
       .workspace > #panel-glyphs.mobile-active {
-        display: block;
-        height: 100%;
-        min-height: 0;
-        overflow-y: auto;
-        overflow-x: hidden;
-        touch-action: pan-y;
-        overscroll-behavior-y: contain;
-        -webkit-overflow-scrolling: touch;
+        display: block; height: 100%; min-height: 0;
+        overflow-y: auto; overflow-x: hidden;
+        touch-action: pan-y; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
       }
       #panel-glyphs .panel-header {
         position: sticky; top: 0; z-index: 5;
         background: var(--md-surface-container-low);
       }
       #panel-glyphs .glyph-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-        padding: 6px 10px 26px;
-        overflow: visible;
-        flex: none;
-        touch-action: pan-y;
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px; padding: 6px 10px 26px; overflow: visible; flex: none; touch-action: pan-y;
       }
 
       .upload-box {
@@ -869,6 +871,9 @@
               <span class="material-symbols-rounded">circle</span> Oval
             </button>
             <div class="dock-sep"></div>
+            <button class="tool-btn" id="btn-open-auto-dock" title="Automatic Very Slight Font Edit">
+              <span class="material-symbols-rounded">auto_fix_high</span> Auto
+            </button>
             <button class="tool-btn" id="btn-snap">
               <span class="material-symbols-rounded">grid_on</span> Snap
             </button>
@@ -956,6 +961,9 @@ The quick font</textarea>
 
           <div class="card-section">
             <h3>Letter &amp; Quick Effects</h3>
+            <button class="btn btn-tonal" id="btn-open-auto-panel" style="width:100%;">
+              <span class="material-symbols-rounded">auto_fix_high</span> Auto Subtle Edit (Magic Nudge)
+            </button>
             <div class="field-grid">
               <div class="field">
                 <label>Letter Width</label>
@@ -1035,6 +1043,74 @@ The quick font</textarea>
     </nav>
   </div>
 
+  <!-- Auto Subtle Edit ("Magic Micro-Edit") Modal -->
+  <div class="modal-backdrop" id="auto-edit-modal">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="modal-icon-badge">
+            <span class="material-symbols-rounded">auto_fix_high</span>
+          </div>
+          <div>
+            <strong style="font-size:17px;display:block;">Auto Subtle Edit</strong>
+            <small style="color:var(--md-on-surface-variant);">Automatically tweak letters very slightly</small>
+          </div>
+        </div>
+        <button class="btn btn-icon" id="btn-close-auto">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+
+      <div class="field">
+        <label>Style</label>
+        <div class="preset-grid" id="auto-presets">
+          <button class="preset-chip active" data-preset="humanize">
+            <span class="material-symbols-rounded">gesture</span> Humanize
+          </button>
+          <button class="preset-chip" data-preset="tail">
+            <span class="material-symbols-rounded">trending_flat</span> Tail Boost
+          </button>
+          <button class="preset-chip" data-preset="weight">
+            <span class="material-symbols-rounded">format_bold</span> Micro-Weight
+          </button>
+          <button class="preset-chip" data-preset="tilt">
+            <span class="material-symbols-rounded">format_italic</span> Gentle Tilt
+          </button>
+          <button class="preset-chip" data-preset="bounce">
+            <span class="material-symbols-rounded">animation</span> Bounce
+          </button>
+        </div>
+      </div>
+
+      <p class="modal-desc" id="auto-preset-desc">
+        Subtly nudges points by a few units so digital outlines feel slightly hand-crafted while staying watertight.
+      </p>
+
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label style="margin:0;">Subtlety Amount</label>
+          <span id="auto-amount-val" style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--md-primary);">3 (Very Slight)</span>
+        </div>
+        <input type="range" class="range-m3" id="auto-amount" min="1" max="10" value="3" />
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;font-weight:700;color:var(--md-on-surface-variant);">Apply to:</span>
+        <div class="segmented" id="auto-scope">
+          <button class="seg-btn" data-scope="glyph">This Letter</button>
+          <button class="seg-btn active" data-scope="all">All Letters</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" id="btn-cancel-auto">Cancel</button>
+        <button class="btn btn-primary" id="btn-apply-auto">
+          <span class="material-symbols-rounded">auto_fix_high</span> Apply Slightly
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Multiple Saves & Drafts Manager Modal -->
   <div class="modal-backdrop" id="saves-modal">
     <div class="modal-card">
@@ -1045,7 +1121,7 @@ The quick font</textarea>
           </div>
           <div>
             <strong style="font-size:17px;display:block;">Saves &amp; Drafts</strong>
-            <small style="color:var(--md-on-surface-variant);" id="saves-subtitle">Save multiple font versions in your browser</small>
+            <small style="color:var(--md-on-surface-variant);">Save multiple font versions in your browser</small>
           </div>
         </div>
         <button class="btn btn-icon" id="btn-close-saves">
@@ -1165,7 +1241,7 @@ The quick font</textarea>
        ========================================================================== */
     const state = {
       mode: 'edit',
-      currentSaveId: null,     // ID of active Save slot if loaded/saved
+      currentSaveId: null,
       familyName: 'GlyphPop Demo',
       styleName: 'Regular',
       unitsPerEm: 1000,
@@ -1195,7 +1271,9 @@ The quick font</textarea>
       spaceDown: false,
       mobileTab: 'glyphs',
       hasFittedEditor: false,
-      isDirty: false
+      isDirty: false,
+      autoPreset: 'humanize',
+      autoScope: 'all'
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1204,7 +1282,6 @@ The quick font</textarea>
     const isMobileUI = () => window.innerWidth <= 860;
     const deepClone = (o) => JSON.parse(JSON.stringify(o));
 
-    // IndexedDB v2 with 'drafts' (crash recovery) + 'saves' (multiple named projects)
     const Store = {
       AUTOSAVE_KEY: 'glyphpop_unsaved_v1',
       LS_SAVES_KEY: 'glyphpop_saves_v1',
@@ -1375,8 +1452,7 @@ The quick font</textarea>
         $('confirm-icon').textContent = icon;
         $('confirm-icon-wrap').classList.toggle('danger', danger);
 
-        const okBtn = $('confirm-ok');
-        const cancelBtn = $('confirm-cancel');
+        const okBtn = $('confirm-ok'), cancelBtn = $('confirm-cancel');
         okBtn.textContent = confirmText;
         okBtn.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
 
@@ -1386,9 +1462,7 @@ The quick font</textarea>
           cancelBtn.removeEventListener('click', onCancel);
           resolve(val);
         };
-        const onOk = () => finish(true);
-        const onCancel = () => finish(false);
-
+        const onOk = () => finish(true), onCancel = () => finish(false);
         okBtn.addEventListener('click', onOk);
         cancelBtn.addEventListener('click', onCancel);
         modal.classList.add('open');
@@ -1404,6 +1478,208 @@ The quick font</textarea>
       if (hr < 24) return `${hr}h ago`;
       return `${Math.round(hr / 24)}d ago`;
     }
+
+    /* ==========================================================================
+       AUTOMATIC VERY SLIGHT FONT EDIT ("AUTO SUBTLE EDIT")
+       ========================================================================== */
+    const presetDescriptions = {
+      humanize: 'Subtly nudges points by a few units so outlines feel gently hand-crafted while staying watertight.',
+      tail: 'Slightly elongates lower-right terminals & tails (like "t", "a", "e", "u") for subtle flair.',
+      weight: 'Thickens strokes by ~1–4% (like a subtle optical grade) while keeping letters anchored on the baseline.',
+      tilt: 'Applies a gentle 1°–5° forward slant without going full italic.',
+      bounce: 'Adds a slight organic baseline hop and micro-tilt to each letter so text feels subtly alive.'
+    };
+
+    function openAutoEditModal() {
+      $('auto-edit-modal').classList.add('open');
+    }
+    $('btn-open-auto-dock').addEventListener('click', openAutoEditModal);
+    $('btn-open-auto-panel').addEventListener('click', openAutoEditModal);
+    $('btn-close-auto').addEventListener('click', () => $('auto-edit-modal').classList.remove('open'));
+    $('btn-cancel-auto').addEventListener('click', () => $('auto-edit-modal').classList.remove('open'));
+
+    document.querySelectorAll('#auto-presets .preset-chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        state.autoPreset = ch.dataset.preset;
+        document.querySelectorAll('#auto-presets .preset-chip').forEach(c => c.classList.toggle('active', c === ch));
+        $('auto-preset-desc').textContent = presetDescriptions[state.autoPreset];
+      });
+    });
+
+    document.querySelectorAll('#auto-scope .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.autoScope = btn.dataset.scope;
+        document.querySelectorAll('#auto-scope .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    $('auto-amount').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      const label = v <= 2 ? 'Micro' : v <= 4 ? 'Very Slight' : v <= 7 ? 'Noticeable' : 'Expressive';
+      $('auto-amount-val').textContent = `${v} (${label})`;
+    });
+
+    function applySubtleEditToGlyph(g, preset, amount) {
+      if (!g || !g.contours.length) return false;
+      const scaleEm = (state.unitsPerEm || 1000) / 1000;
+
+      if (preset === 'humanize') {
+        const amp = amount * 2.5 * scaleEm; // e.g., at 3 -> ±7.5 units out of 1000!
+        const deltaMap = new Map();
+        const getJitter = (x, y) => {
+          const key = `${Math.round(x)}:${Math.round(y)}`;
+          if (!deltaMap.has(key)) {
+            deltaMap.set(key, {
+              dx: (Math.random() * 2 - 1) * amp,
+              dy: (Math.random() * 2 - 1) * amp
+            });
+          }
+          return deltaMap.get(key);
+        };
+
+        for (const c of g.contours) {
+          const deltas = c.cmds.map(cmd => cmd.x !== undefined ? getJitter(cmd.x, cmd.y) : { dx: 0, dy: 0 });
+          for (let i = 0; i < c.cmds.length; i++) {
+            const cmd = c.cmds[i];
+            const d = deltas[i];
+            const prevD = deltas[Math.max(0, i - 1)];
+            if (cmd.x !== undefined) {
+              cmd.x = Math.round(cmd.x + d.dx);
+              cmd.y = Math.round(cmd.y + d.dy);
+            }
+            if (cmd.type === 'C') {
+              cmd.x1 = Math.round(cmd.x1 + prevD.dx + (Math.random() - 0.5) * amp * 0.35);
+              cmd.y1 = Math.round(cmd.y1 + prevD.dy + (Math.random() - 0.5) * amp * 0.35);
+              cmd.x2 = Math.round(cmd.x2 + d.dx + (Math.random() - 0.5) * amp * 0.35);
+              cmd.y2 = Math.round(cmd.y2 + d.dy + (Math.random() - 0.5) * amp * 0.35);
+            } else if (cmd.type === 'Q') {
+              cmd.x1 = Math.round(cmd.x1 + (prevD.dx + d.dx) * 0.5 + (Math.random() - 0.5) * amp * 0.25);
+              cmd.y1 = Math.round(cmd.y1 + (prevD.dy + d.dy) * 0.5 + (Math.random() - 0.5) * amp * 0.25);
+            }
+          }
+        }
+      } else if (preset === 'tail') {
+        const amp = amount * 11 * scaleEm;
+        const adv = g.advanceWidth || (500 * scaleEm);
+        const yThresh = state.xHeight * 0.48;
+        let maxExtended = 0;
+
+        const nudgeTailPt = (x, y) => {
+          if (y < yThresh && x > adv * 0.55) {
+            const wx = Math.min(1, Math.max(0, (x / adv - 0.55) / 0.45));
+            const wy = Math.min(1, Math.max(0, (yThresh - y) / Math.max(1, yThresh)));
+            const shiftX = Math.round(wx * wy * amp);
+            maxExtended = Math.max(maxExtended, shiftX);
+            const shiftY = Math.abs(y) < 22 ? 0 : Math.round(wx * wy * amp * 0.08);
+            return { x: x + shiftX, y: y - shiftY };
+          }
+          return { x, y };
+        };
+
+        for (const c of g.contours) {
+          for (const cmd of c.cmds) {
+            if (cmd.x !== undefined) { const p = nudgeTailPt(cmd.x, cmd.y); cmd.x = p.x; cmd.y = p.y; }
+            if (cmd.x1 !== undefined) { const p = nudgeTailPt(cmd.x1, cmd.y1); cmd.x1 = p.x; cmd.y1 = p.y; }
+            if (cmd.x2 !== undefined) { const p = nudgeTailPt(cmd.x2, cmd.y2); cmd.x2 = p.x; cmd.y2 = p.y; }
+          }
+        }
+        if (maxExtended > 0) g.advanceWidth = Math.round(g.advanceWidth + maxExtended * 0.65);
+      } else if (preset === 'weight') {
+        let minX = Infinity, maxX = -Infinity;
+        for (const c of g.contours) for (const cmd of c.cmds) {
+          if (cmd.x !== undefined) { minX = Math.min(minX, cmd.x); maxX = Math.max(maxX, cmd.x); }
+        }
+        if (!isFinite(minX)) return false;
+        const cx = (minX + maxX) / 2;
+        const sx = 1 + amount * 0.008;
+        const sy = 1 + amount * 0.004;
+        for (const c of g.contours) for (const cmd of c.cmds) {
+          if (cmd.x !== undefined) { cmd.x = Math.round((cmd.x - cx) * sx + cx); cmd.y = Math.round(cmd.y * sy); }
+          if (cmd.x1 !== undefined) { cmd.x1 = Math.round((cmd.x1 - cx) * sx + cx); cmd.y1 = Math.round(cmd.y1 * sy); }
+          if (cmd.x2 !== undefined) { cmd.x2 = Math.round((cmd.x2 - cx) * sx + cx); cmd.y2 = Math.round(cmd.y2 * sy); }
+        }
+        g.advanceWidth = Math.round(g.advanceWidth * sx);
+      } else if (preset === 'tilt') {
+        const shear = amount * 0.015; // e.g., at 3 -> ~2.6° gentle slant
+        for (const c of g.contours) for (const cmd of c.cmds) {
+          if (cmd.x !== undefined) cmd.x = Math.round(cmd.x + cmd.y * shear);
+          if (cmd.x1 !== undefined) cmd.x1 = Math.round(cmd.x1 + cmd.y1 * shear);
+          if (cmd.x2 !== undefined) cmd.x2 = Math.round(cmd.x2 + cmd.y2 * shear);
+        }
+      } else if (preset === 'bounce') {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const c of g.contours) for (const cmd of c.cmds) {
+          if (cmd.x !== undefined) {
+            minX = Math.min(minX, cmd.x); maxX = Math.max(maxX, cmd.x);
+            minY = Math.min(minY, cmd.y); maxY = Math.max(maxY, cmd.y);
+          }
+        }
+        if (!isFinite(minX)) return false;
+        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+        const dy = Math.round((Math.random() * 2 - 1) * amount * 4.5 * scaleEm);
+        const ang = (Math.random() * 2 - 1) * amount * 0.006;
+        const cos = Math.cos(ang), sin = Math.sin(ang);
+        const rot = (x, y) => {
+          const rx = x - cx, ry = y - cy;
+          return { x: Math.round(cx + rx * cos - ry * sin), y: Math.round(cy + rx * sin + ry * cos + dy) };
+        };
+        for (const c of g.contours) for (const cmd of c.cmds) {
+          if (cmd.x !== undefined) { const p = rot(cmd.x, cmd.y); cmd.x = p.x; cmd.y = p.y; }
+          if (cmd.x1 !== undefined) { const p = rot(cmd.x1, cmd.y1); cmd.x1 = p.x; cmd.y1 = p.y; }
+          if (cmd.x2 !== undefined) { const p = rot(cmd.x2, cmd.y2); cmd.x2 = p.x; cmd.y2 = p.y; }
+        }
+      }
+
+      g.edited = true;
+      return true;
+    }
+
+    $('btn-apply-auto').addEventListener('click', async () => {
+      $('auto-edit-modal').classList.remove('open');
+      const preset = state.autoPreset;
+      const amount = Number($('auto-amount').value);
+      const scopeAll = state.autoScope === 'all';
+
+      await withLoader(scopeAll ? 'Subtly Editing Font…' : 'Applying Micro-Edit…', () => {
+        if (!scopeAll) {
+          const g = activeGlyph();
+          if (!g || !g.contours.length) {
+            showToast('This letter has no shapes to edit yet!');
+            return;
+          }
+          pushUndo();
+          applySubtleEditToGlyph(g, preset, amount);
+          markDirty();
+          updateInspector();
+          updateGlyphCardThumbnail(state.activeGlyphIdx);
+          refreshLiveFont();
+          drawCanvas();
+          showToast(`Applied slight ${preset} to this letter!`);
+        } else {
+          const patches = [];
+          state.glyphs.forEach((g, idx) => {
+            if (idx === 0 || !g.contours.length) return; // skip .notdef & spaces
+            patches.push({
+              idx,
+              contours: deepClone(g.contours),
+              advanceWidth: g.advanceWidth,
+              edited: g.edited
+            });
+            applySubtleEditToGlyph(g, preset, amount);
+          });
+          if (!patches.length) { showToast('No drawn letters to edit yet!'); return; }
+          state.undoStack.push({ wholeFont: true, patches });
+          if (state.undoStack.length > 60) state.undoStack.shift();
+          state.redoStack = [];
+          markDirty();
+          updateInspector();
+          renderGlyphGrid(false);
+          refreshLiveFont();
+          drawCanvas();
+          showToast(`Subtly edited ${patches.length} letters! (Tap Undo to revert)`);
+        }
+      });
+    });
 
     /* ==========================================================================
        SAVES & DRAFTS MANAGER MODAL
@@ -1510,7 +1786,7 @@ The quick font</textarea>
     $('btn-save-new').addEventListener('click', () => saveProject(true));
 
     document.addEventListener('pointerdown', (e) => {
-      const btn = e.target.closest('.btn, .seg-btn, .tool-btn, .chip, .m-nav-btn');
+      const btn = e.target.closest('.btn, .seg-btn, .tool-btn, .chip, .m-nav-btn, .preset-chip');
       if (!btn) return;
       btn.classList.add('is-morphing');
       clearTimeout(btn._morphT);
@@ -1761,7 +2037,7 @@ The quick font</textarea>
       selectGlyph(tIdx >= 0 ? tIdx : 1, false);
       renderGlyphGrid(true);
       refreshLiveFont();
-      if (!silent) showToast("Demo Font loaded — drag 't' tail dots or Doodle!");
+      if (!silent) showToast("Demo Font loaded — try Auto Subtle Edit or drag 't' tail!");
     }
 
     async function createBlankFont() {
@@ -1973,14 +2249,14 @@ The quick font</textarea>
     }
 
     /* ==========================================================================
-       GLYPH SELECTION, PROGRESSIVE GRID RENDERING & INSPECTOR
+       GLYPH SELECTION, UNDO/REDO (SINGLE + WHOLE-FONT), PROGRESSIVE GRID
        ========================================================================== */
     const activeGlyph = () => state.glyphs[state.activeGlyphIdx];
 
     function pushUndo() {
       const g = activeGlyph();
       if (!g) return;
-      state.undoStack.push({ glyphIdx: state.activeGlyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth });
+      state.undoStack.push({ glyphIdx: state.activeGlyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth, edited: g.edited });
       if (state.undoStack.length > 60) state.undoStack.shift();
       state.redoStack = [];
     }
@@ -1988,9 +2264,27 @@ The quick font</textarea>
     function undo() {
       const snap = state.undoStack.pop();
       if (!snap) return;
+      if (snap.wholeFont) {
+        const redoPatches = snap.patches.map(p => ({
+          idx: p.idx, contours: deepClone(state.glyphs[p.idx].contours),
+          advanceWidth: state.glyphs[p.idx].advanceWidth, edited: state.glyphs[p.idx].edited
+        }));
+        state.redoStack.push({ wholeFont: true, patches: redoPatches });
+        snap.patches.forEach(p => {
+          state.glyphs[p.idx].contours = p.contours;
+          state.glyphs[p.idx].advanceWidth = p.advanceWidth;
+          state.glyphs[p.idx].edited = p.edited;
+        });
+        state.selectedNodes = [];
+        markDirty();
+        updateInspector(); renderGlyphGrid(false); refreshLiveFont(); drawCanvas();
+        showToast('Undid Auto Edit across font');
+        return;
+      }
+
       const g = state.glyphs[snap.glyphIdx];
-      state.redoStack.push({ glyphIdx: snap.glyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth });
-      g.contours = snap.contours; g.advanceWidth = snap.advanceWidth; g.edited = true;
+      state.redoStack.push({ glyphIdx: snap.glyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth, edited: g.edited });
+      g.contours = snap.contours; g.advanceWidth = snap.advanceWidth; g.edited = snap.edited ?? true;
       state.selectedNodes = [];
       markDirty();
       updateInspector(); updateGlyphCardThumbnail(snap.glyphIdx); refreshLiveFont(); drawCanvas();
@@ -1999,9 +2293,27 @@ The quick font</textarea>
     function redo() {
       const snap = state.redoStack.pop();
       if (!snap) return;
+      if (snap.wholeFont) {
+        const undoPatches = snap.patches.map(p => ({
+          idx: p.idx, contours: deepClone(state.glyphs[p.idx].contours),
+          advanceWidth: state.glyphs[p.idx].advanceWidth, edited: state.glyphs[p.idx].edited
+        }));
+        state.undoStack.push({ wholeFont: true, patches: undoPatches });
+        snap.patches.forEach(p => {
+          state.glyphs[p.idx].contours = p.contours;
+          state.glyphs[p.idx].advanceWidth = p.advanceWidth;
+          state.glyphs[p.idx].edited = p.edited;
+        });
+        state.selectedNodes = [];
+        markDirty();
+        updateInspector(); renderGlyphGrid(false); refreshLiveFont(); drawCanvas();
+        showToast('Redid Auto Edit across font');
+        return;
+      }
+
       const g = state.glyphs[snap.glyphIdx];
-      state.undoStack.push({ glyphIdx: snap.glyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth });
-      g.contours = snap.contours; g.advanceWidth = snap.advanceWidth; g.edited = true;
+      state.undoStack.push({ glyphIdx: snap.glyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth, edited: g.edited });
+      g.contours = snap.contours; g.advanceWidth = snap.advanceWidth; g.edited = snap.edited ?? true;
       state.selectedNodes = [];
       markDirty();
       updateInspector(); updateGlyphCardThumbnail(snap.glyphIdx); refreshLiveFont(); drawCanvas();
@@ -2088,9 +2400,7 @@ The quick font</textarea>
 
       const sliceEnd = Math.min(state.renderedLimit, state.filteredIndices.length);
       const frag = document.createDocumentFragment();
-      for (let i = 0; i < sliceEnd; i++) {
-        frag.appendChild(createGlyphCard(state.filteredIndices[i]));
-      }
+      for (let i = 0; i < sliceEnd; i++) frag.appendChild(createGlyphCard(state.filteredIndices[i]));
       grid.appendChild(frag);
 
       if (state.filteredIndices.length > sliceEnd) {
@@ -2098,13 +2408,9 @@ The quick font</textarea>
         const btn = document.createElement('button');
         btn.className = 'btn btn-tonal load-more-btn';
         btn.textContent = `Show More (${remaining} left)`;
-        btn.onclick = () => {
-          state.renderedLimit += 120;
-          renderGlyphGrid(false);
-        };
+        btn.onclick = () => { state.renderedLimit += 120; renderGlyphGrid(false); };
         grid.appendChild(btn);
 
-        // Auto-load next batch smoothly as user scrolls near bottom
         if ('IntersectionObserver' in window) {
           moreObserver = new IntersectionObserver((entries) => {
             if (entries[0].isIntersecting) {
@@ -2757,8 +3063,8 @@ The quick font</textarea>
       {
         tab: 'editor',
         target: () => $('tool-dock'),
-        title: '4. Doodle + Roboto Tracing Guide',
-        text: 'Pick "Doodle" to draw with a stylus pen, finger, or mouse! You can set your Doodle Size, enable Palm Reject, or turn on "Roboto Guide" to trace over Roboto letters.'
+        title: '4. Doodle, Auto Edit & Roboto Guide',
+        text: 'Use "Doodle" for stylus/finger sketching, "Roboto Guide" to trace letters, or "Auto" to automatically apply a very slight organic tweak across the whole font!'
       },
       {
         tab: 'preview',
