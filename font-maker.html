@@ -2,15 +2,15 @@
 <html lang="en" data-theme="orchid" data-mode="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GlyphPop — Material 3 Expressive Font Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>GlyphPop — M3 Expressive Font Studio</title>
 
-  <!-- Expressive Typography -->
+  <!-- Roboto Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
 
-  <!-- Font Parsing & Writing (OpenType.js) + WOFF2 WebAssembly Decompressor -->
+  <!-- OpenType.js & WOFF2 WebAssembly Decompressor -->
   <script>
     window.__woff2Ready = false;
     window.Module = {
@@ -29,13 +29,13 @@
 
   <style>
     /* ==========================================================================
-       MATERIAL DESIGN 3 EXPRESSIVE — COLOR, SHAPE & MOTION PHYSICS TOKENS
+       MATERIAL DESIGN 3 EXPRESSIVE — ROBOTO, DYNAMIC COLOR & SPRING MOTION
        ========================================================================== */
     :root {
-      --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-ui: 'Roboto', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Roboto Mono', ui-monospace, monospace;
 
-      /* M3 Expressive Motion Physics (CSS linear() Spring Approximations) */
+      /* M3 Expressive Spring Physics */
       --spring-spatial: linear(
         0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%,
         0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%,
@@ -48,241 +48,141 @@
       );
       --spring-effects: cubic-bezier(0.2, 0, 0, 1);
 
-      --dur-fast: 260ms;
+      --dur-fast: 280ms;
       --dur-med: 420ms;
       --dur-slow: 560ms;
 
-      /* Expressive Shape Scale */
       --shape-xl: 28px;
       --shape-lg: 20px;
       --shape-md: 14px;
-      --shape-sm: 10px;
-      --shape-pill: 999px;
+      --shape-pill: 22px; /* Exact half-height radius so 22px -> 9px morphs smoothly! */
     }
 
-    /* Theme 1: Electric Orchid (Default Light) */
+    /* Palettes */
     [data-theme="orchid"][data-mode="light"] {
-      --md-primary: #7B2CBF;
-      --md-on-primary: #FFFFFF;
-      --md-primary-container: #F2DAFF;
-      --md-on-primary-container: #2B0052;
-      --md-secondary: #5E566E;
-      --md-secondary-container: #E6DEFF;
-      --md-on-secondary-container: #1B1528;
-      --md-tertiary: #E01E5A;
-      --md-tertiary-container: #FFD9E1;
-      --md-on-tertiary-container: #3F0014;
+      --md-primary: #7B2CBF; --md-on-primary: #FFFFFF;
+      --md-primary-container: #F2DAFF; --md-on-primary-container: #2B0052;
+      --md-secondary-container: #E6DEFF; --md-on-secondary-container: #1B1528;
+      --md-tertiary: #E01E5A; --md-tertiary-container: #FFD9E1; --md-on-tertiary-container: #3F0014;
       --md-surface: #FCF8FF;
-      --md-surface-dim: #DED8E6;
-      --md-surface-container-lowest: #FFFFFF;
-      --md-surface-container-low: #F6F1FC;
-      --md-surface-container: #F0EAF7;
-      --md-surface-container-high: #EAE3F2;
-      --md-surface-container-highest: #E4DCEC;
-      --md-on-surface: #1D1A22;
-      --md-on-surface-variant: #4A4453;
-      --md-outline: #7B7485;
-      --md-outline-variant: #CCC3D6;
+      --md-surface-container-lowest: #FFFFFF; --md-surface-container-low: #F6F1FC;
+      --md-surface-container: #F0EAF7; --md-surface-container-high: #EAE3F2; --md-surface-container-highest: #E4DCEC;
+      --md-on-surface: #1D1A22; --md-on-surface-variant: #4A4453; --md-outline-variant: #CCC3D6;
     }
     [data-theme="orchid"][data-mode="dark"] {
-      --md-primary: #E0B6FF;
-      --md-on-primary: #470082;
-      --md-primary-container: #6200AD;
-      --md-on-primary-container: #F2DAFF;
-      --md-secondary: #CBC1DD;
-      --md-secondary-container: #473F56;
-      --md-on-secondary-container: #E6DEFF;
-      --md-tertiary: #FFB1C3;
-      --md-tertiary-container: #8F0032;
-      --md-on-tertiary-container: #FFD9E1;
+      --md-primary: #E0B6FF; --md-on-primary: #470082;
+      --md-primary-container: #6200AD; --md-on-primary-container: #F2DAFF;
+      --md-secondary-container: #473F56; --md-on-secondary-container: #E6DEFF;
+      --md-tertiary: #FFB1C3; --md-tertiary-container: #8F0032; --md-on-tertiary-container: #FFD9E1;
       --md-surface: #141219;
-      --md-surface-dim: #141219;
-      --md-surface-container-lowest: #0F0D13;
-      --md-surface-container-low: #1D1A22;
-      --md-surface-container: #211E26;
-      --md-surface-container-high: #2B2831;
-      --md-surface-container-highest: #36333C;
-      --md-on-surface: #E7E0EB;
-      --md-on-surface-variant: #CCC3D6;
-      --md-outline: #958E9F;
-      --md-outline-variant: #4A4453;
+      --md-surface-container-lowest: #0F0D13; --md-surface-container-low: #1D1A22;
+      --md-surface-container: #211E26; --md-surface-container-high: #2B2831; --md-surface-container-highest: #36333C;
+      --md-on-surface: #E7E0EB; --md-on-surface-variant: #CCC3D6; --md-outline-variant: #4A4453;
     }
-
-    /* Theme 2: Tangerine Pop */
     [data-theme="tangerine"][data-mode="light"] {
-      --md-primary: #D84315;
-      --md-on-primary: #FFFFFF;
-      --md-primary-container: #FFDBD0;
-      --md-on-primary-container: #3D0B00;
-      --md-secondary: #77574D;
-      --md-secondary-container: #FFDBD0;
-      --md-on-secondary-container: #2C150E;
-      --md-tertiary: #006B5E;
-      --md-tertiary-container: #74F8E2;
-      --md-on-tertiary-container: #00201B;
+      --md-primary: #D84315; --md-on-primary: #FFFFFF;
+      --md-primary-container: #FFDBD0; --md-on-primary-container: #3D0B00;
+      --md-secondary-container: #FFE6DD; --md-on-secondary-container: #2C150E;
+      --md-tertiary: #006B5E; --md-tertiary-container: #74F8E2; --md-on-tertiary-container: #00201B;
       --md-surface: #FFF8F6;
-      --md-surface-dim: #E8D6D1;
-      --md-surface-container-lowest: #FFFFFF;
-      --md-surface-container-low: #FFF1EC;
-      --md-surface-container: #FCEAE4;
-      --md-surface-container-high: #F6E4DE;
-      --md-surface-container-highest: #F0DED8;
-      --md-on-surface: #231916;
-      --md-on-surface-variant: #53433E;
-      --md-outline: #85736E;
-      --md-outline-variant: #D8C2BB;
+      --md-surface-container-lowest: #FFFFFF; --md-surface-container-low: #FFF1EC;
+      --md-surface-container: #FCEAE4; --md-surface-container-high: #F6E4DE; --md-surface-container-highest: #F0DED8;
+      --md-on-surface: #231916; --md-on-surface-variant: #53433E; --md-outline-variant: #D8C2BB;
     }
     [data-theme="tangerine"][data-mode="dark"] {
-      --md-primary: #FFB59E;
-      --md-on-primary: #621700;
-      --md-primary-container: #8B2605;
-      --md-on-primary-container: #FFDBD0;
-      --md-secondary: #E7BDB1;
-      --md-secondary-container: #5D4037;
-      --md-on-secondary-container: #FFDBD0;
-      --md-tertiary: #53DBC6;
-      --md-tertiary-container: #005046;
-      --md-on-tertiary-container: #74F8E2;
+      --md-primary: #FFB59E; --md-on-primary: #621700;
+      --md-primary-container: #8B2605; --md-on-primary-container: #FFDBD0;
+      --md-secondary-container: #5D4037; --md-on-secondary-container: #FFDBD0;
+      --md-tertiary: #53DBC6; --md-tertiary-container: #005046; --md-on-tertiary-container: #74F8E2;
       --md-surface: #1A110F;
-      --md-surface-dim: #1A110F;
-      --md-surface-container-lowest: #140C0A;
-      --md-surface-container-low: #231916;
-      --md-surface-container: #271D1A;
-      --md-surface-container-high: #322824;
-      --md-surface-container-highest: #3E322F;
-      --md-on-surface: #F1DFDA;
-      --md-on-surface-variant: #D8C2BB;
-      --md-outline: #A08D87;
-      --md-outline-variant: #53433E;
+      --md-surface-container-lowest: #140C0A; --md-surface-container-low: #231916;
+      --md-surface-container: #271D1A; --md-surface-container-high: #322824; --md-surface-container-highest: #3E322F;
+      --md-on-surface: #F1DFDA; --md-on-surface-variant: #D8C2BB; --md-outline-variant: #53433E;
     }
-
-    /* Theme 3: Lime & Teal */
     [data-theme="lime"][data-mode="light"] {
-      --md-primary: #006B58;
-      --md-on-primary: #FFFFFF;
-      --md-primary-container: #7AF8D9;
-      --md-on-primary-container: #002019;
-      --md-secondary: #4A635C;
-      --md-secondary-container: #CDE8DF;
-      --md-on-secondary-container: #06201A;
-      --md-tertiary: #5E6300;
-      --md-tertiary-container: #E3EB77;
-      --md-on-tertiary-container: #1B1D00;
+      --md-primary: #006B58; --md-on-primary: #FFFFFF;
+      --md-primary-container: #7AF8D9; --md-on-primary-container: #002019;
+      --md-secondary-container: #CDE8DF; --md-on-secondary-container: #06201A;
+      --md-tertiary: #5E6300; --md-tertiary-container: #E3EB77; --md-on-tertiary-container: #1B1D00;
       --md-surface: #F4FBF7;
-      --md-surface-dim: #D5DBD7;
-      --md-surface-container-lowest: #FFFFFF;
-      --md-surface-container-low: #EEF5F1;
-      --md-surface-container: #E8F0EB;
-      --md-surface-container-high: #E2EAE5;
-      --md-surface-container-highest: #DCE4E0;
-      --md-on-surface: #161D1B;
-      --md-on-surface-variant: #3F4945;
-      --md-outline: #6F7975;
-      --md-outline-variant: #BFC9C4;
+      --md-surface-container-lowest: #FFFFFF; --md-surface-container-low: #EEF5F1;
+      --md-surface-container: #E8F0EB; --md-surface-container-high: #E2EAE5; --md-surface-container-highest: #DCE4E0;
+      --md-on-surface: #161D1B; --md-on-surface-variant: #3F4945; --md-outline-variant: #BFC9C4;
     }
     [data-theme="lime"][data-mode="dark"] {
-      --md-primary: #5BDBBD;
-      --md-on-primary: #00382D;
-      --md-primary-container: #005142;
-      --md-on-primary-container: #7AF8D9;
-      --md-secondary: #B1CCC3;
-      --md-secondary-container: #334B45;
-      --md-on-secondary-container: #CDE8DF;
-      --md-tertiary: #C7CE5E;
-      --md-tertiary-container: #464A00;
-      --md-on-tertiary-container: #E3EB77;
+      --md-primary: #5BDBBD; --md-on-primary: #00382D;
+      --md-primary-container: #005142; --md-on-primary-container: #7AF8D9;
+      --md-secondary-container: #334B45; --md-on-secondary-container: #CDE8DF;
+      --md-tertiary: #C7CE5E; --md-tertiary-container: #464A00; --md-on-tertiary-container: #E3EB77;
       --md-surface: #0E1513;
-      --md-surface-dim: #0E1513;
-      --md-surface-container-lowest: #09100E;
-      --md-surface-container-low: #161D1B;
-      --md-surface-container: #1A211F;
-      --md-surface-container-high: #252C29;
-      --md-surface-container-highest: #303734;
-      --md-on-surface: #DEE4E0;
-      --md-on-surface-variant: #BFC9C4;
-      --md-outline: #89938F;
-      --md-outline-variant: #3F4945;
+      --md-surface-container-lowest: #09100E; --md-surface-container-low: #161D1B;
+      --md-surface-container: #1A211F; --md-surface-container-high: #252C29; --md-surface-container-highest: #303734;
+      --md-on-surface: #DEE4E0; --md-on-surface-variant: #BFC9C4; --md-outline-variant: #3F4945;
     }
-
-    /* Theme 4: Cobalt Berry */
     [data-theme="cobalt"][data-mode="light"] {
-      --md-primary: #1D4ED8;
-      --md-on-primary: #FFFFFF;
-      --md-primary-container: #DCE2FF;
-      --md-on-primary-container: #001551;
-      --md-secondary: #575E71;
-      --md-secondary-container: #DCE2F9;
-      --md-on-secondary-container: #141B2C;
-      --md-tertiary: #9C27B0;
-      --md-tertiary-container: #FBD7FF;
-      --md-on-tertiary-container: #350040;
+      --md-primary: #1D4ED8; --md-on-primary: #FFFFFF;
+      --md-primary-container: #DCE2FF; --md-on-primary-container: #001551;
+      --md-secondary-container: #DCE2F9; --md-on-secondary-container: #141B2C;
+      --md-tertiary: #9C27B0; --md-tertiary-container: #FBD7FF; --md-on-tertiary-container: #350040;
       --md-surface: #F9F9FF;
-      --md-surface-dim: #D8DAE4;
-      --md-surface-container-lowest: #FFFFFF;
-      --md-surface-container-low: #F2F3FC;
-      --md-surface-container: #ECEDF7;
-      --md-surface-container-high: #E6E7F2;
-      --md-surface-container-highest: #E0E2EC;
-      --md-on-surface: #191B23;
-      --md-on-surface-variant: #444653;
-      --md-outline: #757785;
-      --md-outline-variant: #C5C6D5;
+      --md-surface-container-lowest: #FFFFFF; --md-surface-container-low: #F2F3FC;
+      --md-surface-container: #ECEDF7; --md-surface-container-high: #E6E7F2; --md-surface-container-highest: #E0E2EC;
+      --md-on-surface: #191B23; --md-on-surface-variant: #444653; --md-outline-variant: #C5C6D5;
     }
     [data-theme="cobalt"][data-mode="dark"] {
-      --md-primary: #B6C4FF;
-      --md-on-primary: #002782;
-      --md-primary-container: #0E39B6;
-      --md-on-primary-container: #DCE2FF;
-      --md-secondary: #C0C6DC;
-      --md-secondary-container: #3F4759;
-      --md-on-secondary-container: #DCE2F9;
-      --md-tertiary: #F3AEFF;
-      --md-tertiary-container: #740089;
-      --md-on-tertiary-container: #FBD7FF;
+      --md-primary: #B6C4FF; --md-on-primary: #002782;
+      --md-primary-container: #0E39B6; --md-on-primary-container: #DCE2FF;
+      --md-secondary-container: #3F4759; --md-on-secondary-container: #DCE2F9;
+      --md-tertiary: #F3AEFF; --md-tertiary-container: #740089; --md-on-tertiary-container: #FBD7FF;
       --md-surface: #11131A;
-      --md-surface-dim: #11131A;
-      --md-surface-container-lowest: #0C0E15;
-      --md-surface-container-low: #191B23;
-      --md-surface-container: #1D1F27;
-      --md-surface-container-high: #282A32;
-      --md-surface-container-highest: #32353D;
-      --md-on-surface: #E2E2EC;
-      --md-on-surface-variant: #C5C6D5;
-      --md-outline: #8F909E;
-      --md-outline-variant: #444653;
+      --md-surface-container-lowest: #0C0E15; --md-surface-container-low: #191B23;
+      --md-surface-container: #1D1F27; --md-surface-container-high: #282A32; --md-surface-container-highest: #32353D;
+      --md-on-surface: #E2E2EC; --md-on-surface-variant: #C5C6D5; --md-outline-variant: #444653;
     }
 
-    * { box-sizing: border-box; }
+    /* Global Reset & Remove Mobile Blue Select / Tap Highlight */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     html, body {
       margin: 0;
       padding: 0;
       height: 100%;
+      width: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       font-family: var(--font-ui);
       background: var(--md-surface);
       color: var(--md-on-surface);
-      transition: background var(--dur-med) var(--spring-effects), color var(--dur-med) var(--spring-effects);
+      -webkit-user-select: none;
       user-select: none;
+      -webkit-touch-callout: none;
+      transition: background var(--dur-med) var(--spring-effects), color var(--dur-med) var(--spring-effects);
+    }
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
     }
 
     /* ==========================================================================
-       APP LAYOUT
+       SHELL & TOPBAR
        ========================================================================== */
     .app-shell {
       display: grid;
-      grid-template-rows: auto 1fr;
-      height: 100vh;
+      grid-template-rows: auto 1fr auto;
+      height: 100dvh;
       gap: 10px;
       padding: 10px;
     }
 
-    /* Top App Bar (M3 Expressive Pill Bar) */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 16px;
+      gap: 10px;
+      padding: 8px 14px;
       background: var(--md-surface-container-low);
       border: 1px solid var(--md-outline-variant);
       border-radius: var(--shape-xl);
@@ -290,158 +190,110 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* M3 Expressive Clover/Cookie Shape Badge */
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
+      width: 38px; height: 38px;
+      display: grid; place-items: center;
       color: var(--md-on-primary);
-      position: relative;
-      cursor: pointer;
-      transition: transform var(--dur-med) var(--spring-bouncy);
+      position: relative; cursor: pointer; flex-shrink: 0;
     }
     .brand-badge svg {
-      width: 40px;
-      height: 40px;
+      width: 38px; height: 38px;
       fill: var(--md-primary);
       transition: transform var(--dur-slow) var(--spring-bouncy), fill var(--dur-med) var(--spring-effects);
     }
     .brand-badge:hover svg { transform: rotate(45deg) scale(1.08); }
-    .brand-badge:active svg { transform: rotate(90deg) scale(0.92); }
-    .brand-badge span {
-      position: absolute;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.04em;
-    }
+    .brand-badge:active svg { transform: rotate(90deg) scale(0.9); }
+    .brand-badge span { position: absolute; font-weight: 900; font-size: 15px; }
 
-    .brand-title {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-    }
-    .brand-title strong {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .brand-title small {
-      font-size: 11px;
-      color: var(--md-on-surface-variant);
-      font-weight: 600;
-    }
+    .brand-title { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-title strong { font-size: 16px; font-weight: 900; letter-spacing: -0.02em; }
+    .brand-title small { font-size: 11px; color: var(--md-on-surface-variant); font-weight: 500; }
 
-    .topbar-group {
-      display: flex;
+    .topbar-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    /* ==========================================================================
+       FIXED M3 EXPRESSIVE SHAPE-MORPHING BUTTONS (22px -> 9px!)
+       ========================================================================== */
+    .btn, .seg-btn, .tool-btn, .chip, .m-nav-btn {
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      border-radius: 22px;
+      transition:
+        border-radius 340ms var(--spring-bouncy),
+        transform 340ms var(--spring-bouncy),
+        background-color 200ms var(--spring-effects),
+        color 200ms var(--spring-effects),
+        box-shadow 200ms var(--spring-effects);
+    }
+    .btn {
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      padding: 9px 15px;
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface);
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active, .btn.is-morphing,
+    .seg-btn:active, .seg-btn.is-morphing,
+    .tool-btn:active, .tool-btn.is-morphing,
+    .chip:active, .chip.is-morphing {
+      border-radius: 8px !important;
+      transform: scale(0.91);
     }
 
-    /* Expressive Segmented Mode Switcher */
+    .btn-primary {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      box-shadow: 0 3px 12px color-mix(in srgb, var(--md-primary) 34%, transparent);
+    }
+    .btn-tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+    .btn-tertiary { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+    .btn-icon { padding: 8px; width: 36px; height: 36px; font-size: 15px; }
+
+    /* Segmented Pill */
     .segmented {
       display: inline-flex;
       background: var(--md-surface-container-highest);
       padding: 4px;
-      border-radius: var(--shape-pill);
+      border-radius: 24px;
       gap: 4px;
     }
     .seg-btn {
-      border: none;
       background: transparent;
       color: var(--md-on-surface-variant);
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 7px 14px;
-      border-radius: var(--shape-pill);
-      cursor: pointer;
-      transition: all var(--dur-med) var(--spring-bouncy);
+      font-size: 12.5px;
+      padding: 7px 13px;
     }
     .seg-btn.active {
       background: var(--md-primary);
       color: var(--md-on-primary);
+      border-radius: 13px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
     }
-    .seg-btn:active { transform: scale(0.94); }
 
-    /* M3 Expressive Buttons (Pill -> Squircle Shape Morph on Press!) */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      border: none;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 13px;
-      padding: 9px 16px;
-      border-radius: var(--shape-pill);
-      cursor: pointer;
-      background: var(--md-surface-container-high);
-      color: var(--md-on-surface);
-      transition:
-        border-radius var(--dur-fast) var(--spring-bouncy),
-        transform var(--dur-fast) var(--spring-bouncy),
-        background var(--dur-fast) var(--spring-effects),
-        box-shadow var(--dur-fast) var(--spring-effects);
-    }
-    .btn:hover { transform: translateY(-1px); filter: brightness(1.03); }
-    .btn:active {
-      border-radius: 10px;
-      transform: scale(0.94);
-    }
-    .btn-primary {
-      background: var(--md-primary);
-      color: var(--md-on-primary);
-      box-shadow: 0 3px 12px color-mix(in srgb, var(--md-primary) 35%, transparent);
-    }
-    .btn-tonal {
-      background: var(--md-secondary-container);
-      color: var(--md-on-secondary-container);
-    }
-    .btn-tertiary {
-      background: var(--md-tertiary-container);
-      color: var(--md-on-tertiary-container);
-    }
-    .btn-icon {
-      padding: 8px;
-      width: 36px;
-      height: 36px;
-      justify-content: center;
-    }
-
-    /* Theme Swatch Dots */
     .swatch-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      background: var(--md-surface-container);
-      border-radius: var(--shape-pill);
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 9px; background: var(--md-surface-container); border-radius: 22px;
     }
     .swatch {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform var(--dur-med) var(--spring-bouncy), border-radius var(--dur-fast) var(--spring-bouncy);
+      width: 18px; height: 18px; border-radius: 10px;
+      border: 2px solid transparent; cursor: pointer;
+      transition: transform 320ms var(--spring-bouncy), border-radius 320ms var(--spring-bouncy);
     }
-    .swatch:hover { transform: scale(1.22); }
-    .swatch.active {
-      border-color: var(--md-on-surface);
-      border-radius: 6px;
-      transform: scale(1.12);
-    }
+    .swatch:hover { transform: scale(1.2); }
+    .swatch.active { border-color: var(--md-on-surface); border-radius: 5px; transform: scale(1.12); }
 
-    /* Main 3-Column Workspace */
+    /* ==========================================================================
+       3-COLUMN DESKTOP WORKSPACE
+       ========================================================================== */
     .workspace {
       display: grid;
       grid-template-columns: 280px 1fr 310px;
@@ -460,173 +312,97 @@
     }
 
     .panel-header {
-      padding: 14px 16px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      padding: 13px 16px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       border-bottom: 1px solid var(--md-outline-variant);
     }
-    .panel-title {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
+    .panel-title { font-size: 14px; font-weight: 700; }
 
-    /* ==========================================================================
-       LEFT PANEL — UPLOAD & GLYPH EXPLORER
-       ========================================================================== */
+    /* Left Panel: Upload & Glyphs */
     .upload-box {
-      margin: 12px;
-      padding: 14px;
+      margin: 12px; padding: 14px;
       border: 2px dashed var(--md-primary);
       border-radius: var(--shape-lg);
       background: color-mix(in srgb, var(--md-primary-container) 42%, transparent);
-      text-align: center;
-      cursor: pointer;
-      transition: transform var(--dur-med) var(--spring-bouncy), background var(--dur-fast) var(--spring-effects);
+      text-align: center; cursor: pointer;
+      transition: transform 320ms var(--spring-bouncy), background-color 200ms var(--spring-effects);
     }
-    .upload-box:hover, .upload-box.dragover {
-      transform: scale(1.02);
-      background: var(--md-primary-container);
-    }
-    .upload-box p {
-      margin: 4px 0 0;
-      font-size: 11.5px;
-      color: var(--md-on-surface-variant);
-      font-weight: 600;
-    }
+    .upload-box:hover, .upload-box.dragover { transform: scale(1.02); background: var(--md-primary-container); }
+    .upload-box p { margin: 4px 0 0; font-size: 12px; color: var(--md-on-surface-variant); font-weight: 500; }
     .pill-mini {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: var(--shape-pill);
-      background: var(--md-surface-container-highest);
-      color: var(--md-on-surface-variant);
-      margin-top: 6px;
+      display: inline-block; font-size: 10.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 14px;
+      background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); margin-top: 6px;
     }
-    .pill-mini.ready {
-      background: var(--md-tertiary-container);
-      color: var(--md-on-tertiary-container);
-    }
+    .pill-mini.ready { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
 
-    .filter-bar {
-      padding: 0 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .filter-bar { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; }
     .input-m3 {
-      width: 100%;
-      padding: 9px 13px;
+      width: 100%; padding: 9px 12px;
       border-radius: var(--shape-md);
       border: 1.5px solid var(--md-outline-variant);
       background: var(--md-surface-container-lowest);
       color: var(--md-on-surface);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      outline: none;
-      transition: border-color var(--dur-fast) var(--spring-effects), box-shadow var(--dur-fast) var(--spring-effects);
+      font-family: inherit; font-size: 13px; font-weight: 500; outline: none;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
     }
     .input-m3:focus {
       border-color: var(--md-primary);
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 20%, transparent);
     }
 
-    .chip-row {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
+    .chip-row { display: flex; gap: 5px; flex-wrap: wrap; }
     .chip {
       border: 1px solid var(--md-outline-variant);
       background: var(--md-surface-container);
       color: var(--md-on-surface-variant);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: var(--shape-pill);
-      cursor: pointer;
-      transition: all var(--dur-fast) var(--spring-bouncy);
+      font-size: 11.5px; padding: 5px 11px;
     }
     .chip.active {
       background: var(--md-primary-container);
       color: var(--md-on-primary-container);
       border-color: transparent;
+      border-radius: 10px;
     }
-    .chip:active { transform: scale(0.92); border-radius: 6px; }
 
     .glyph-grid {
-      flex: 1;
-      overflow-y: auto;
-      padding: 6px 12px 14px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      align-content: start;
+      flex: 1; overflow-y: auto; padding: 6px 12px 16px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: start;
+      -webkit-overflow-scrolling: touch;
     }
 
     .glyph-card {
-      position: relative;
-      aspect-ratio: 1;
-      border-radius: var(--shape-md);
+      position: relative; aspect-ratio: 1;
+      border-radius: 16px;
       background: var(--md-surface-container-lowest);
       border: 1.5px solid var(--md-outline-variant);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; padding: 4px;
       transition:
-        transform var(--dur-med) var(--spring-bouncy),
-        border-radius var(--dur-fast) var(--spring-bouncy),
-        border-color var(--dur-fast) var(--spring-effects),
-        background var(--dur-fast) var(--spring-effects);
+        transform 340ms var(--spring-bouncy),
+        border-radius 340ms var(--spring-bouncy),
+        border-color 180ms ease, background-color 180ms ease;
     }
-    .glyph-card:hover {
-      transform: translateY(-2px) scale(1.04);
-      border-color: var(--md-primary);
-    }
+    .glyph-card:hover { transform: translateY(-2px) scale(1.04); border-color: var(--md-primary); }
+    .glyph-card:active { transform: scale(0.92); border-radius: 10px; }
     .glyph-card.active {
-      background: var(--md-primary-container);
-      border-color: var(--md-primary);
-      border-radius: 18px;
-      transform: scale(1.03);
+      background: var(--md-primary-container); border-color: var(--md-primary);
+      border-radius: 12px; transform: scale(1.03);
       box-shadow: 0 4px 14px color-mix(in srgb, var(--md-primary) 24%, transparent);
     }
-    .glyph-card svg {
-      width: 34px;
-      height: 34px;
-      fill: var(--md-on-surface);
-    }
+    .glyph-card svg { width: 32px; height: 32px; fill: var(--md-on-surface); }
     .glyph-card.active svg { fill: var(--md-on-primary-container); }
     .glyph-card .g-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--md-on-surface-variant);
-      margin-top: 2px;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-size: 10.5px; font-weight: 700; color: var(--md-on-surface-variant);
+      margin-top: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .glyph-card.edited::after {
-      content: '';
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--md-tertiary);
+      content: ''; position: absolute; top: 5px; right: 5px;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--md-tertiary);
     }
 
     /* ==========================================================================
-       CENTER STAGE — INTERACTIVE BEZIER CANVAS
+       CENTER STAGE — TOUCH-FIRST VECTOR CANVAS
        ========================================================================== */
     .stage {
       position: relative;
@@ -634,288 +410,386 @@
       border: 1px solid var(--md-outline-variant);
       border-radius: var(--shape-xl);
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      display: flex; flex-direction: column;
+      min-height: 0;
     }
 
     canvas#editor-canvas {
-      width: 100%;
-      height: 100%;
+      width: 100%; height: 100%;
       display: block;
       cursor: crosshair;
+      touch-action: none; /* Critical for mobile dragging & pinch-zoom */
     }
 
-    /* Floating M3 Expressive Tool Dock */
     .floating-dock {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 8px;
-      background: color-mix(in srgb, var(--md-surface-container-high) 90%, transparent);
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 4px; padding: 5px 7px;
+      background: color-mix(in srgb, var(--md-surface-container-high) 92%, transparent);
       backdrop-filter: blur(12px);
       border: 1px solid var(--md-outline-variant);
-      border-radius: var(--shape-pill);
+      border-radius: 26px;
       box-shadow: 0 8px 28px rgba(0,0,0,0.10);
-      z-index: 10;
-      max-width: calc(100% - 24px);
-      overflow-x: auto;
+      z-index: 10; max-width: calc(100% - 20px); overflow-x: auto;
+      scrollbar-width: none;
     }
-    .dock-sep {
-      width: 1px;
-      height: 22px;
-      background: var(--md-outline-variant);
-      margin: 0 3px;
-      flex-shrink: 0;
-    }
+    .floating-dock::-webkit-scrollbar { display: none; }
+    .dock-sep { width: 1px; height: 20px; background: var(--md-outline-variant); margin: 0 2px; flex-shrink: 0; }
     .tool-btn {
-      border: none;
-      background: transparent;
-      color: var(--md-on-surface-variant);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: var(--shape-pill);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-      transition: all var(--dur-fast) var(--spring-bouncy);
+      background: transparent; color: var(--md-on-surface-variant);
+      font-size: 12px; padding: 7px 11px;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;
     }
     .tool-btn:hover { background: var(--md-surface-container-highest); color: var(--md-on-surface); }
-    .tool-btn.active {
-      background: var(--md-primary);
-      color: var(--md-on-primary);
-      border-radius: 12px;
-    }
-    .tool-btn:active { transform: scale(0.91); }
+    .tool-btn.active { background: var(--md-primary); color: var(--md-on-primary); border-radius: 12px; }
 
-    .floating-zoom {
+    /* Mobile Mini Preview Strip (shown on mobile above bottom of stage or top) */
+    .mobile-mini-preview {
+      display: none;
       position: absolute;
-      bottom: 14px;
-      right: 14px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 5px 8px;
-      background: color-mix(in srgb, var(--md-surface-container-high) 90%, transparent);
-      backdrop-filter: blur(12px);
+      top: 64px;
+      left: 12px;
+      right: 12px;
+      padding: 6px 12px;
+      background: color-mix(in srgb, var(--md-surface-container) 92%, transparent);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--md-outline-variant);
-      border-radius: var(--shape-pill);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-      font-size: 12px;
-      font-weight: 700;
+      border-radius: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 8;
+      pointer-events: none;
+    }
+    .mobile-mini-preview .mini-sample {
+      font-family: 'LiveStudioFont', sans-serif;
+      font-size: 24px;
+      line-height: 1.1;
+      color: var(--md-on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mobile-mini-preview small {
+      font-size: 10px; font-weight: 700; color: var(--md-primary); text-transform: uppercase; flex-shrink: 0;
     }
 
-    .floating-hint {
+    /* Touch Nudge D-Pad (shown whenever point(s) are selected) */
+    .nudge-pad {
       position: absolute;
       bottom: 14px;
       left: 14px;
+      display: none;
+      grid-template-columns: repeat(3, 36px);
+      grid-template-rows: repeat(2, 34px);
+      gap: 4px;
+      padding: 6px;
+      background: color-mix(in srgb, var(--md-surface-container-high) 94%, transparent);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      z-index: 9;
+    }
+    .nudge-pad.visible { display: grid; }
+    .nudge-btn {
+      border: none; border-radius: 14px;
+      background: var(--md-surface-container-lowest);
+      color: var(--md-on-surface); font-weight: 900; font-size: 14px;
+      cursor: pointer; display: grid; place-items: center;
+      transition: transform 220ms var(--spring-bouncy), border-radius 220ms var(--spring-bouncy), background-color 150ms ease;
+    }
+    .nudge-btn:active { transform: scale(0.86); border-radius: 7px; background: var(--md-primary-container); }
+
+    .floating-zoom {
+      position: absolute; bottom: 14px; right: 14px;
+      display: flex; align-items: center; gap: 3px; padding: 4px 7px;
+      background: color-mix(in srgb, var(--md-surface-container-high) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      font-size: 12px; font-weight: 700; z-index: 9;
+    }
+
+    .floating-hint {
+      position: absolute; bottom: 14px; left: 14px;
       padding: 7px 13px;
       background: color-mix(in srgb, var(--md-secondary-container) 92%, transparent);
       color: var(--md-on-secondary-container);
-      border-radius: var(--shape-pill);
-      font-size: 11.5px;
-      font-weight: 700;
+      border-radius: 20px; font-size: 11.5px; font-weight: 700;
       pointer-events: none;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     }
 
     /* ==========================================================================
        RIGHT PANEL — INSPECTOR & LIVE FONTFACE TESTER
        ========================================================================== */
     .inspector-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      flex: 1; overflow-y: auto; padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+      -webkit-overflow-scrolling: touch;
     }
-
     .card-section {
-      background: var(--md-surface-container);
-      border-radius: var(--shape-lg);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: var(--md-surface-container); border-radius: var(--shape-lg);
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
     .card-section h3 {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--md-primary);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      margin: 0; font-size: 11.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--md-primary);
+      display: flex; align-items: center; justify-content: space-between;
     }
-
-    .field-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .field label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--md-on-surface-variant);
-      margin-bottom: 4px;
+      display: block; font-size: 11px; font-weight: 700;
+      color: var(--md-on-surface-variant); margin-bottom: 4px;
     }
-
     .live-preview-box {
-      width: 100%;
-      min-height: 110px;
-      resize: vertical;
-      border-radius: var(--shape-md);
-      border: 1.5px solid var(--md-outline-variant);
-      background: var(--md-surface-container-lowest);
-      color: var(--md-on-surface);
-      padding: 12px;
-      font-family: 'LiveStudioFont', sans-serif;
-      font-size: 34px;
-      line-height: 1.25;
-      outline: none;
-      transition: border-color var(--dur-fast) var(--spring-effects);
+      width: 100%; min-height: 110px; resize: vertical;
+      border-radius: var(--shape-md); border: 1.5px solid var(--md-outline-variant);
+      background: var(--md-surface-container-lowest); color: var(--md-on-surface);
+      padding: 12px; font-family: 'LiveStudioFont', sans-serif;
+      font-size: 34px; line-height: 1.25; outline: none;
     }
     .live-preview-box:focus { border-color: var(--md-primary); }
+    .range-m3 { width: 100%; accent-color: var(--md-primary); cursor: pointer; }
 
-    .range-m3 {
-      width: 100%;
-      accent-color: var(--md-primary);
-      cursor: pointer;
+    /* ==========================================================================
+       MOBILE BOTTOM NAVIGATION BAR
+       ========================================================================== */
+    .mobile-nav {
+      display: none;
+      background: var(--md-surface-container-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 26px;
+      padding: 6px;
+      gap: 6px;
+      justify-content: space-around;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .m-nav-btn {
+      flex: 1;
+      background: transparent;
+      color: var(--md-on-surface-variant);
+      padding: 8px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11.5px;
+    }
+    .m-nav-btn span.m-ico { font-size: 17px; line-height: 1; }
+    .m-nav-btn.active {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-radius: 16px;
+    }
+    .m-nav-btn:active { transform: scale(0.92); border-radius: 10px; }
+
+    /* ==========================================================================
+       M3 EXPRESSIVE SHAPE-MORPHING LOADING INDICATOR
+       ========================================================================== */
+    .loader-overlay {
+      position: fixed; inset: 0; z-index: 950;
+      background: color-mix(in srgb, var(--md-surface) 78%, transparent);
+      backdrop-filter: blur(8px);
+      display: grid; place-items: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 220ms var(--spring-effects);
+    }
+    .loader-overlay.show { opacity: 1; pointer-events: auto; }
+
+    .loader-pill {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      padding: 26px 34px;
+      background: var(--md-surface-container-high);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 32px;
+      box-shadow: 0 18px 46px rgba(0,0,0,0.18);
+      transform: scale(0.86);
+      transition: transform 360ms var(--spring-bouncy);
+    }
+    .loader-overlay.show .loader-pill { transform: scale(1); }
+
+    .m3-morph-spinner {
+      width: 56px; height: 56px;
+      background: var(--md-primary);
+      display: grid; place-items: center;
+      color: var(--md-on-primary);
+      font-weight: 900; font-size: 18px;
+      animation: m3ExpressiveMorph 1.9s infinite var(--spring-bouncy);
+    }
+    @keyframes m3ExpressiveMorph {
+      0%   { border-radius: 50%; transform: rotate(0deg) scale(1); background: var(--md-primary); }
+      25%  { border-radius: 14px; transform: rotate(90deg) scale(1.1); background: var(--md-tertiary); }
+      50%  { border-radius: 28px 6px 28px 6px; transform: rotate(180deg) scale(0.94); background: var(--md-primary); }
+      75%  { border-radius: 16px; transform: rotate(270deg) scale(1.1); background: var(--md-tertiary); }
+      100% { border-radius: 50%; transform: rotate(360deg) scale(1); background: var(--md-primary); }
+    }
+    .loader-label { font-size: 14px; font-weight: 700; color: var(--md-on-surface); }
+
+    /* ==========================================================================
+       COACH-MARK TUTORIAL OVERLAY
+       ========================================================================== */
+    .coach-layer {
+      position: fixed; inset: 0; z-index: 900;
+      pointer-events: none; opacity: 0;
+      transition: opacity 250ms ease;
+    }
+    .coach-layer.open { opacity: 1; pointer-events: auto; }
+
+    .coach-spotlight {
+      position: fixed;
+      border-radius: 20px;
+      box-shadow: 0 0 0 9999px rgba(10, 8, 18, 0.68);
+      border: 3px solid var(--md-primary);
+      pointer-events: none;
+      transition: all 420ms var(--spring-spatial);
+    }
+    .coach-spotlight::after {
+      content: ''; position: absolute; inset: -8px;
+      border-radius: 26px; border: 2px solid var(--md-tertiary);
+      animation: coachPulse 1.5s infinite ease-out;
+    }
+    @keyframes coachPulse {
+      0% { transform: scale(0.98); opacity: 0.9; }
+      100% { transform: scale(1.07); opacity: 0; }
     }
 
-    /* Expressive Snackbar */
+    .coach-card {
+      position: fixed;
+      width: min(340px, calc(100vw - 24px));
+      background: var(--md-surface-container-lowest);
+      color: var(--md-on-surface);
+      border: 1.5px solid var(--md-primary);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.34);
+      display: flex; flex-direction: column; gap: 10px;
+      transition: all 420ms var(--spring-bouncy);
+      z-index: 902;
+    }
+    .coach-step-tag {
+      display: inline-block; align-self: flex-start;
+      font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 14px;
+      background: var(--md-primary-container); color: var(--md-on-primary-container);
+    }
+    .coach-card h4 { margin: 0; font-size: 17px; font-weight: 900; }
+    .coach-card p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--md-on-surface-variant); }
+    .coach-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; gap: 8px; }
+
+    /* Snackbar & Modal */
     .snackbar {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
+      position: fixed; bottom: 82px; left: 50%;
       transform: translateX(-50%) translateY(90px) scale(0.92);
-      background: var(--md-on-surface);
-      color: var(--md-surface);
-      padding: 11px 20px;
-      border-radius: var(--shape-pill);
-      font-size: 13px;
-      font-weight: 700;
+      background: var(--md-on-surface); color: var(--md-surface);
+      padding: 10px 18px; border-radius: 22px; font-size: 13px; font-weight: 700;
       box-shadow: 0 10px 30px rgba(0,0,0,0.22);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 999;
-      transition:
-        transform var(--dur-med) var(--spring-bouncy),
-        opacity var(--dur-fast) var(--spring-effects);
+      opacity: 0; pointer-events: none; z-index: 960;
+      max-width: 90vw; text-align: center;
+      transition: transform 360ms var(--spring-bouncy), opacity 200ms ease;
     }
-    .snackbar.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
+    .snackbar.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 
-    /* Expressive Morphing Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.4);
-      backdrop-filter: blur(4px);
-      display: grid;
-      place-items: center;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 100;
-      transition: opacity var(--dur-fast) var(--spring-effects);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.42); backdrop-filter: blur(4px);
+      display: grid; place-items: center; opacity: 0; pointer-events: none; z-index: 910;
+      transition: opacity 200ms ease;
     }
     .modal-backdrop.open { opacity: 1; pointer-events: auto; }
     .modal-card {
-      width: min(400px, 92vw);
-      background: var(--md-surface-container-low);
-      border: 1px solid var(--md-outline-variant);
-      border-radius: var(--shape-xl);
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-      transform: scale(0.86) translateY(20px);
-      transition: transform var(--dur-med) var(--spring-bouncy);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      width: min(390px, 92vw); background: var(--md-surface-container-low);
+      border: 1px solid var(--md-outline-variant); border-radius: var(--shape-xl);
+      padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      transform: scale(0.86) translateY(18px);
+      transition: transform 380ms var(--spring-bouncy);
+      display: flex; flex-direction: column; gap: 14px;
     }
     .modal-backdrop.open .modal-card { transform: scale(1) translateY(0); }
 
-    @media (max-width: 1024px) {
-      .workspace { grid-template-columns: 220px 1fr 260px; }
-    }
-    @media (max-width: 820px) {
-      body, html { overflow: auto; height: auto; }
-      .app-shell { height: auto; }
-      .workspace { grid-template-columns: 1fr; }
-      .stage { height: 460px; }
-      .glyph-grid { max-height: 220px; }
+    /* ==========================================================================
+       RESPONSIVE MOBILE UI (<= 860px)
+       ========================================================================== */
+    @media (max-width: 860px) {
+      .app-shell { padding: 8px; gap: 8px; }
+      .topbar { padding: 8px 12px; border-radius: 22px; }
+      .brand-title small { display: none; }
+      .swatch-row { display: none; } /* Keep mobile topbar super clean */
+      .btn { padding: 8px 12px; font-size: 12px; }
+      .seg-btn { padding: 6px 10px; font-size: 11.5px; }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
+      }
+      /* Tabbed mobile panels */
+      .workspace > .panel,
+      .workspace > .stage { display: none; }
+      .workspace > .mobile-active { display: flex; }
+
+      .glyph-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .glyph-card svg { width: 38px; height: 38px; }
+
+      .floating-hint { display: none; }
+      .mobile-mini-preview { display: flex; }
+      .nudge-pad.visible { bottom: 12px; left: 10px; }
+      .floating-zoom { bottom: 12px; right: 10px; }
+      .mobile-nav { display: flex; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- TOP BAR -->
+    <!-- TOP APP BAR -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-badge" id="logo-badge" title="M3 Expressive Spring Morph!">
-          <!-- M3 Expressive 8-leaf Clover SVG -->
+        <div class="brand-badge" id="logo-badge" title="GlyphPop Studio">
           <svg viewBox="0 0 100 100">
             <path d="M50,6 C61,6 68,14 70,23 C79,21 89,26 92,36 C95,46 89,56 81,61 C88,68 90,79 83,87 C76,95 64,95 57,88 C52,96 41,98 32,93 C23,88 20,77 25,68 C16,67 8,60 7,50 C6,40 13,31 22,29 C19,20 24,10 34,7 C41,5 46,6 50,6 Z" />
           </svg>
           <span>Aa</span>
         </div>
         <div class="brand-title">
-          <strong>GlyphPop Studio</strong>
-          <small>Single-File Font Editor &amp; Creator</small>
+          <strong>GlyphPop</strong>
+          <small>M3 Expressive Font Studio</small>
         </div>
       </div>
 
       <div class="topbar-group">
-        <div class="segmented">
-          <button class="seg-btn active" id="mode-edit-btn">Upload &amp; Edit</button>
+        <div class="segmented" id="mode-switcher">
+          <button class="seg-btn active" id="mode-edit-btn">Edit Font</button>
           <button class="seg-btn" id="mode-create-btn">Create New</button>
         </div>
-        <button class="btn btn-tonal" id="btn-load-demo">Load Demo Font</button>
+        <button class="btn btn-tonal" id="btn-load-demo">Demo</button>
         <button class="btn btn-primary" id="btn-export">Export .OTF</button>
       </div>
 
       <div class="topbar-group">
-        <div class="swatch-row" title="M3 Expressive Palettes">
+        <div class="swatch-row" title="Expressive Palettes">
           <button class="swatch active" data-theme-pick="orchid" style="background:#7B2CBF"></button>
           <button class="swatch" data-theme-pick="tangerine" style="background:#D84315"></button>
           <button class="swatch" data-theme-pick="lime" style="background:#006B58"></button>
           <button class="swatch" data-theme-pick="cobalt" style="background:#1D4ED8"></button>
         </div>
         <button class="btn btn-icon" id="btn-toggle-dark" title="Toggle Dark/Light">◐</button>
+        <button class="btn btn-tertiary" id="btn-help" style="padding:8px 12px;" title="Start Tutorial">? Help</button>
       </div>
     </header>
 
     <!-- MAIN WORKSPACE -->
     <main class="workspace">
-      <!-- LEFT PANEL: UPLOAD & GLYPHS -->
-      <aside class="panel">
+      <!-- PANEL 1: GLYPHS & UPLOAD -->
+      <aside class="panel mobile-active" data-tab="glyphs" id="panel-glyphs">
         <div class="panel-header">
-          <span class="panel-title">Glyphs (<span id="glyph-count">0</span>)</span>
-          <button class="btn btn-tertiary" id="btn-add-glyph" style="padding:5px 11px;font-size:11.5px;">+ Add Char</button>
+          <span class="panel-title">Letters (<span id="glyph-count">0</span>)</span>
+          <button class="btn btn-tertiary" id="btn-add-glyph" style="padding:6px 12px;font-size:12px;">+ Add Char</button>
         </div>
 
         <div class="upload-box" id="dropzone">
           <input type="file" id="file-input" accept=".ttf,.otf,.woff,.woff2" hidden />
-          <strong style="font-size:13px;">Drop Font File Here</strong>
+          <strong style="font-size:13px;">Tap or Drop Font File</strong>
           <p>.ttf, .otf, .woff, .woff2</p>
           <span class="pill-mini" id="woff2-status">Loading WOFF2 WASM…</span>
         </div>
 
         <div class="filter-bar">
-          <input type="text" class="input-m3" id="glyph-search" placeholder="Search char or name (e.g. t, A)…" />
+          <input type="text" class="input-m3" id="glyph-search" placeholder="Find a letter (e.g. t, A)…" />
           <div class="chip-row" id="filter-chips">
             <button class="chip active" data-filter="all">All</button>
             <button class="chip" data-filter="lower">a–z</button>
@@ -928,27 +802,42 @@
         <div class="glyph-grid" id="glyph-grid"></div>
       </aside>
 
-      <!-- CENTER STAGE: INTERACTIVE VECTOR CANVAS -->
-      <section class="stage" id="stage">
-        <div class="floating-dock">
-          <button class="tool-btn active" data-tool="select" title="Select / Box-Select & Move Points (V)">↖ Select</button>
-          <button class="tool-btn" data-tool="pen" title="Draw New Closed Contour (P)">✒ Pen</button>
-          <button class="tool-btn" data-tool="rect" title="Stamp Rectangle (R)">▭ Rect</button>
-          <button class="tool-btn" data-tool="oval" title="Stamp Oval (O)">◯ Oval</button>
+      <!-- PANEL 2: INTERACTIVE VECTOR CANVAS -->
+      <section class="stage" data-tab="editor" id="stage">
+        <div class="floating-dock" id="tool-dock">
+          <button class="tool-btn active" data-tool="select">↖ Move</button>
+          <button class="tool-btn" data-tool="pen">✒ Draw</button>
+          <button class="tool-btn" data-tool="rect">▭ Rect</button>
+          <button class="tool-btn" data-tool="oval">◯ Oval</button>
           <div class="dock-sep"></div>
-          <button class="tool-btn" id="btn-snap" title="Snap to 25-unit Grid">⊞ Snap: Off</button>
-          <button class="tool-btn" id="btn-undo" title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>
-          <button class="tool-btn" id="btn-redo" title="Redo (Ctrl/Cmd+Shift+Z)">↷ Redo</button>
+          <button class="tool-btn" id="btn-snap">⊞ Snap</button>
+          <button class="tool-btn" id="btn-undo">↶ Undo</button>
+          <button class="tool-btn" id="btn-redo">↷ Redo</button>
           <div class="dock-sep"></div>
-          <button class="tool-btn" id="btn-del-pt" title="Delete Selected Point(s) (Del)">✕ Point</button>
-          <button class="tool-btn" id="btn-del-contour" title="Delete Active Contour">🗑 Shape</button>
-          <button class="tool-btn" id="btn-reset-glyph" title="Revert Glyph">↺ Reset</button>
+          <button class="tool-btn" id="btn-del-pt">✕ Pt</button>
+          <button class="tool-btn" id="btn-reset-glyph">↺ Reset</button>
+        </div>
+
+        <!-- Mobile Live Mini-Preview Strip -->
+        <div class="mobile-mini-preview" id="mobile-mini-preview">
+          <small>Live</small>
+          <div class="mini-sample" id="mini-sample-text">tall tail test</div>
         </div>
 
         <canvas id="editor-canvas"></canvas>
 
+        <!-- Touch-friendly Nudge Pad (Appears when point(s) are selected!) -->
+        <div class="nudge-pad" id="nudge-pad">
+          <div></div>
+          <button class="nudge-btn" data-dx="0" data-dy="15">↑</button>
+          <div></div>
+          <button class="nudge-btn" data-dx="-15" data-dy="0">←</button>
+          <button class="nudge-btn" data-dx="0" data-dy="-15">↓</button>
+          <button class="nudge-btn" data-dx="15" data-dy="0">→</button>
+        </div>
+
         <div class="floating-hint" id="canvas-hint">
-          Drag on empty space to box-select points (e.g. the tail of 't') • Scroll to zoom • Space+Drag to pan
+          Drag a box around dots (like 't' tail) & pull! • Scroll to zoom • Space+Drag to pan
         </div>
 
         <div class="floating-zoom">
@@ -959,18 +848,17 @@
         </div>
       </section>
 
-      <!-- RIGHT PANEL: LIVE FONTFACE TESTER & INSPECTOR -->
-      <aside class="panel">
+      <!-- PANEL 3: LIVE PREVIEW & INSPECTOR -->
+      <aside class="panel" data-tab="preview" id="panel-preview">
         <div class="panel-header">
-          <span class="panel-title">Inspector &amp; Live Test</span>
+          <span class="panel-title">Live Test &amp; Details</span>
           <span class="pill-mini" id="active-glyph-badge" style="margin:0;">—</span>
         </div>
 
         <div class="inspector-body">
-          <!-- Live Browser FontFace Preview -->
-          <div class="card-section">
+          <div class="card-section" id="preview-card">
             <h3>
-              Live Font Preview
+              Type Here to Test Live
               <span id="preview-size-val" style="font-family:var(--font-mono);">34px</span>
             </h3>
             <textarea class="live-preview-box" id="live-preview" spellcheck="false">tall tail test
@@ -978,42 +866,41 @@ The quick font</textarea>
             <input type="range" class="range-m3" id="preview-size" min="16" max="84" value="34" />
           </div>
 
-          <!-- Quick Tail / Transform Helpers -->
           <div class="card-section">
-            <h3>Selected Points &amp; Glyph</h3>
+            <h3>Letter &amp; Quick Effects</h3>
             <div class="field-grid">
               <div class="field">
-                <label>Advance Width</label>
+                <label>Letter Width</label>
                 <input type="number" class="input-m3" id="inp-adv-width" step="10" />
               </div>
               <div class="field">
-                <label>Unicode (Hex)</label>
+                <label>Unicode</label>
                 <input type="text" class="input-m3" id="inp-unicode" readonly />
               </div>
             </div>
             <div class="field-grid" id="pt-coords-wrap" style="opacity:0.5;">
               <div class="field">
-                <label>Point X</label>
+                <label>Selected X</label>
                 <input type="number" class="input-m3" id="inp-pt-x" step="5" disabled />
               </div>
               <div class="field">
-                <label>Point Y</label>
+                <label>Selected Y</label>
                 <input type="number" class="input-m3" id="inp-pt-y" step="5" disabled />
               </div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="chip" id="btn-flip-h">Flip H</button>
               <button class="chip" id="btn-flip-v">Flip V</button>
-              <button class="chip" id="btn-bolden">Thicken +15</button>
-              <button class="chip" id="btn-slant">Italicize 12°</button>
+              <button class="chip" id="btn-bolden">Thicken</button>
+              <button class="chip" id="btn-slant">Italicize</button>
+              <button class="chip" id="btn-del-contour">Delete Shape</button>
             </div>
           </div>
 
-          <!-- Font Metadata -->
           <div class="card-section">
-            <h3>Font Metadata</h3>
+            <h3>Font Info</h3>
             <div class="field">
-              <label>Family Name</label>
+              <label>Font Name</label>
               <input type="text" class="input-m3" id="inp-family" value="GlyphPop Demo" />
             </div>
             <div class="field-grid">
@@ -1040,19 +927,60 @@ The quick font</textarea>
         </div>
       </aside>
     </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="mobile-nav" id="mobile-nav">
+      <button class="m-nav-btn active" data-m-tab="glyphs">
+        <span class="m-ico">🔤</span>
+        <span>Letters</span>
+      </button>
+      <button class="m-nav-btn" data-m-tab="editor">
+        <span class="m-ico">✒️</span>
+        <span>Draw &amp; Edit</span>
+      </button>
+      <button class="m-nav-btn" data-m-tab="preview">
+        <span class="m-ico">✨</span>
+        <span>Test &amp; Export</span>
+      </button>
+    </nav>
   </div>
 
   <!-- Add Character Modal -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal-card">
-      <strong style="font-size:17px;">Add New Glyph Slot</strong>
+      <strong style="font-size:17px;">Add New Letter / Symbol</strong>
       <div class="field">
-        <label>Character (e.g., k, Z, @, ★)</label>
-        <input type="text" class="input-m3" id="new-char-input" maxlength="2" placeholder="Type a single character" />
+        <label>Type any character (e.g., k, Z, @, ★)</label>
+        <input type="text" class="input-m3" id="new-char-input" maxlength="2" placeholder="One character" />
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button class="btn" id="btn-cancel-add">Cancel</button>
-        <button class="btn btn-primary" id="btn-confirm-add">Create Glyph</button>
+        <button class="btn btn-primary" id="btn-confirm-add">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M3 Expressive Shape-Morphing Loader -->
+  <div class="loader-overlay" id="loader-overlay">
+    <div class="loader-pill">
+      <div class="m3-morph-spinner">Aa</div>
+      <div class="loader-label" id="loader-label">Working…</div>
+    </div>
+  </div>
+
+  <!-- Coach-Mark Tutorial Overlay -->
+  <div class="coach-layer" id="coach-layer">
+    <div class="coach-spotlight" id="coach-spotlight"></div>
+    <div class="coach-card" id="coach-card">
+      <span class="coach-step-tag" id="coach-step-tag">Step 1 of 6</span>
+      <h4 id="coach-title">Welcome!</h4>
+      <p id="coach-text">…</p>
+      <div class="coach-actions">
+        <button class="btn" id="coach-skip" style="padding:7px 12px;font-size:12px;">Skip</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-tonal" id="coach-prev" style="padding:7px 12px;font-size:12px;">Back</button>
+          <button class="btn btn-primary" id="coach-next" style="padding:7px 14px;font-size:12px;">Next →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1061,7 +989,7 @@ The quick font</textarea>
 
   <script>
     /* ==========================================================================
-       STATE & UTILITIES
+       STATE, TOUCH & MORPH HELPERS
        ========================================================================== */
     const state = {
       familyName: 'GlyphPop Demo',
@@ -1070,37 +998,88 @@ The quick font</textarea>
       ascender: 800,
       descender: -200,
       xHeight: 520,
-      glyphs: [],            // { name, unicode, advanceWidth, contours, originalContours, edited }
+      glyphs: [],
       activeGlyphIdx: 0,
       filter: 'all',
       search: '',
-      tool: 'select',        // 'select' | 'pen' | 'rect' | 'oval'
+      tool: 'select',
       snapGrid: false,
       gridSize: 25,
-      selectedNodes: [],     // [{ contourIdx, cmdIdx, role: 'anchor'|'cp1'|'cp2' }]
-      penPoints: [],         // for Pen tool in progress
+      selectedNodes: [],
+      penPoints: [],
       undoStack: [],
       redoStack: [],
-      view: { scale: 0.45, offsetX: 160, offsetY: 420 },
+      view: { scale: 0.45, offsetX: 140, offsetY: 400 },
       drag: null,
-      spaceDown: false
+      spaceDown: false,
+      mobileTab: 'glyphs',
+      hasFittedEditor: false
     };
 
     const $ = (id) => document.getElementById(id);
     const canvas = $('editor-canvas');
     const ctx = canvas.getContext('2d');
+    const isMobileUI = () => window.innerWidth <= 860;
+    const deepClone = (o) => JSON.parse(JSON.stringify(o));
+
+    // Trigger visible M3 shape morph on fast taps across all buttons
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('.btn, .seg-btn, .tool-btn, .chip, .m-nav-btn');
+      if (!btn) return;
+      btn.classList.add('is-morphing');
+      clearTimeout(btn._morphT);
+      btn._morphT = setTimeout(() => btn.classList.remove('is-morphing'), 190);
+    }, { passive: true });
 
     function showToast(msg) {
       const sb = $('snackbar');
       sb.textContent = msg;
       sb.classList.add('show');
       clearTimeout(sb._t);
-      sb._t = setTimeout(() => sb.classList.remove('show'), 2600);
+      sb._t = setTimeout(() => sb.classList.remove('show'), 2700);
     }
 
-    function deepClone(obj) {
-      return JSON.parse(JSON.stringify(obj));
+    async function withLoader(message, fn) {
+      const overlay = $('loader-overlay');
+      $('loader-label').textContent = message;
+      overlay.classList.add('show');
+      const start = performance.now();
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      try {
+        return await fn();
+      } finally {
+        const elapsed = performance.now() - start;
+        if (elapsed < 380) await new Promise(r => setTimeout(r, 380 - elapsed));
+        overlay.classList.remove('show');
+      }
     }
+
+    /* ==========================================================================
+       MOBILE TAB NAVIGATION
+       ========================================================================== */
+    function switchMobileTab(tab) {
+      state.mobileTab = tab;
+      document.querySelectorAll('.workspace > [data-tab]').forEach(el => {
+        el.classList.toggle('mobile-active', el.dataset.tab === tab);
+      });
+      document.querySelectorAll('.m-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mTab === tab);
+      });
+      if (tab === 'editor') {
+        requestAnimationFrame(() => {
+          resizeCanvas();
+          if (!state.hasFittedEditor) {
+            fitView();
+            state.hasFittedEditor = true;
+          }
+          drawCanvas();
+        });
+      }
+    }
+
+    document.querySelectorAll('.m-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchMobileTab(btn.dataset.mTab));
+    });
 
     /* ==========================================================================
        CONTOUR <-> OPENTYPE PATH CONVERSION
@@ -1127,21 +1106,12 @@ The quick font</textarea>
         if (!c.cmds.length) continue;
         let cx = 0, cy = 0;
         for (const cmd of c.cmds) {
-          if (cmd.type === 'M') {
-            path.moveTo(cmd.x, cmd.y);
-            cx = cmd.x; cy = cmd.y;
-          } else if (cmd.type === 'L') {
-            path.lineTo(cmd.x, cmd.y);
-            cx = cmd.x; cy = cmd.y;
-          } else if (cmd.type === 'C') {
-            path.curveTo(cmd.x1, cmd.y1, cmd.x2, cmd.y2, cmd.x, cmd.y);
-            cx = cmd.x; cy = cmd.y;
-          } else if (cmd.type === 'Q') {
-            // Exact degree elevation from Quadratic to Cubic Bézier for lossless CFF OTF export
-            const c1x = cx + (2 / 3) * (cmd.x1 - cx);
-            const c1y = cy + (2 / 3) * (cmd.y1 - cy);
-            const c2x = cmd.x + (2 / 3) * (cmd.x1 - cmd.x);
-            const c2y = cmd.y + (2 / 3) * (cmd.y1 - cmd.y);
+          if (cmd.type === 'M') { path.moveTo(cmd.x, cmd.y); cx = cmd.x; cy = cmd.y; }
+          else if (cmd.type === 'L') { path.lineTo(cmd.x, cmd.y); cx = cmd.x; cy = cmd.y; }
+          else if (cmd.type === 'C') { path.curveTo(cmd.x1, cmd.y1, cmd.x2, cmd.y2, cmd.x, cmd.y); cx = cmd.x; cy = cmd.y; }
+          else if (cmd.type === 'Q') {
+            const c1x = cx + (2 / 3) * (cmd.x1 - cx), c1y = cy + (2 / 3) * (cmd.y1 - cy);
+            const c2x = cmd.x + (2 / 3) * (cmd.x1 - cmd.x), c2y = cmd.y + (2 / 3) * (cmd.y1 - cmd.y);
             path.curveTo(c1x, c1y, c2x, c2y, cmd.x, cmd.y);
             cx = cmd.x; cy = cmd.y;
           }
@@ -1166,36 +1136,25 @@ The quick font</textarea>
     }
 
     /* ==========================================================================
-       DEMO FONT & BLANK FONT GENERATORS
+       DEMO & BLANK FONTS
        ========================================================================== */
     function svgStrToCommands(str) {
-      // Parses simple M/L/C/Z commands from our built-in demo glyphs
       const tokens = str.match(/[MLCZ]|-?\d+(\.\d+)?/g) || [];
       const cmds = [];
       let i = 0;
       while (i < tokens.length) {
         const t = tokens[i++];
-        if (t === 'M' || t === 'L') {
-          cmds.push({ type: t, x: +tokens[i++], y: +tokens[i++] });
-        } else if (t === 'C') {
-          cmds.push({
-            type: 'C',
-            x1: +tokens[i++], y1: +tokens[i++],
-            x2: +tokens[i++], y2: +tokens[i++],
-            x: +tokens[i++], y: +tokens[i++]
-          });
-        } else if (t === 'Z') {
-          cmds.push({ type: 'Z' });
-        }
+        if (t === 'M' || t === 'L') cmds.push({ type: t, x: +tokens[i++], y: +tokens[i++] });
+        else if (t === 'C') cmds.push({ type: 'C', x1: +tokens[i++], y1: +tokens[i++], x2: +tokens[i++], y2: +tokens[i++], x: +tokens[i++], y: +tokens[i++] });
+        else if (t === 'Z') cmds.push({ type: 'Z' });
       }
       return cmds;
     }
 
-    function loadDemoFont() {
+    function loadDemoFont(silent = false) {
       const demoDefs = {
         '.notdef': { w: 500, d: 'M60 0 L440 0 L440 700 L60 700 Z M120 60 L120 640 L380 640 L380 60 Z' },
         ' ': { w: 280, d: '' },
-        // Signature 't' with curvy tail ready to stretch!
         't': { w: 410, d: 'M135 670 L225 670 L225 510 L345 510 L345 435 L225 435 L225 145 C225 85 265 75 345 75 L345 0 L265 0 C145 0 135 80 135 160 L135 435 L55 435 L55 510 L135 510 Z' },
         'a': { w: 540, d: 'M250 520 C390 520 465 445 465 320 L465 0 L380 0 L380 55 C345 10 290 -10 225 -10 C115 -10 55 55 55 150 C55 250 135 305 270 305 L380 305 L380 335 C380 410 330 445 250 445 C180 445 140 415 125 370 L45 390 C75 475 150 520 250 520 Z M240 60 C320 60 380 105 380 185 L380 240 L270 240 C180 240 140 205 140 150 C140 90 180 60 240 60 Z' },
         'e': { w: 540, d: 'M280 520 C425 520 500 415 500 265 L500 230 L140 230 C145 120 205 65 295 65 C365 65 410 95 435 140 L500 100 C460 30 390 -10 290 -10 C140 -10 50 95 50 255 C50 415 140 520 280 520 Z M280 450 C195 450 145 390 140 295 L410 295 C405 395 355 450 280 450 Z' },
@@ -1211,7 +1170,6 @@ The quick font</textarea>
         'c': { w: 510, d: 'M275 520 C385 520 455 460 480 375 L395 350 C380 410 335 445 275 445 C185 445 135 370 135 255 C135 140 185 65 275 65 C340 65 385 100 400 160 L485 135 C455 45 385 -10 275 -10 C130 -10 45 95 45 255 C45 415 130 520 275 520 Z' },
         'k': { w: 510, d: 'M75 0 L165 0 L165 225 L230 285 L375 0 L480 0 L295 345 L465 510 L350 510 L165 320 L165 730 L75 730 Z' },
         'f': { w: 380, d: 'M140 0 L230 0 L230 435 L335 435 L335 510 L230 510 L230 570 C230 635 260 665 325 665 L355 665 L355 740 L305 740 C190 740 140 680 140 570 L140 510 L60 510 L60 435 L140 435 Z' },
-        'o': { w: 570, d: 'M285 520 C435 520 525 415 525 255 C525 95 435 -10 285 -10 C135 -10 45 95 45 255 C45 415 135 520 285 520 Z M285 445 C190 445 135 370 135 255 C135 140 190 65 285 65 C380 65 435 140 435 255 C435 370 380 445 285 445 Z' },
         'T': { w: 580, d: 'M245 0 L335 0 L335 640 L545 640 L545 720 L35 720 L35 640 L245 640 Z' },
         'H': { w: 680, d: 'M85 0 L175 0 L175 325 L505 325 L505 0 L595 0 L595 720 L505 720 L505 405 L175 405 L175 720 L85 720 Z' },
         'E': { w: 580, d: 'M85 0 L520 0 L520 80 L175 80 L175 330 L470 330 L470 410 L175 410 L175 640 L515 640 L515 720 L85 720 Z' },
@@ -1220,10 +1178,7 @@ The quick font</textarea>
 
       state.familyName = 'GlyphPop Demo';
       state.styleName = 'Regular';
-      state.unitsPerEm = 1000;
-      state.ascender = 800;
-      state.descender = -200;
-      state.xHeight = 520;
+      state.unitsPerEm = 1000; state.ascender = 800; state.descender = -200; state.xHeight = 520;
 
       state.glyphs = Object.entries(demoDefs).map(([ch, def]) => {
         const contours = commandsToContours(svgStrToCommands(def.d));
@@ -1238,98 +1193,94 @@ The quick font</textarea>
       });
 
       syncMetaInputs();
-      // Start directly on 't' so user can stretch its tail right away!
       const tIdx = state.glyphs.findIndex(g => g.unicode === 116);
-      selectGlyph(tIdx >= 0 ? tIdx : 1);
+      selectGlyph(tIdx >= 0 ? tIdx : 1, false);
       renderGlyphGrid();
       refreshLiveFont();
-      showToast("Loaded Demo Font — try dragging the bottom tail of 't'!");
+      if (!silent) showToast("Demo Font loaded — drag 't' tail dots!");
     }
 
-    function createBlankFont() {
-      state.familyName = 'MyExpressiveFont';
-      state.styleName = 'Regular';
-      state.unitsPerEm = 1000;
-      state.ascender = 800;
-      state.descender = -200;
-      state.xHeight = 520;
+    async function createBlankFont() {
+      await withLoader('Creating Blank Font…', () => {
+        state.familyName = 'MyExpressiveFont';
+        state.styleName = 'Regular';
+        state.unitsPerEm = 1000; state.ascender = 800; state.descender = -200; state.xHeight = 520;
 
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?';
-      state.glyphs = [
-        { name: '.notdef', unicode: undefined, advanceWidth: 500, contours: [], originalContours: [], edited: false },
-        { name: 'space', unicode: 32, advanceWidth: 300, contours: [], originalContours: [], edited: false }
-      ];
-      for (const ch of chars) {
-        state.glyphs.push({
-          name: ch,
-          unicode: ch.charCodeAt(0),
-          advanceWidth: 560,
-          contours: [],
-          originalContours: [],
-          edited: false
-        });
-      }
-      syncMetaInputs();
-      selectGlyph(2); // 'A'
-      setTool('pen');
-      renderGlyphGrid();
-      refreshLiveFont();
-      showToast('Created blank font! Use Pen (P), Rect (R), or Oval (O) to draw.');
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?';
+        state.glyphs = [
+          { name: '.notdef', unicode: undefined, advanceWidth: 500, contours: [], originalContours: [], edited: false },
+          { name: 'space', unicode: 32, advanceWidth: 300, contours: [], originalContours: [], edited: false }
+        ];
+        for (const ch of chars) {
+          state.glyphs.push({ name: ch, unicode: ch.charCodeAt(0), advanceWidth: 560, contours: [], originalContours: [], edited: false });
+        }
+        syncMetaInputs();
+        selectGlyph(2, isMobileUI());
+        setTool('pen');
+        renderGlyphGrid();
+        refreshLiveFont();
+        showToast('Blank font ready — tap Draw / Rect / Oval!');
+      });
     }
 
     /* ==========================================================================
-       FONT PARSING (TTF, OTF, WOFF, WOFF2) & EXPORT
+       FILE PARSING & OTF EXPORT WITH M3 LOADING INDICATOR
        ========================================================================== */
     async function handleFontFile(file) {
       if (!file) return;
-      try {
-        let buffer = await file.arrayBuffer();
-        const ext = file.name.split('.').pop().toLowerCase();
+      await withLoader(`Loading ${file.name}…`, async () => {
+        try {
+          let buffer = await file.arrayBuffer();
+          const ext = file.name.split('.').pop().toLowerCase();
 
-        if (ext === 'woff2') {
-          if (!window.__woff2Ready || !window.Module || typeof window.Module.decompress !== 'function') {
-            showToast('WOFF2 WASM is still loading or blocked offline. Try .ttf / .otf / .woff!');
-            return;
+          if (ext === 'woff2') {
+            if (!window.__woff2Ready || !window.Module || typeof window.Module.decompress !== 'function') {
+              showToast('WOFF2 WASM not ready yet—try .ttf/.otf/.woff!');
+              return;
+            }
+            $('loader-label').textContent = 'Decompressing WOFF2…';
+            buffer = Uint8Array.from(window.Module.decompress(buffer)).buffer;
           }
-          buffer = Uint8Array.from(window.Module.decompress(buffer)).buffer;
+
+          $('loader-label').textContent = 'Parsing glyph curves…';
+          const font = opentype.parse(buffer);
+          state.familyName = (font.names.fontFamily && (font.names.fontFamily.en || Object.values(font.names.fontFamily)[0])) || file.name.replace(/\.[^.]+$/, '');
+          state.styleName = (font.names.fontSubfamily && (font.names.fontSubfamily.en || Object.values(font.names.fontSubfamily)[0])) || 'Regular';
+          state.unitsPerEm = font.unitsPerEm || 1000;
+          state.ascender = font.ascender || Math.round(state.unitsPerEm * 0.8);
+          state.descender = font.descender <= 0 ? font.descender : -Math.round(state.unitsPerEm * 0.2);
+          state.xHeight = (font.tables.os2 && font.tables.os2.sxHeight) || Math.round(state.ascender * 0.65);
+
+          const list = [];
+          const maxGlyphs = Math.min(font.numGlyphs, 1200);
+          for (let i = 0; i < maxGlyphs; i++) {
+            const g = font.glyphs.get(i);
+            const cmds = (g.path && g.path.commands) ? g.path.commands : [];
+            const contours = commandsToContours(cmds);
+            list.push({
+              name: g.name || (g.unicode ? String.fromCharCode(g.unicode) : `g${i}`),
+              unicode: g.unicode,
+              advanceWidth: typeof g.advanceWidth === 'number' ? g.advanceWidth : Math.round(state.unitsPerEm * 0.5),
+              contours: deepClone(contours),
+              originalContours: deepClone(contours),
+              edited: false
+            });
+          }
+          state.glyphs = list;
+          syncMetaInputs();
+
+          const idxT = state.glyphs.findIndex(g => g.unicode === 116);
+          const idxA = state.glyphs.findIndex(g => g.unicode === 65);
+          const pick = idxT > 0 ? idxT : (idxA > 0 ? idxA : (state.glyphs.length > 1 ? 1 : 0));
+          selectGlyph(pick, isMobileUI());
+          renderGlyphGrid();
+          refreshLiveFont();
+          showToast(`Loaded "${state.familyName}" (${state.glyphs.length} letters)`);
+        } catch (err) {
+          console.error(err);
+          showToast('Could not read font: ' + (err.message || 'Unknown error'));
         }
-
-        const font = opentype.parse(buffer);
-        state.familyName = (font.names.fontFamily && (font.names.fontFamily.en || Object.values(font.names.fontFamily)[0])) || file.name.replace(/\.[^.]+$/, '');
-        state.styleName = (font.names.fontSubfamily && (font.names.fontSubfamily.en || Object.values(font.names.fontSubfamily)[0])) || 'Regular';
-        state.unitsPerEm = font.unitsPerEm || 1000;
-        state.ascender = font.ascender || Math.round(state.unitsPerEm * 0.8);
-        state.descender = font.descender <= 0 ? font.descender : -Math.round(state.unitsPerEm * 0.2);
-        state.xHeight = (font.tables.os2 && font.tables.os2.sxHeight) || Math.round(state.ascender * 0.65);
-
-        const list = [];
-        const maxGlyphs = Math.min(font.numGlyphs, 1200); // keep UI snappy
-        for (let i = 0; i < maxGlyphs; i++) {
-          const g = font.glyphs.get(i);
-          const cmds = (g.path && g.path.commands) ? g.path.commands : [];
-          const contours = commandsToContours(cmds);
-          list.push({
-            name: g.name || (g.unicode ? String.fromCharCode(g.unicode) : `g${i}`),
-            unicode: g.unicode,
-            advanceWidth: typeof g.advanceWidth === 'number' ? g.advanceWidth : Math.round(state.unitsPerEm * 0.5),
-            contours: deepClone(contours),
-            originalContours: deepClone(contours),
-            edited: false
-          });
-        }
-        state.glyphs = list;
-        syncMetaInputs();
-
-        const firstLetter = state.glyphs.findIndex(g => g.unicode === 116) // 't'
-          ?? state.glyphs.findIndex(g => g.unicode === 65);
-        selectGlyph(firstLetter > 0 ? firstLetter : (state.glyphs.length > 1 ? 1 : 0));
-        renderGlyphGrid();
-        refreshLiveFont();
-        showToast(`Loaded "${state.familyName}" (${state.glyphs.length} glyphs)`);
-      } catch (err) {
-        console.error(err);
-        showToast('Could not parse font file: ' + (err.message || 'Unknown error'));
-      }
+      });
     }
 
     function buildOpenTypeFont(subsetOnly = false) {
@@ -1339,9 +1290,7 @@ The quick font</textarea>
 
       const sourceGlyphs = subsetOnly && state.glyphs.length > 260
         ? state.glyphs.filter((g, idx) =>
-            idx === 0 ||
-            g === activeG ||
-            g.edited ||
+            idx === 0 || g === activeG || g.edited ||
             (g.unicode && (previewChars.has(g.unicode) || (g.unicode >= 32 && g.unicode <= 126)))
           )
         : state.glyphs;
@@ -1359,9 +1308,7 @@ The quick font</textarea>
           advanceWidth: Math.max(0, Math.round(g.advanceWidth || 0)),
           path: contoursToOpenTypePath(g.contours)
         };
-        if (typeof g.unicode === 'number' && g.unicode >= 0 && i !== 0) {
-          opts.unicode = g.unicode;
-        }
+        if (typeof g.unicode === 'number' && g.unicode >= 0 && i !== 0) opts.unicode = g.unicode;
         otGlyphs.push(new opentype.Glyph(opts));
       }
 
@@ -1376,7 +1323,7 @@ The quick font</textarea>
     }
 
     let fontUpdateTimer = null;
-    async function refreshLiveFont() {
+    function refreshLiveFont() {
       clearTimeout(fontUpdateTimer);
       fontUpdateTimer = setTimeout(async () => {
         try {
@@ -1384,50 +1331,42 @@ The quick font</textarea>
           const buffer = otFont.toArrayBuffer();
           const ff = new FontFace('LiveStudioFont', buffer);
           await ff.load();
-          // Remove older versions to keep memory clean
           for (const existing of document.fonts) {
             if (existing.family === 'LiveStudioFont') document.fonts.delete(existing);
           }
           document.fonts.add(ff);
-        } catch (e) {
-          console.warn('Live font build error:', e);
-        }
-      }, 40);
+        } catch (e) { /* ignore transient preview compile errors */ }
+      }, 45);
     }
 
-    function exportOTF() {
-      try {
-        const otFont = buildOpenTypeFont(false);
-        const buffer = otFont.toArrayBuffer();
-        const blob = new Blob([buffer], { type: 'font/opentype' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${(state.familyName || 'CustomFont').replace(/\s+/g, '-')}.otf`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Exported .OTF font file!');
-      } catch (e) {
-        console.error(e);
-        showToast('Export failed: ' + e.message);
-      }
+    async function exportOTF() {
+      await withLoader('Compiling .OTF Font…', () => {
+        try {
+          const otFont = buildOpenTypeFont(false);
+          const buffer = otFont.toArrayBuffer();
+          const blob = new Blob([buffer], { type: 'font/opentype' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${(state.familyName || 'CustomFont').replace(/\s+/g, '-')}.otf`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Exported .OTF font!');
+        } catch (e) {
+          showToast('Export failed: ' + e.message);
+        }
+      });
     }
 
     /* ==========================================================================
-       GLYPH SELECTION, UNDO/REDO & SIDEBAR UI
+       GLYPH SELECTION, UNDO/REDO & INSPECTOR
        ========================================================================== */
-    function activeGlyph() {
-      return state.glyphs[state.activeGlyphIdx];
-    }
+    const activeGlyph = () => state.glyphs[state.activeGlyphIdx];
 
     function pushUndo() {
       const g = activeGlyph();
       if (!g) return;
-      state.undoStack.push({
-        glyphIdx: state.activeGlyphIdx,
-        contours: deepClone(g.contours),
-        advanceWidth: g.advanceWidth
-      });
+      state.undoStack.push({ glyphIdx: state.activeGlyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth });
       if (state.undoStack.length > 60) state.undoStack.shift();
       state.redoStack = [];
     }
@@ -1436,49 +1375,36 @@ The quick font</textarea>
       const snap = state.undoStack.pop();
       if (!snap) return;
       const g = state.glyphs[snap.glyphIdx];
-      state.redoStack.push({
-        glyphIdx: snap.glyphIdx,
-        contours: deepClone(g.contours),
-        advanceWidth: g.advanceWidth
-      });
-      g.contours = snap.contours;
-      g.advanceWidth = snap.advanceWidth;
-      g.edited = true;
+      state.redoStack.push({ glyphIdx: snap.glyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth });
+      g.contours = snap.contours; g.advanceWidth = snap.advanceWidth; g.edited = true;
       state.selectedNodes = [];
-      updateInspector();
-      updateGlyphCardThumbnail(snap.glyphIdx);
-      refreshLiveFont();
-      drawCanvas();
+      updateInspector(); updateGlyphCardThumbnail(snap.glyphIdx); refreshLiveFont(); drawCanvas();
     }
 
     function redo() {
       const snap = state.redoStack.pop();
       if (!snap) return;
       const g = state.glyphs[snap.glyphIdx];
-      state.undoStack.push({
-        glyphIdx: snap.glyphIdx,
-        contours: deepClone(g.contours),
-        advanceWidth: g.advanceWidth
-      });
-      g.contours = snap.contours;
-      g.advanceWidth = snap.advanceWidth;
-      g.edited = true;
+      state.undoStack.push({ glyphIdx: snap.glyphIdx, contours: deepClone(g.contours), advanceWidth: g.advanceWidth });
+      g.contours = snap.contours; g.advanceWidth = snap.advanceWidth; g.edited = true;
       state.selectedNodes = [];
-      updateInspector();
-      updateGlyphCardThumbnail(snap.glyphIdx);
-      refreshLiveFont();
-      drawCanvas();
+      updateInspector(); updateGlyphCardThumbnail(snap.glyphIdx); refreshLiveFont(); drawCanvas();
     }
 
-    function selectGlyph(idx) {
+    function selectGlyph(idx, jumpToEditorOnMobile = false) {
       if (idx < 0 || idx >= state.glyphs.length) return;
       state.activeGlyphIdx = idx;
       state.selectedNodes = [];
       state.penPoints = [];
-      fitView();
+      state.hasFittedEditor = false;
       updateInspector();
       renderGlyphGrid();
-      drawCanvas();
+      if (jumpToEditorOnMobile && isMobileUI()) {
+        switchMobileTab('editor');
+      } else {
+        fitView();
+        drawCanvas();
+      }
     }
 
     function syncMetaInputs() {
@@ -1496,6 +1422,9 @@ The quick font</textarea>
       $('active-glyph-badge').textContent = `${charStr} (${g.name})`;
       $('inp-adv-width').value = Math.round(g.advanceWidth);
       $('inp-unicode').value = g.unicode !== undefined ? 'U+' + g.unicode.toString(16).toUpperCase().padStart(4, '0') : '—';
+
+      // Show Touch Nudge Pad whenever nodes are selected
+      $('nudge-pad').classList.toggle('visible', state.selectedNodes.length > 0 && state.tool === 'select');
 
       const ptWrap = $('pt-coords-wrap');
       const ix = $('inp-pt-x'), iy = $('inp-pt-y');
@@ -1543,11 +1472,8 @@ The quick font</textarea>
 
         const d = contoursToSvgPathD(g.contours);
         const label = g.unicode ? (g.unicode === 32 ? 'space' : String.fromCodePoint(g.unicode)) : g.name;
-        card.innerHTML = `
-          <svg viewBox="${vb}"><g transform="scale(1,-1)"><path d="${d}"></path></g></svg>
-          <span class="g-label">${label}</span>
-        `;
-        card.addEventListener('click', () => selectGlyph(idx));
+        card.innerHTML = `<svg viewBox="${vb}"><g transform="scale(1,-1)"><path d="${d}"></path></g></svg><span class="g-label">${label}</span>`;
+        card.addEventListener('click', () => selectGlyph(idx, true));
         grid.appendChild(card);
       });
       $('glyph-count').textContent = visibleCount;
@@ -1563,52 +1489,39 @@ The quick font</textarea>
     }
 
     /* ==========================================================================
-       CANVAS GEOMETRY, RENDERING & INTERACTION
+       CANVAS RENDERING & MULTI-TOUCH PINCH-ZOOM / DRAG
        ========================================================================== */
     function resizeCanvas() {
       const rect = $('stage').getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawCanvas();
     }
 
     function fitView() {
       const rect = $('stage').getBoundingClientRect();
-      const h = Math.max(200, rect.height - 130);
-      state.view.scale = h / (state.unitsPerEm || 1000);
+      if (rect.width === 0 || rect.height === 0) return;
+      const topPad = isMobileUI() ? 130 : 120;
+      const h = Math.max(160, rect.height - topPad);
+      state.view.scale = Math.min(rect.width / ((state.unitsPerEm || 1000) * 0.9), h / (state.unitsPerEm || 1000));
       const g = activeGlyph();
       const gw = (g ? g.advanceWidth : 550) * state.view.scale;
       state.view.offsetX = (rect.width - gw) / 2;
-      state.view.offsetY = rect.height * 0.72;
+      state.view.offsetY = rect.height * (isMobileUI() ? 0.76 : 0.72);
       $('zoom-label').textContent = Math.round(state.view.scale * 220) + '%';
     }
 
-    function f2s(fx, fy) {
-      return {
-        x: state.view.offsetX + fx * state.view.scale,
-        y: state.view.offsetY - fy * state.view.scale
-      };
-    }
-
-    function s2f(sx, sy) {
-      return {
-        x: (sx - state.view.offsetX) / state.view.scale,
-        y: (state.view.offsetY - sy) / state.view.scale
-      };
-    }
-
-    function snapVal(v) {
-      return state.snapGrid ? Math.round(v / state.gridSize) * state.gridSize : Math.round(v);
-    }
-
-    function cssVar(name) {
-      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    }
+    const f2s = (fx, fy) => ({ x: state.view.offsetX + fx * state.view.scale, y: state.view.offsetY - fy * state.view.scale });
+    const s2f = (sx, sy) => ({ x: (sx - state.view.offsetX) / state.view.scale, y: (state.view.offsetY - sy) / state.view.scale });
+    const snapVal = (v) => state.snapGrid ? Math.round(v / state.gridSize) * state.gridSize : Math.round(v);
+    const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
     function drawCanvas() {
       const rect = $('stage').getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
       const w = rect.width, h = rect.height;
       ctx.clearRect(0, 0, w, h);
 
@@ -1618,141 +1531,93 @@ The quick font</textarea>
       const colTertiary = cssVar('--md-tertiary');
       const colOnSurf = cssVar('--md-on-surface');
 
-      // 1. Optional Snap Grid
       if (state.snapGrid && state.view.scale * state.gridSize >= 6) {
-        ctx.strokeStyle = colOutline;
-        ctx.globalAlpha = 0.25;
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = colOutline; ctx.globalAlpha = 0.25; ctx.lineWidth = 1;
         const tl = s2f(0, 0), br = s2f(w, h);
         const startX = Math.floor(tl.x / state.gridSize) * state.gridSize;
         const startY = Math.floor(br.y / state.gridSize) * state.gridSize;
         ctx.beginPath();
-        for (let gx = startX; gx <= br.x; gx += state.gridSize) {
-          const sx = f2s(gx, 0).x;
-          ctx.moveTo(sx, 0); ctx.lineTo(sx, h);
-        }
-        for (let gy = startY; gy <= tl.y; gy += state.gridSize) {
-          const sy = f2s(0, gy).y;
-          ctx.moveTo(0, sy); ctx.lineTo(w, sy);
-        }
-        ctx.stroke();
-        ctx.globalAlpha = 1;
+        for (let gx = startX; gx <= br.x; gx += state.gridSize) { const sx = f2s(gx, 0).x; ctx.moveTo(sx, 0); ctx.lineTo(sx, h); }
+        for (let gy = startY; gy <= tl.y; gy += state.gridSize) { const sy = f2s(0, gy).y; ctx.moveTo(0, sy); ctx.lineTo(w, sy); }
+        ctx.stroke(); ctx.globalAlpha = 1;
       }
 
       const g = activeGlyph();
       if (!g) return;
 
-      // 2. Font Metric Guides
       const guides = [
-        { y: state.ascender, label: `Ascender ${state.ascender}`, dash: [5, 5], color: colOutline },
-        { y: state.xHeight, label: `x-height ${state.xHeight}`, dash: [4, 4], color: colOutline },
-        { y: 0, label: 'Baseline 0', dash: [], color: colTextVar },
-        { y: state.descender, label: `Descender ${state.descender}`, dash: [5, 5], color: colOutline }
+        { y: state.ascender, label: `Top ${state.ascender}`, dash: [5, 5], color: colOutline },
+        { y: state.xHeight, label: `Mid ${state.xHeight}`, dash: [4, 4], color: colOutline },
+        { y: 0, label: 'Baseline', dash: [], color: colTextVar },
+        { y: state.descender, label: `Bottom ${state.descender}`, dash: [5, 5], color: colOutline }
       ];
-      ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '500 11px "Roboto", sans-serif';
       for (const gd of guides) {
         const sy = f2s(0, gd.y).y;
         ctx.save();
-        ctx.strokeStyle = gd.color;
-        ctx.globalAlpha = gd.y === 0 ? 0.55 : 0.45;
-        ctx.lineWidth = gd.y === 0 ? 1.5 : 1;
-        ctx.setLineDash(gd.dash);
+        ctx.strokeStyle = gd.color; ctx.globalAlpha = gd.y === 0 ? 0.55 : 0.42;
+        ctx.lineWidth = gd.y === 0 ? 1.5 : 1; ctx.setLineDash(gd.dash);
         ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
-        ctx.fillStyle = colTextVar;
-        ctx.globalAlpha = 0.7;
+        ctx.fillStyle = colTextVar; ctx.globalAlpha = 0.7;
         ctx.fillText(gd.label, 12, sy - 5);
         ctx.restore();
       }
 
-      // Origin (x=0) & Draggable Advance Width line
-      const sx0 = f2s(0, 0).x;
-      const sxAdv = f2s(g.advanceWidth, 0).x;
+      const sx0 = f2s(0, 0).x, sxAdv = f2s(g.advanceWidth, 0).x;
       ctx.save();
-      ctx.strokeStyle = colTextVar;
-      ctx.globalAlpha = 0.4;
+      ctx.strokeStyle = colTextVar; ctx.globalAlpha = 0.35;
       ctx.beginPath(); ctx.moveTo(sx0, 0); ctx.lineTo(sx0, h); ctx.stroke();
-
-      ctx.strokeStyle = colTertiary;
-      ctx.globalAlpha = 0.75;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = colTertiary; ctx.globalAlpha = 0.75; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
       ctx.beginPath(); ctx.moveTo(sxAdv, 0); ctx.lineTo(sxAdv, h); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = colTertiary;
-      ctx.beginPath();
-      ctx.arc(sxAdv, f2s(0, 0).y, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillText(`Width ${Math.round(g.advanceWidth)}`, sxAdv + 8, f2s(0, 0).y - 8);
+      ctx.setLineDash([]); ctx.fillStyle = colTertiary;
+      ctx.beginPath(); ctx.arc(sxAdv, f2s(0, 0).y, isMobileUI() ? 9 : 6, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      // 3. Glyph Filled Shape + Outline
+      // Shape fill & outline
       ctx.save();
       ctx.beginPath();
       for (const c of g.contours) {
         for (const cmd of c.cmds) {
-          if (cmd.type === 'M') {
-            const p = f2s(cmd.x, cmd.y); ctx.moveTo(p.x, p.y);
-          } else if (cmd.type === 'L') {
-            const p = f2s(cmd.x, cmd.y); ctx.lineTo(p.x, p.y);
-          } else if (cmd.type === 'Q') {
-            const p1 = f2s(cmd.x1, cmd.y1), p = f2s(cmd.x, cmd.y);
-            ctx.quadraticCurveTo(p1.x, p1.y, p.x, p.y);
-          } else if (cmd.type === 'C') {
-            const p1 = f2s(cmd.x1, cmd.y1), p2 = f2s(cmd.x2, cmd.y2), p = f2s(cmd.x, cmd.y);
-            ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p.x, p.y);
-          }
+          if (cmd.type === 'M') { const p = f2s(cmd.x, cmd.y); ctx.moveTo(p.x, p.y); }
+          else if (cmd.type === 'L') { const p = f2s(cmd.x, cmd.y); ctx.lineTo(p.x, p.y); }
+          else if (cmd.type === 'Q') { const p1 = f2s(cmd.x1, cmd.y1), p = f2s(cmd.x, cmd.y); ctx.quadraticCurveTo(p1.x, p1.y, p.x, p.y); }
+          else if (cmd.type === 'C') { const p1 = f2s(cmd.x1, cmd.y1), p2 = f2s(cmd.x2, cmd.y2), p = f2s(cmd.x, cmd.y); ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p.x, p.y); }
         }
         if (c.closed) ctx.closePath();
       }
-      ctx.fillStyle = colPrimary;
-      ctx.globalAlpha = 0.14;
-      ctx.fill('nonzero');
-      ctx.globalAlpha = 0.9;
-      ctx.strokeStyle = colOnSurf;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      ctx.fillStyle = colPrimary; ctx.globalAlpha = 0.14; ctx.fill('nonzero');
+      ctx.globalAlpha = 0.9; ctx.strokeStyle = colOnSurf; ctx.lineWidth = 2; ctx.stroke();
       ctx.restore();
 
-      // 4. Control Handles & Anchor Points
-      const isSelected = (ci, mi, role) =>
-        state.selectedNodes.some(n => n.contourIdx === ci && n.cmdIdx === mi && n.role === role);
+      const isSel = (ci, mi, role) => state.selectedNodes.some(n => n.contourIdx === ci && n.cmdIdx === mi && n.role === role);
+      const touchScale = isMobileUI() ? 1.35 : 1;
 
       g.contours.forEach((c, ci) => {
         let prevPt = null;
         c.cmds.forEach((cmd, mi) => {
-          const anchor = (cmd.x !== undefined) ? f2s(cmd.x, cmd.y) : null;
-
-          // Draw Bézier handle stems + diamonds
+          const anchor = cmd.x !== undefined ? f2s(cmd.x, cmd.y) : null;
           if (cmd.type === 'C' && prevPt) {
-            const h1 = f2s(cmd.x1, cmd.y1);
-            const h2 = f2s(cmd.x2, cmd.y2);
-            drawHandleStem(prevPt, h1, colTertiary);
-            drawHandleStem(anchor, h2, colTertiary);
-            drawDiamond(h1, isSelected(ci, mi, 'cp1'), colTertiary);
-            drawDiamond(h2, isSelected(ci, mi, 'cp2'), colTertiary);
+            const h1 = f2s(cmd.x1, cmd.y1), h2 = f2s(cmd.x2, cmd.y2);
+            drawHandleStem(prevPt, h1, colTertiary); drawHandleStem(anchor, h2, colTertiary);
+            drawDiamond(h1, isSel(ci, mi, 'cp1'), colTertiary, touchScale);
+            drawDiamond(h2, isSel(ci, mi, 'cp2'), colTertiary, touchScale);
           } else if (cmd.type === 'Q' && prevPt) {
             const h1 = f2s(cmd.x1, cmd.y1);
-            drawHandleStem(prevPt, h1, colTertiary);
-            drawHandleStem(anchor, h1, colTertiary);
-            drawDiamond(h1, isSelected(ci, mi, 'cp1'), colTertiary);
+            drawHandleStem(prevPt, h1, colTertiary); drawHandleStem(anchor, h1, colTertiary);
+            drawDiamond(h1, isSel(ci, mi, 'cp1'), colTertiary, touchScale);
           }
-
-          // Draw Anchor Point
           if (anchor) {
-            const sel = isSelected(ci, mi, 'anchor');
+            const sel = isSel(ci, mi, 'anchor');
             ctx.save();
             ctx.fillStyle = sel ? colTertiary : '#FFFFFF';
             ctx.strokeStyle = sel ? colTertiary : colPrimary;
             ctx.lineWidth = sel ? 2.5 : 2;
-            const r = sel ? 6 : 4.5;
+            const r = (sel ? 7 : 5) * touchScale;
             if (mi === 0) {
               ctx.fillRect(anchor.x - r, anchor.y - r, r * 2, r * 2);
               ctx.strokeRect(anchor.x - r, anchor.y - r, r * 2, r * 2);
             } else {
-              ctx.beginPath();
-              ctx.arc(anchor.x, anchor.y, r, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.stroke();
+              ctx.beginPath(); ctx.arc(anchor.x, anchor.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             }
             ctx.restore();
             prevPt = anchor;
@@ -1760,135 +1625,91 @@ The quick font</textarea>
         });
       });
 
-      // 5. Pen Tool In-Progress Preview
       if (state.tool === 'pen' && state.penPoints.length > 0) {
         ctx.save();
-        ctx.strokeStyle = colTertiary;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = colTertiary; ctx.lineWidth = 2.5;
         ctx.beginPath();
-        state.penPoints.forEach((pt, idx) => {
-          const sp = f2s(pt.x, pt.y);
-          if (idx === 0) ctx.moveTo(sp.x, sp.y);
-          else ctx.lineTo(sp.x, sp.y);
-        });
+        state.penPoints.forEach((pt, idx) => { const sp = f2s(pt.x, pt.y); idx === 0 ? ctx.moveTo(sp.x, sp.y) : ctx.lineTo(sp.x, sp.y); });
         ctx.stroke();
         state.penPoints.forEach((pt, idx) => {
           const sp = f2s(pt.x, pt.y);
-          ctx.fillStyle = idx === 0 ? colTertiary : '#fff';
-          ctx.strokeStyle = colTertiary;
-          ctx.beginPath(); ctx.arc(sp.x, sp.y, idx === 0 ? 7 : 4.5, 0, Math.PI * 2);
-          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = idx === 0 ? colTertiary : '#fff'; ctx.strokeStyle = colTertiary;
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, idx === 0 ? 9 : 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         });
         ctx.restore();
       }
 
-      // 6. Marquee Box Selection Preview
       if (state.drag && state.drag.mode === 'marquee') {
         const { startX, startY, currX, currY } = state.drag;
         ctx.save();
-        ctx.fillStyle = colPrimary;
-        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = colPrimary; ctx.globalAlpha = 0.14;
         ctx.fillRect(startX, startY, currX - startX, currY - startY);
-        ctx.globalAlpha = 0.85;
-        ctx.strokeStyle = colPrimary;
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([5, 4]);
+        ctx.globalAlpha = 0.85; ctx.strokeStyle = colPrimary; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
         ctx.strokeRect(startX, startY, currX - startX, currY - startY);
         ctx.restore();
       }
     }
 
     function drawHandleStem(a, b, color) {
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.55;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      ctx.restore();
+      ctx.save(); ctx.strokeStyle = color; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
     }
 
-    function drawDiamond(pt, selected, color) {
-      const r = selected ? 6 : 4.5;
-      ctx.save();
-      ctx.translate(pt.x, pt.y);
-      ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = selected ? color : '#FFFFFF';
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.8;
-      ctx.fillRect(-r, -r, r * 2, r * 2);
-      ctx.strokeRect(-r, -r, r * 2, r * 2);
-      ctx.restore();
+    function drawDiamond(pt, selected, color, scale = 1) {
+      const r = (selected ? 6.5 : 4.5) * scale;
+      ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = selected ? color : '#FFFFFF'; ctx.strokeStyle = color; ctx.lineWidth = 1.8;
+      ctx.fillRect(-r, -r, r * 2, r * 2); ctx.strokeRect(-r, -r, r * 2, r * 2); ctx.restore();
     }
 
     /* ==========================================================================
-       HIT TESTING & POINT MANIPULATION
+       POINTERS: SINGLE FINGER EDIT + TWO-FINGER PINCH ZOOM & PAN
        ========================================================================== */
-    function hitTestNodes(sx, sy) {
+    const activePointers = new Map();
+
+    function hitTestNodes(sx, sy, isTouch) {
       const g = activeGlyph();
       if (!g) return null;
-      const radius = 10;
-      // Prefer handles or anchors cleanly
-      for (let ci = g.contours.length - 1; ci >= 0; ci--) {
-        const cmds = g.contours[ci].cmds;
-        for (let mi = cmds.length - 1; mi >= 0; mi--) {
-          const cmd = cmds[mi];
-          if (cmd.x !== undefined) {
-            const p = f2s(cmd.x, cmd.y);
-            if (Math.hypot(p.x - sx, p.y - sy) <= radius) {
-              return { contourIdx: ci, cmdIdx: mi, role: 'anchor' };
-            }
-          }
-          if (cmd.type === 'C' || cmd.type === 'Q') {
-            const p1 = f2s(cmd.x1, cmd.y1);
-            if (Math.hypot(p1.x - sx, p1.y - sy) <= radius) {
-              return { contourIdx: ci, cmdIdx: mi, role: 'cp1' };
-            }
-          }
-          if (cmd.type === 'C') {
-            const p2 = f2s(cmd.x2, cmd.y2);
-            if (Math.hypot(p2.x - sx, p2.y - sy) <= radius) {
-              return { contourIdx: ci, cmdIdx: mi, role: 'cp2' };
-            }
-          }
-        }
-      }
-      return null;
+      const radius = isTouch ? 24 : 11;
+      let best = null, bestDist = radius;
+      g.contours.forEach((c, ci) => {
+        c.cmds.forEach((cmd, mi) => {
+          const check = (px, py, role) => {
+            const p = f2s(px, py);
+            const d = Math.hypot(p.x - sx, p.y - sy);
+            if (d <= bestDist) { bestDist = d; best = { contourIdx: ci, cmdIdx: mi, role }; }
+          };
+          if (cmd.x !== undefined) check(cmd.x, cmd.y, 'anchor');
+          if (cmd.type === 'C' || cmd.type === 'Q') check(cmd.x1, cmd.y1, 'cp1');
+          if (cmd.type === 'C') check(cmd.x2, cmd.y2, 'cp2');
+        });
+      });
+      return best;
     }
 
     function applyDragDelta(snapshotContours, selectedNodes, dx, dy) {
       const next = deepClone(snapshotContours);
       const movedKeys = new Set();
-
-      const moveCoord = (ci, mi, fieldX, fieldY) => {
-        const key = `${ci}:${mi}:${fieldX}`;
+      const moveCoord = (ci, mi, fx, fy) => {
+        const key = `${ci}:${mi}:${fx}`;
         if (movedKeys.has(key)) return;
         const cmd = next[ci]?.cmds[mi];
-        if (!cmd || cmd[fieldX] === undefined) return;
-        cmd[fieldX] += dx;
-        cmd[fieldY] += dy;
-        movedKeys.add(key);
+        if (!cmd || cmd[fx] === undefined) return;
+        cmd[fx] += dx; cmd[fy] += dy; movedKeys.add(key);
       };
 
       for (const n of selectedNodes) {
         const cmds = next[n.contourIdx]?.cmds;
-        if (!cmds) continue;
+        if (!cmds || !cmds[n.cmdIdx]) continue;
         const cmd = cmds[n.cmdIdx];
-        if (!cmd) continue;
-
-        if (n.role === 'cp1') {
-          moveCoord(n.contourIdx, n.cmdIdx, 'x1', 'y1');
-        } else if (n.role === 'cp2') {
-          moveCoord(n.contourIdx, n.cmdIdx, 'x2', 'y2');
-        } else if (n.role === 'anchor') {
+        if (n.role === 'cp1') moveCoord(n.contourIdx, n.cmdIdx, 'x1', 'y1');
+        else if (n.role === 'cp2') moveCoord(n.contourIdx, n.cmdIdx, 'x2', 'y2');
+        else {
           const origX = snapshotContours[n.contourIdx].cmds[n.cmdIdx].x;
           const origY = snapshotContours[n.contourIdx].cmds[n.cmdIdx].y;
           moveCoord(n.contourIdx, n.cmdIdx, 'x', 'y');
-          // Move attached tangent handles along with anchor
           if (cmd.type === 'C') moveCoord(n.contourIdx, n.cmdIdx, 'x2', 'y2');
-          const nextCmd = cmds[n.cmdIdx + 1];
-          if (nextCmd && nextCmd.type === 'C') moveCoord(n.contourIdx, n.cmdIdx + 1, 'x1', 'y1');
-
-          // Keep coinciding start/end points welded if contour closes onto M
+          if (cmds[n.cmdIdx + 1]?.type === 'C') moveCoord(n.contourIdx, n.cmdIdx + 1, 'x1', 'y1');
           const first = snapshotContours[n.contourIdx].cmds[0];
           const lastIdx = cmds.length - 1;
           const last = snapshotContours[n.contourIdx].cmds[lastIdx];
@@ -1897,7 +1718,7 @@ The quick font</textarea>
             if (cmds[lastIdx].type === 'C') moveCoord(n.contourIdx, lastIdx, 'x2', 'y2');
           } else if (n.cmdIdx === lastIdx && lastIdx > 0 && Math.hypot(first.x - origX, first.y - origY) < 1) {
             moveCoord(n.contourIdx, 0, 'x', 'y');
-            if (cmds[1] && cmds[1].type === 'C') moveCoord(n.contourIdx, 1, 'x1', 'y1');
+            if (cmds[1]?.type === 'C') moveCoord(n.contourIdx, 1, 'x1', 'y1');
           }
         }
       }
@@ -1907,65 +1728,66 @@ The quick font</textarea>
     canvas.addEventListener('pointerdown', (e) => {
       canvas.setPointerCapture(e.pointerId);
       const rect = canvas.getBoundingClientRect();
-      const sx = e.clientX - rect.left;
-      const sy = e.clientY - rect.top;
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      activePointers.set(e.pointerId, { x: sx, y: sy });
+
+      // Two-finger Pinch Zoom & Pan!
+      if (activePointers.size === 2) {
+        if (state.drag && state.drag.mode === 'nodes') {
+          activeGlyph().contours = state.drag.snapshot;
+          state.undoStack.pop();
+        }
+        const [p1, p2] = Array.from(activePointers.values());
+        const midX = (p1.x + p2.x) / 2, midY = (p1.y + p2.y) / 2;
+        state.drag = {
+          mode: 'pinch',
+          origDist: Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+          origScale: state.view.scale,
+          anchorF: s2f(midX, midY)
+        };
+        drawCanvas();
+        return;
+      }
+
       const fp = s2f(sx, sy);
       const g = activeGlyph();
       if (!g) return;
 
-      // Pan mode (Space + Drag or Middle mouse)
       if (state.spaceDown || e.button === 1) {
         state.drag = { mode: 'pan', startX: sx, startY: sy, origOX: state.view.offsetX, origOY: state.view.offsetY };
         return;
       }
 
-      // Stamp Rect / Oval
       if (state.tool === 'rect' || state.tool === 'oval') {
         pushUndo();
         const cx = snapVal(fp.x), cy = snapVal(fp.y);
-        const w = 180, h = 240;
         let contour;
         if (state.tool === 'rect') {
-          contour = {
-            closed: true,
-            cmds: [
-              { type: 'M', x: cx - w / 2, y: cy - h / 2 },
-              { type: 'L', x: cx + w / 2, y: cy - h / 2 },
-              { type: 'L', x: cx + w / 2, y: cy + h / 2 },
-              { type: 'L', x: cx - w / 2, y: cy + h / 2 },
-              { type: 'Z' }
-            ]
-          };
-          // Keep clean M/L/L/L without Z inside cmds array
-          contour.cmds.pop();
+          const w = 180, h = 240;
+          contour = { closed: true, cmds: [
+            { type: 'M', x: cx - w / 2, y: cy - h / 2 }, { type: 'L', x: cx + w / 2, y: cy - h / 2 },
+            { type: 'L', x: cx + w / 2, y: cy + h / 2 }, { type: 'L', x: cx - w / 2, y: cy + h / 2 }
+          ] };
         } else {
           const rx = 120, ry = 120, k = 0.5522847498;
-          contour = {
-            closed: true,
-            cmds: [
-              { type: 'M', x: cx, y: cy + ry },
-              { type: 'C', x1: cx + rx * k, y1: cy + ry, x2: cx + rx, y2: cy + ry * k, x: cx + rx, y: cy },
-              { type: 'C', x1: cx + rx, y1: cy - ry * k, x2: cx + rx * k, y2: cy - ry, x: cx, y: cy - ry },
-              { type: 'C', x1: cx - rx * k, y1: cy - ry, x2: cx - rx, y2: cy - ry * k, x: cx - rx, y: cy },
-              { type: 'C', x1: cx - rx, y1: cy + ry * k, x2: cx - rx * k, y2: cy + ry, x: cx, y: cy + ry }
-            ]
-          };
+          contour = { closed: true, cmds: [
+            { type: 'M', x: cx, y: cy + ry },
+            { type: 'C', x1: cx + rx * k, y1: cy + ry, x2: cx + rx, y2: cy + ry * k, x: cx + rx, y: cy },
+            { type: 'C', x1: cx + rx, y1: cy - ry * k, x2: cx + rx * k, y2: cy - ry, x: cx, y: cy - ry },
+            { type: 'C', x1: cx - rx * k, y1: cy - ry, x2: cx - rx, y2: cy - ry * k, x: cx - rx, y: cy },
+            { type: 'C', x1: cx - rx, y1: cy + ry * k, x2: cx - rx * k, y2: cy + ry, x: cx, y: cy + ry }
+          ] };
         }
-        g.contours.push(contour);
-        g.edited = true;
-        setTool('select');
-        updateGlyphCardThumbnail(state.activeGlyphIdx);
-        refreshLiveFont();
-        drawCanvas();
+        g.contours.push(contour); g.edited = true;
+        setTool('select'); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
         return;
       }
 
-      // Pen Tool
       if (state.tool === 'pen') {
         const px = snapVal(fp.x), py = snapVal(fp.y);
         if (state.penPoints.length >= 3) {
           const firstS = f2s(state.penPoints[0].x, state.penPoints[0].y);
-          if (Math.hypot(firstS.x - sx, firstS.y - sy) < 12) {
+          if (Math.hypot(firstS.x - sx, firstS.y - sy) < (e.pointerType === 'touch' ? 24 : 13)) {
             commitPenContour();
             return;
           }
@@ -1975,113 +1797,95 @@ The quick font</textarea>
         return;
       }
 
-      // Select Tool: check Advance Width handle first
       const advS = f2s(g.advanceWidth, 0);
-      if (Math.hypot(advS.x - sx, advS.y - sy) < 12) {
+      if (Math.hypot(advS.x - sx, advS.y - sy) < (e.pointerType === 'touch' ? 22 : 12)) {
         pushUndo();
         state.drag = { mode: 'advWidth', startX: sx, origAdv: g.advanceWidth };
         return;
       }
 
-      // Hit test nodes
-      const hit = hitTestNodes(sx, sy);
+      const hit = hitTestNodes(sx, sy, e.pointerType === 'touch');
       if (hit) {
-        const already = state.selectedNodes.some(
-          n => n.contourIdx === hit.contourIdx && n.cmdIdx === hit.cmdIdx && n.role === hit.role
-        );
-        if (e.shiftKey) {
-          if (!already) state.selectedNodes.push(hit);
-        } else if (!already) {
-          state.selectedNodes = [hit];
-        }
+        const already = state.selectedNodes.some(n => n.contourIdx === hit.contourIdx && n.cmdIdx === hit.cmdIdx && n.role === hit.role);
+        if (e.shiftKey) { if (!already) state.selectedNodes.push(hit); }
+        else if (!already) state.selectedNodes = [hit];
         pushUndo();
-        state.drag = {
-          mode: 'nodes',
-          startFx: fp.x,
-          startFy: fp.y,
-          snapshot: deepClone(g.contours)
-        };
-        updateInspector();
+        state.drag = { mode: 'nodes', startFx: fp.x, startFy: fp.y, snapshot: deepClone(g.contours) };
+        updateInspector(); drawCanvas();
+        return;
+      }
+
+      if (!e.shiftKey) state.selectedNodes = [];
+      state.drag = { mode: 'marquee', startX: sx, startY: sy, currX: sx, currY: sy };
+      updateInspector(); drawCanvas();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+      if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: sx, y: sy });
+      if (!state.drag) return;
+
+      if (state.drag.mode === 'pinch' && activePointers.size >= 2) {
+        const [p1, p2] = Array.from(activePointers.values());
+        const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+        const midX = (p1.x + p2.x) / 2, midY = (p1.y + p2.y) / 2;
+        const newScale = Math.min(3.5, Math.max(0.1, state.drag.origScale * (dist / state.drag.origDist)));
+        state.view.scale = newScale;
+        state.view.offsetX = midX - state.drag.anchorF.x * newScale;
+        state.view.offsetY = midY + state.drag.anchorF.y * newScale;
+        $('zoom-label').textContent = Math.round(newScale * 220) + '%';
         drawCanvas();
         return;
       }
 
-      // Empty space -> Marquee Box Select
-      if (!e.shiftKey) state.selectedNodes = [];
-      state.drag = { mode: 'marquee', startX: sx, startY: sy, currX: sx, currY: sy };
-      updateInspector();
-      drawCanvas();
-    });
-
-    canvas.addEventListener('pointermove', (e) => {
-      if (!state.drag) return;
-      const rect = canvas.getBoundingClientRect();
-      const sx = e.clientX - rect.left;
-      const sy = e.clientY - rect.top;
       const g = activeGlyph();
-
       if (state.drag.mode === 'pan') {
         state.view.offsetX = state.drag.origOX + (sx - state.drag.startX);
         state.view.offsetY = state.drag.origOY + (sy - state.drag.startY);
         drawCanvas();
       } else if (state.drag.mode === 'advWidth' && g) {
-        const dfx = (sx - state.drag.startX) / state.view.scale;
-        g.advanceWidth = Math.max(0, snapVal(state.drag.origAdv + dfx));
-        g.edited = true;
-        updateInspector();
-        drawCanvas();
+        g.advanceWidth = Math.max(0, snapVal(state.drag.origAdv + (sx - state.drag.startX) / state.view.scale));
+        g.edited = true; updateInspector(); drawCanvas();
       } else if (state.drag.mode === 'nodes' && g) {
         const fp = s2f(sx, sy);
-        let dx = fp.x - state.drag.startFx;
-        let dy = fp.y - state.drag.startFy;
-        if (state.snapGrid) {
-          dx = Math.round(dx / state.gridSize) * state.gridSize;
-          dy = Math.round(dy / state.gridSize) * state.gridSize;
-        }
+        let dx = fp.x - state.drag.startFx, dy = fp.y - state.drag.startFy;
+        if (state.snapGrid) { dx = Math.round(dx / state.gridSize) * state.gridSize; dy = Math.round(dy / state.gridSize) * state.gridSize; }
         g.contours = applyDragDelta(state.drag.snapshot, state.selectedNodes, dx, dy);
-        g.edited = true;
-        updateInspector();
-        drawCanvas();
+        g.edited = true; updateInspector(); drawCanvas();
       } else if (state.drag.mode === 'marquee') {
-        state.drag.currX = sx;
-        state.drag.currY = sy;
-        drawCanvas();
+        state.drag.currX = sx; state.drag.currY = sy; drawCanvas();
       }
     });
 
-    canvas.addEventListener('pointerup', () => {
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
       if (!state.drag) return;
       const g = activeGlyph();
       if (state.drag.mode === 'marquee' && g) {
-        const minX = Math.min(state.drag.startX, state.drag.currX);
-        const maxX = Math.max(state.drag.startX, state.drag.currX);
-        const minY = Math.min(state.drag.startY, state.drag.currY);
-        const maxY = Math.max(state.drag.startY, state.drag.currY);
-
-        g.contours.forEach((c, ci) => {
-          c.cmds.forEach((cmd, mi) => {
-            if (cmd.x !== undefined) {
-              const p = f2s(cmd.x, cmd.y);
-              if (p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY) {
-                state.selectedNodes.push({ contourIdx: ci, cmdIdx: mi, role: 'anchor' });
-              }
-            }
-          });
-        });
+        const minX = Math.min(state.drag.startX, state.drag.currX), maxX = Math.max(state.drag.startX, state.drag.currX);
+        const minY = Math.min(state.drag.startY, state.drag.currY), maxY = Math.max(state.drag.startY, state.drag.currY);
+        g.contours.forEach((c, ci) => c.cmds.forEach((cmd, mi) => {
+          if (cmd.x !== undefined) {
+            const p = f2s(cmd.x, cmd.y);
+            if (p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY) state.selectedNodes.push({ contourIdx: ci, cmdIdx: mi, role: 'anchor' });
+          }
+        }));
         updateInspector();
       } else if (state.drag.mode === 'nodes' || state.drag.mode === 'advWidth') {
         updateGlyphCardThumbnail(state.activeGlyphIdx);
         refreshLiveFont();
       }
-      state.drag = null;
+      if (activePointers.size === 0) state.drag = null;
       drawCanvas();
-    });
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
-      const sx = e.clientX - rect.left;
-      const sy = e.clientY - rect.top;
+      const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
       const before = s2f(sx, sy);
       const factor = e.deltaY < 0 ? 1.12 : 0.89;
       state.view.scale = Math.min(3.5, Math.max(0.1, state.view.scale * factor));
@@ -2093,43 +1897,41 @@ The quick font</textarea>
 
     function commitPenContour() {
       const g = activeGlyph();
-      if (!g || state.penPoints.length < 3) {
-        state.penPoints = [];
-        drawCanvas();
-        return;
-      }
+      if (!g || state.penPoints.length < 3) { state.penPoints = []; drawCanvas(); return; }
       pushUndo();
-      const cmds = state.penPoints.map((pt, i) => ({
-        type: i === 0 ? 'M' : 'L',
-        x: pt.x,
-        y: pt.y
-      }));
-      g.contours.push({ closed: true, cmds });
-      g.edited = true;
-      state.penPoints = [];
-      setTool('select');
-      updateGlyphCardThumbnail(state.activeGlyphIdx);
-      refreshLiveFont();
-      drawCanvas();
-      showToast('Closed new contour!');
+      g.contours.push({ closed: true, cmds: state.penPoints.map((pt, i) => ({ type: i === 0 ? 'M' : 'L', x: pt.x, y: pt.y })) });
+      g.edited = true; state.penPoints = [];
+      setTool('select'); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
+      showToast('Closed new shape!');
     }
 
     /* ==========================================================================
-       TOOLS, TRANSFORMS & KEYBOARD SHORTCUTS
+       NUDGE PAD, TOOLS & TRANSFORMS
        ========================================================================== */
+    document.querySelectorAll('.nudge-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = activeGlyph();
+        if (!g || !state.selectedNodes.length) return;
+        pushUndo();
+        const dx = Number(btn.dataset.dx), dy = Number(btn.dataset.dy);
+        g.contours = applyDragDelta(g.contours, state.selectedNodes, dx, dy);
+        g.edited = true;
+        updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
+      });
+    });
+
     function setTool(tool) {
       state.tool = tool;
       state.penPoints = [];
-      document.querySelectorAll('.tool-btn[data-tool]').forEach(b => {
-        b.classList.toggle('active', b.dataset.tool === tool);
-      });
+      document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
       const hints = {
-        select: "Drag on empty space to box-select points (e.g. the tail of 't') • Scroll to zoom • Space+Drag to pan",
-        pen: "Click points to draw a new shape • Click the starting point (or press Enter) to close",
-        rect: "Click anywhere on the canvas to stamp a rectangle",
-        oval: "Click anywhere on the canvas to stamp an oval"
+        select: "Drag a box around dots (like 't' tail) & pull! • Scroll to zoom • Space+Drag to pan",
+        pen: "Tap points to draw a shape • Tap the first dot (or Enter) to close it",
+        rect: "Tap anywhere on the canvas to drop a rectangle",
+        oval: "Tap anywhere on the canvas to drop an oval"
       };
       $('canvas-hint').textContent = hints[tool];
+      updateInspector();
       drawCanvas();
     }
 
@@ -2137,47 +1939,140 @@ The quick font</textarea>
       const g = activeGlyph();
       if (!g || !g.contours.length) return;
       pushUndo();
-      for (const c of g.contours) {
-        for (const cmd of c.cmds) {
-          if (cmd.x !== undefined) { const p = fn(cmd.x, cmd.y); cmd.x = p.x; cmd.y = p.y; }
-          if (cmd.x1 !== undefined) { const p = fn(cmd.x1, cmd.y1); cmd.x1 = p.x; cmd.y1 = p.y; }
-          if (cmd.x2 !== undefined) { const p = fn(cmd.x2, cmd.y2); cmd.x2 = p.x; cmd.y2 = p.y; }
-        }
+      for (const c of g.contours) for (const cmd of c.cmds) {
+        if (cmd.x !== undefined) { const p = fn(cmd.x, cmd.y); cmd.x = p.x; cmd.y = p.y; }
+        if (cmd.x1 !== undefined) { const p = fn(cmd.x1, cmd.y1); cmd.x1 = p.x; cmd.y1 = p.y; }
+        if (cmd.x2 !== undefined) { const p = fn(cmd.x2, cmd.y2); cmd.x2 = p.x; cmd.y2 = p.y; }
       }
-      g.edited = true;
-      updateInspector();
-      updateGlyphCardThumbnail(state.activeGlyphIdx);
-      refreshLiveFont();
-      drawCanvas();
+      g.edited = true; updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
     }
 
     function deleteSelectedPoints() {
       const g = activeGlyph();
       if (!g || !state.selectedNodes.length) return;
       pushUndo();
-      const toDel = new Set(
-        state.selectedNodes.filter(n => n.role === 'anchor').map(n => `${n.contourIdx}:${n.cmdIdx}`)
-      );
+      const toDel = new Set(state.selectedNodes.filter(n => n.role === 'anchor').map(n => `${n.contourIdx}:${n.cmdIdx}`));
       g.contours = g.contours.map((c, ci) => {
         const filtered = c.cmds.filter((_, mi) => !toDel.has(`${ci}:${mi}`));
         if (filtered.length < 2) return null;
-        if (filtered[0].type !== 'M') {
-          filtered[0] = { type: 'M', x: filtered[0].x, y: filtered[0].y };
-        }
+        if (filtered[0].type !== 'M') filtered[0] = { type: 'M', x: filtered[0].x, y: filtered[0].y };
         return { ...c, cmds: filtered };
       }).filter(Boolean);
-      g.edited = true;
-      state.selectedNodes = [];
-      updateInspector();
-      updateGlyphCardThumbnail(state.activeGlyphIdx);
-      refreshLiveFont();
-      drawCanvas();
+      g.edited = true; state.selectedNodes = [];
+      updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
     }
 
     /* ==========================================================================
-       WIRE UP UI EVENTS
+       BEGINNER-FRIENDLY COACH-MARK TUTORIAL
        ========================================================================== */
-    // Theme Swatches & Dark/Light Mode
+    const tourSteps = [
+      {
+        tab: 'glyphs',
+        target: () => isMobileUI() ? $('dropzone') : $('dropzone'),
+        title: '1. Load Any Font (or Use Demo)',
+        text: 'Drop or tap here to upload any .ttf, .otf, .woff, or .woff2 font from your device. Not sure what to upload? Tap "Demo" at the top to play immediately!'
+      },
+      {
+        tab: 'glyphs',
+        target: () => document.querySelector('.glyph-card.active') || $('glyph-grid'),
+        title: '2. Pick a Letter to Edit',
+        text: 'Tap any letter card here—like "t"—to open it on the drawing board. Notice the "t" already has a curved bottom tail ready to stretch!'
+      },
+      {
+        tab: 'editor',
+        target: () => $('stage'),
+        title: '3. Pull & Reshape Dots',
+        text: 'Drag a selection box around the bottom tail dots (or tap a dot) and pull them outward! On mobile, pinch with 2 fingers to zoom, and use the bottom-left arrows to nudge cleanly.'
+      },
+      {
+        tab: 'editor',
+        target: () => $('tool-dock'),
+        title: '4. Make Your Own Font From Scratch',
+        text: 'Want to invent a brand-new font? Tap "Create New" at the top, or use Draw (✒), Rect (▭), and Oval (◯) right here to build shapes from zero.'
+      },
+      {
+        tab: 'preview',
+        target: () => isMobileUI() ? $('preview-card') : $('preview-card'),
+        title: '5. Type to Test Live',
+        text: 'Type any words here! Your changes update live in real time so you can see how your stretched "t" looks inside real sentences.'
+      },
+      {
+        tab: 'preview',
+        target: () => $('btn-export'),
+        title: '6. Download Your Font (.OTF)',
+        text: 'Finished? Tap "Export .OTF" anytime to download a real OpenType font file you can install or use in design apps!'
+      }
+    ];
+
+    let tourIdx = 0;
+
+    function showTourStep(idx) {
+      tourIdx = Math.max(0, Math.min(tourSteps.length - 1, idx));
+      const step = tourSteps[tourIdx];
+
+      if (isMobileUI() && state.mobileTab !== step.tab) {
+        switchMobileTab(step.tab);
+      }
+
+      // Wait a tiny beat for tab transition / canvas layout
+      setTimeout(() => {
+        const el = step.target();
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const pad = 6;
+        const spot = $('coach-spotlight');
+        spot.style.left = Math.max(4, r.left - pad) + 'px';
+        spot.style.top = Math.max(4, r.top - pad) + 'px';
+        spot.style.width = Math.min(window.innerWidth - 8, r.width + pad * 2) + 'px';
+        spot.style.height = Math.min(window.innerHeight - 8, r.height + pad * 2) + 'px';
+
+        $('coach-step-tag').textContent = `Step ${tourIdx + 1} of ${tourSteps.length}`;
+        $('coach-title').textContent = step.title;
+        $('coach-text').textContent = step.text;
+        $('coach-prev').style.display = tourIdx === 0 ? 'none' : 'inline-flex';
+        $('coach-next').textContent = tourIdx === tourSteps.length - 1 ? 'Done!' : 'Next →';
+
+        const card = $('coach-card');
+        const cardW = Math.min(340, window.innerWidth - 24);
+        const cardH = card.offsetHeight || 190;
+        let left = r.left + r.width / 2 - cardW / 2;
+        left = Math.max(12, Math.min(window.innerWidth - cardW - 12, left));
+
+        let top;
+        if (r.bottom + cardH + 20 < window.innerHeight) {
+          top = r.bottom + 14;
+        } else if (r.top - cardH - 20 > 0) {
+          top = r.top - cardH - 14;
+        } else {
+          // Large stage: place neatly near bottom center
+          top = Math.max(16, window.innerHeight - cardH - (isMobileUI() ? 84 : 24));
+        }
+        card.style.left = left + 'px';
+        card.style.top = top + 'px';
+      }, 90);
+    }
+
+    function openTutorial() {
+      $('coach-layer').classList.add('open');
+      showTourStep(0);
+    }
+
+    function closeTutorial() {
+      $('coach-layer').classList.remove('open');
+      try { localStorage.setItem('glyphpop_tour_done', '1'); } catch {}
+    }
+
+    $('btn-help').addEventListener('click', openTutorial);
+    $('coach-skip').addEventListener('click', closeTutorial);
+    $('coach-prev').addEventListener('click', () => showTourStep(tourIdx - 1));
+    $('coach-next').addEventListener('click', () => {
+      if (tourIdx >= tourSteps.length - 1) closeTutorial();
+      else showTourStep(tourIdx + 1);
+    });
+
+    /* ==========================================================================
+       WIRE ALL CONTROLS
+       ========================================================================== */
     document.querySelectorAll('.swatch').forEach(btn => {
       btn.addEventListener('click', () => {
         document.documentElement.dataset.theme = btn.dataset.themePick;
@@ -2192,7 +2087,6 @@ The quick font</textarea>
       drawCanvas();
     });
 
-    // Mode Switcher
     $('mode-edit-btn').addEventListener('click', () => {
       $('mode-edit-btn').classList.add('active');
       $('mode-create-btn').classList.remove('active');
@@ -2205,28 +2099,21 @@ The quick font</textarea>
       createBlankFont();
     });
 
-    $('btn-load-demo').addEventListener('click', () => {
+    $('btn-load-demo').addEventListener('click', async () => {
       $('mode-edit-btn').classList.add('active');
       $('mode-create-btn').classList.remove('active');
       $('dropzone').style.display = 'block';
-      loadDemoFont();
+      await withLoader('Loading Demo Font…', () => loadDemoFont());
     });
     $('btn-export').addEventListener('click', exportOTF);
 
-    // Upload Dropzone
-    const dropzone = $('dropzone');
-    const fileInput = $('file-input');
+    const dropzone = $('dropzone'), fileInput = $('file-input');
     dropzone.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', (e) => handleFontFile(e.target.files[0]));
     dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('dragover');
-      handleFontFile(e.dataTransfer.files[0]);
-    });
+    dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); handleFontFile(e.dataTransfer.files[0]); });
 
-    // Search & Filter Chips
     $('glyph-search').addEventListener('input', (e) => { state.search = e.target.value; renderGlyphGrid(); });
     document.querySelectorAll('#filter-chips .chip').forEach(ch => {
       ch.addEventListener('click', () => {
@@ -2236,13 +2123,10 @@ The quick font</textarea>
       });
     });
 
-    // Toolbar
-    document.querySelectorAll('.tool-btn[data-tool]').forEach(b => {
-      b.addEventListener('click', () => setTool(b.dataset.tool));
-    });
+    document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
     $('btn-snap').addEventListener('click', () => {
       state.snapGrid = !state.snapGrid;
-      $('btn-snap').textContent = `⊞ Snap: ${state.snapGrid ? 'On' : 'Off'}`;
+      $('btn-snap').textContent = state.snapGrid ? '⊞ Snap ✓' : '⊞ Snap';
       $('btn-snap').classList.toggle('active', state.snapGrid);
       drawCanvas();
     });
@@ -2255,28 +2139,17 @@ The quick font</textarea>
       pushUndo();
       const delSet = new Set(state.selectedNodes.map(n => n.contourIdx));
       g.contours = g.contours.filter((_, idx) => !delSet.has(idx));
-      g.edited = true;
-      state.selectedNodes = [];
-      updateInspector();
-      updateGlyphCardThumbnail(state.activeGlyphIdx);
-      refreshLiveFont();
-      drawCanvas();
+      g.edited = true; state.selectedNodes = [];
+      updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
     });
     $('btn-reset-glyph').addEventListener('click', () => {
       const g = activeGlyph();
       if (!g) return;
-      pushUndo();
-      g.contours = deepClone(g.originalContours);
-      g.edited = false;
-      state.selectedNodes = [];
-      updateInspector();
-      renderGlyphGrid();
-      refreshLiveFont();
-      drawCanvas();
-      showToast('Reverted glyph to original');
+      pushUndo(); g.contours = deepClone(g.originalContours); g.edited = false; state.selectedNodes = [];
+      updateInspector(); renderGlyphGrid(); refreshLiveFont(); drawCanvas();
+      showToast('Reverted letter');
     });
 
-    // Zoom Controls
     $('zoom-in').addEventListener('click', () => {
       state.view.scale = Math.min(3.5, state.view.scale * 1.2);
       $('zoom-label').textContent = Math.round(state.view.scale * 220) + '%';
@@ -2289,67 +2162,46 @@ The quick font</textarea>
     });
     $('zoom-fit').addEventListener('click', () => { fitView(); drawCanvas(); });
 
-    // Inspector Inputs
     $('preview-size').addEventListener('input', (e) => {
       $('preview-size-val').textContent = e.target.value + 'px';
       $('live-preview').style.fontSize = e.target.value + 'px';
     });
-    $('live-preview').addEventListener('input', () => {
+    $('live-preview').addEventListener('input', (e) => {
+      $('mini-sample-text').textContent = e.target.value.split('\n')[0] || 'tall tail';
       if (state.glyphs.length > 260) refreshLiveFont();
     });
     $('inp-adv-width').addEventListener('change', (e) => {
       const g = activeGlyph();
       if (!g) return;
-      pushUndo();
-      g.advanceWidth = Math.max(0, Number(e.target.value) || 0);
-      g.edited = true;
-      refreshLiveFont();
-      drawCanvas();
+      pushUndo(); g.advanceWidth = Math.max(0, Number(e.target.value) || 0); g.edited = true;
+      refreshLiveFont(); drawCanvas();
     });
     const updateSinglePt = () => {
       const g = activeGlyph();
       if (!g || state.selectedNodes.length !== 1) return;
-      const n = state.selectedNodes[0];
-      const cmd = g.contours[n.contourIdx]?.cmds[n.cmdIdx];
+      const n = state.selectedNodes[0], cmd = g.contours[n.contourIdx]?.cmds[n.cmdIdx];
       if (!cmd) return;
       pushUndo();
       const nx = Number($('inp-pt-x').value), ny = Number($('inp-pt-y').value);
       if (n.role === 'cp1') { cmd.x1 = nx; cmd.y1 = ny; }
       else if (n.role === 'cp2') { cmd.x2 = nx; cmd.y2 = ny; }
       else { cmd.x = nx; cmd.y = ny; }
-      g.edited = true;
-      updateGlyphCardThumbnail(state.activeGlyphIdx);
-      refreshLiveFont();
-      drawCanvas();
+      g.edited = true; updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
     };
     $('inp-pt-x').addEventListener('change', updateSinglePt);
     $('inp-pt-y').addEventListener('change', updateSinglePt);
 
-    // Quick Transforms
-    $('btn-flip-h').addEventListener('click', () => {
-      const w = activeGlyph()?.advanceWidth || 500;
-      transformActiveGlyph((x, y) => ({ x: w - x, y }));
-    });
-    $('btn-flip-v').addEventListener('click', () => {
-      const mid = (state.ascender + state.descender) / 2;
-      transformActiveGlyph((x, y) => ({ x, y: 2 * mid - y }));
-    });
-    $('btn-bolden').addEventListener('click', () => {
-      const w = activeGlyph()?.advanceWidth || 500;
-      transformActiveGlyph((x, y) => ({ x: Math.round((x - w / 2) * 1.08 + w / 2), y: Math.round(y * 1.03) }));
-    });
-    $('btn-slant').addEventListener('click', () => {
-      transformActiveGlyph((x, y) => ({ x: Math.round(x + y * 0.21), y }));
-    });
+    $('btn-flip-h').addEventListener('click', () => { const w = activeGlyph()?.advanceWidth || 500; transformActiveGlyph((x, y) => ({ x: w - x, y })); });
+    $('btn-flip-v').addEventListener('click', () => { const mid = (state.ascender + state.descender) / 2; transformActiveGlyph((x, y) => ({ x, y: 2 * mid - y })); });
+    $('btn-bolden').addEventListener('click', () => { const w = activeGlyph()?.advanceWidth || 500; transformActiveGlyph((x, y) => ({ x: Math.round((x - w / 2) * 1.08 + w / 2), y: Math.round(y * 1.03) })); });
+    $('btn-slant').addEventListener('click', () => transformActiveGlyph((x, y) => ({ x: Math.round(x + y * 0.21), y })));
 
-    // Metadata Inputs
     $('inp-family').addEventListener('input', (e) => { state.familyName = e.target.value; });
     $('inp-style').addEventListener('input', (e) => { state.styleName = e.target.value; });
     $('inp-upm').addEventListener('change', (e) => { state.unitsPerEm = Math.max(100, Number(e.target.value) || 1000); fitView(); drawCanvas(); });
     $('inp-asc').addEventListener('change', (e) => { state.ascender = Number(e.target.value) || 800; drawCanvas(); });
     $('inp-desc').addEventListener('change', (e) => { state.descender = Number(e.target.value) || -200; drawCanvas(); });
 
-    // Add Character Modal
     $('btn-add-glyph').addEventListener('click', () => {
       $('add-modal').classList.add('open');
       $('new-char-input').value = '';
@@ -2362,32 +2214,17 @@ The quick font</textarea>
       const code = val.codePointAt(0);
       const existing = state.glyphs.findIndex(g => g.unicode === code);
       $('add-modal').classList.remove('open');
-      if (existing >= 0) {
-        selectGlyph(existing);
-        showToast(`Jumped to existing glyph "${val}"`);
-        return;
-      }
-      state.glyphs.push({
-        name: val,
-        unicode: code,
-        advanceWidth: Math.round(state.unitsPerEm * 0.56),
-        contours: [],
-        originalContours: [],
-        edited: true
-      });
-      selectGlyph(state.glyphs.length - 1);
+      if (existing >= 0) { selectGlyph(existing, true); showToast(`Opened "${val}"`); return; }
+      state.glyphs.push({ name: val, unicode: code, advanceWidth: Math.round(state.unitsPerEm * 0.56), contours: [], originalContours: [], edited: true });
+      selectGlyph(state.glyphs.length - 1, true);
       setTool('pen');
-      showToast(`Added glyph "${val}" — ready to draw!`);
+      showToast(`Added "${val}" — tap points to draw!`);
     });
 
-    // Global Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
       if (e.code === 'Space') { state.spaceDown = true; canvas.style.cursor = 'grab'; e.preventDefault(); }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        e.shiftKey ? redo() : undo();
-      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
       if (e.key === 'Delete' || e.key === 'Backspace') deleteSelectedPoints();
       if (e.key === 'Enter' && state.tool === 'pen') commitPenContour();
       if (e.key.toLowerCase() === 'v') setTool('select');
@@ -2398,11 +2235,19 @@ The quick font</textarea>
     window.addEventListener('keyup', (e) => {
       if (e.code === 'Space') { state.spaceDown = false; canvas.style.cursor = 'crosshair'; }
     });
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if ($('coach-layer').classList.contains('open')) showTourStep(tourIdx);
+    });
 
-    // Init
+    // Boot
     resizeCanvas();
-    loadDemoFont();
+    loadDemoFont(true);
+    try {
+      if (!localStorage.getItem('glyphpop_tour_done')) setTimeout(openTutorial, 450);
+    } catch {
+      setTimeout(openTutorial, 450);
+    }
   </script>
 </body>
 </html>
