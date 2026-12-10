@@ -178,7 +178,7 @@
        ========================================================================== */
     .app-shell {
       display: grid; grid-template-rows: auto 1fr auto;
-      height: 100dvh; gap: 10px; padding: 10px;
+      height: 100dvh; gap: 10px; padding: 10px; overflow: hidden;
     }
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
@@ -209,25 +209,15 @@
 
     .topbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    /* Unsaved Status Pill */
-    .unsaved-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 11px; font-weight: 700; padding: 5px 10px;
-      border-radius: 16px; border: 1px solid transparent;
-      background: var(--md-surface-container-high); color: var(--md-on-surface-variant);
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-      transition: all 300ms var(--spring-bouncy);
-    }
-    .unsaved-pill.dirty {
-      background: var(--md-tertiary-container);
-      color: var(--md-on-tertiary-container);
-      border-color: color-mix(in srgb, var(--md-tertiary) 40%, transparent);
-    }
     .unsaved-dot {
       width: 7px; height: 7px; border-radius: 50%;
-      background: var(--md-on-surface-variant); opacity: 0.5;
+      background: currentColor; opacity: 0.35; flex-shrink: 0;
     }
-    .unsaved-pill.dirty .unsaved-dot {
+    .btn-saves.dirty {
+      background: var(--md-tertiary-container);
+      color: var(--md-on-tertiary-container);
+    }
+    .btn-saves.dirty .unsaved-dot {
       background: var(--md-tertiary); opacity: 1;
       animation: dotPulse 1.6s infinite ease-in-out;
     }
@@ -358,37 +348,44 @@
     }
 
     .glyph-grid {
-      flex: 1; overflow-y: auto; padding: 6px 12px 16px;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: start;
-      -webkit-overflow-scrolling: touch;
+      flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+      padding: 6px 12px 18px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-content: start;
+      touch-action: pan-y; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
     }
     .glyph-card {
-      position: relative; aspect-ratio: 1; border-radius: 16px;
+      position: relative; width: 100%; min-width: 0; height: 68px;
+      border-radius: 16px; overflow: hidden;
       background: var(--md-surface-container-lowest);
       border: 1.5px solid var(--md-outline-variant);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       cursor: pointer; padding: 4px;
+      contain: layout style paint;
       transition:
-        transform 340ms var(--spring-bouncy),
-        border-radius 340ms var(--spring-bouncy),
+        transform 300ms var(--spring-bouncy),
+        border-radius 300ms var(--spring-bouncy),
         border-color 180ms ease, background-color 180ms ease;
     }
     .glyph-card:hover { transform: translateY(-2px) scale(1.04); border-color: var(--md-primary); }
     .glyph-card:active { transform: scale(0.92); border-radius: 10px; }
     .glyph-card.active {
       background: var(--md-primary-container); border-color: var(--md-primary);
-      border-radius: 12px; transform: scale(1.03);
+      border-radius: 12px;
       box-shadow: 0 4px 14px color-mix(in srgb, var(--md-primary) 24%, transparent);
     }
-    .glyph-card svg { width: 32px; height: 32px; fill: var(--md-on-surface); }
+    .glyph-card svg { width: 32px; height: 32px; fill: var(--md-on-surface); flex-shrink: 0; }
     .glyph-card.active svg { fill: var(--md-on-primary-container); }
     .glyph-card .g-label {
-      font-size: 10.5px; font-weight: 700; color: var(--md-on-surface-variant);
-      margin-top: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      width: 100%; text-align: center; font-size: 10.5px; font-weight: 700;
+      color: var(--md-on-surface-variant); margin-top: 2px;
+      padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .glyph-card.edited::after {
       content: ''; position: absolute; top: 5px; right: 5px;
       width: 7px; height: 7px; border-radius: 50%; background: var(--md-tertiary);
+    }
+    .load-more-btn {
+      grid-column: 1 / -1; margin-top: 4px;
     }
 
     /* ==========================================================================
@@ -516,9 +513,9 @@
        RIGHT PANEL — LIVE PREVIEW & INSPECTOR
        ========================================================================== */
     .inspector-body {
-      flex: 1; overflow-y: auto; padding: 14px;
+      flex: 1; min-height: 0; overflow-y: auto; padding: 14px;
       display: flex; flex-direction: column; gap: 12px;
-      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch;
     }
     .card-section {
       background: var(--md-surface-container); border-radius: var(--shape-lg);
@@ -569,7 +566,7 @@
     .m-nav-btn:active { transform: scale(0.92); border-radius: 10px; }
 
     /* ==========================================================================
-       MODALS, CONFIRMATION DIALOGS, RECOVERY & LOADER
+       MODALS, SAVES LIST, CONFIRMATION, RECOVERY & LOADER
        ========================================================================== */
     .loader-overlay {
       position: fixed; inset: 0; z-index: 950;
@@ -656,25 +653,49 @@
     }
     .modal-backdrop.open { opacity: 1; pointer-events: auto; }
     .modal-card {
-      width: min(400px, 92vw); background: var(--md-surface-container-low);
+      width: min(440px, 92vw); max-height: 85dvh;
+      background: var(--md-surface-container-low);
       border: 1px solid var(--md-outline-variant); border-radius: var(--shape-xl);
-      padding: 22px; box-shadow: 0 22px 54px rgba(0,0,0,0.3);
+      padding: 20px; box-shadow: 0 22px 54px rgba(0,0,0,0.3);
       transform: scale(0.86) translateY(18px); transition: transform 380ms var(--spring-bouncy);
-      display: flex; flex-direction: column; gap: 14px;
+      display: flex; flex-direction: column; gap: 13px; overflow: hidden;
     }
     .modal-backdrop.open .modal-card { transform: scale(1) translateY(0); }
 
     .modal-icon-badge {
-      width: 44px; height: 44px; border-radius: 16px;
+      width: 44px; height: 44px; border-radius: 16px; flex-shrink: 0;
       display: grid; place-items: center;
       background: var(--md-primary-container); color: var(--md-on-primary-container);
     }
-    .modal-icon-badge.danger {
-      background: var(--md-error-container); color: var(--md-on-error-container);
-    }
+    .modal-icon-badge.danger { background: var(--md-error-container); color: var(--md-on-error-container); }
     .modal-icon-badge .material-symbols-rounded { font-size: 24px; }
     .modal-desc { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--md-on-surface-variant); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    /* Multiple Saves List */
+    .saves-list {
+      overflow-y: auto; max-height: 44dvh;
+      display: flex; flex-direction: column; gap: 8px;
+      padding-right: 2px; touch-action: pan-y;
+    }
+    .save-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border-radius: 18px;
+      background: var(--md-surface-container-lowest);
+      border: 1.5px solid var(--md-outline-variant);
+      transition: transform 280ms var(--spring-bouncy), border-color 180ms ease;
+    }
+    .save-item.current {
+      border-color: var(--md-primary);
+      background: color-mix(in srgb, var(--md-primary-container) 35%, var(--md-surface-container-lowest));
+    }
+    .save-info { min-width: 0; flex: 1; }
+    .save-info strong {
+      display: block; font-size: 14px; font-weight: 800;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .save-info small { display: block; font-size: 11.5px; color: var(--md-on-surface-variant); margin-top: 2px; }
+    .save-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
     /* ==========================================================================
        MOBILE-FIRST OVERHAUL (<= 860px)
@@ -682,8 +703,8 @@
     @media (max-width: 860px) {
       .app-shell { padding: 6px; gap: 6px; }
       .topbar { padding: 7px 10px; border-radius: 20px; gap: 6px; }
-      .brand-badge { width: 32px; height: 32px; }
-      .brand-badge svg { width: 32px; height: 32px; }
+      .brand-badge { width: 30px; height: 30px; }
+      .brand-badge svg { width: 30px; height: 30px; }
       .brand-title strong { font-size: 15px; }
       .brand-title small { display: none; }
       .swatch-row { display: none; }
@@ -692,15 +713,35 @@
       .hide-mobile-label { display: none; }
       .seg-btn { padding: 5px 10px; font-size: 11.5px; }
 
-      .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+      .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr; min-height: 0; }
       .workspace > .panel, .workspace > .stage { display: none; }
-      .workspace > .mobile-active { display: flex; }
+      .workspace > .mobile-active { display: flex; height: 100%; min-height: 0; }
 
-      #panel-glyphs { overflow-y: auto; -webkit-overflow-scrolling: touch; }
-      #panel-glyphs .glyph-grid {
-        overflow-y: visible; flex: none;
-        grid-template-columns: repeat(4, 1fr); gap: 8px;
+      /* Rock-solid native block scrolling for Letters tab on mobile */
+      .workspace > #panel-glyphs.mobile-active {
+        display: block;
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        touch-action: pan-y;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
       }
+      #panel-glyphs .panel-header {
+        position: sticky; top: 0; z-index: 5;
+        background: var(--md-surface-container-low);
+      }
+      #panel-glyphs .glyph-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 6px 10px 26px;
+        overflow: visible;
+        flex: none;
+        touch-action: pan-y;
+      }
+
       .upload-box {
         flex-direction: row; justify-content: space-between; text-align: left;
         margin: 8px 10px; padding: 9px 12px; gap: 10px; border-radius: 16px;
@@ -709,7 +750,8 @@
       .upload-box .upload-text p { font-size: 11px; }
       .upload-box .pill-mini { margin-top: 0; }
 
-      .glyph-card svg { width: 40px; height: 40px; }
+      .glyph-card { height: 76px; }
+      .glyph-card svg { width: 36px; height: 36px; }
 
       .floating-hint { display: none; }
       .mobile-mini-preview { display: flex; }
@@ -744,15 +786,11 @@
           <button class="swatch" data-theme-pick="lime" style="background:#006B58"></button>
           <button class="swatch" data-theme-pick="cobalt" style="background:#1D4ED8"></button>
         </div>
-        <button class="unsaved-pill" id="unsaved-pill" title="Auto-save status">
+        <button class="btn btn-saves" id="btn-saves" title="Manage Saved Drafts">
           <span class="unsaved-dot"></span>
-          <span id="unsaved-text">Saved</span>
-        </button>
-        <button class="btn btn-tonal" id="btn-load-demo">
-          <span class="material-symbols-rounded">auto_awesome</span> Demo
-        </button>
-        <button class="btn btn-primary" id="btn-export">
-          <span class="material-symbols-rounded">download</span> Export<span class="hide-mobile-label"> .OTF</span>
+          <span class="material-symbols-rounded">bookmarks</span>
+          <span>Saves</span>
+          <span id="saves-count-badge" style="opacity:0.75;"></span>
         </button>
         <button class="btn btn-icon" id="btn-toggle-dark" title="Toggle Dark/Light">
           <span class="material-symbols-rounded" id="dark-mode-ico">dark_mode</span>
@@ -764,9 +802,15 @@
 
       <div class="topbar-group">
         <div class="segmented" id="mode-switcher">
-          <button class="seg-btn active" id="mode-edit-btn">Edit Font</button>
-          <button class="seg-btn" id="mode-create-btn">Create New</button>
+          <button class="seg-btn active" id="mode-edit-btn">Edit</button>
+          <button class="seg-btn" id="mode-create-btn">Create</button>
         </div>
+        <button class="btn btn-tonal" id="btn-load-demo">
+          <span class="material-symbols-rounded">auto_awesome</span> Demo
+        </button>
+        <button class="btn btn-primary" id="btn-export">
+          <span class="material-symbols-rounded">download</span> Export<span class="hide-mobile-label"> .OTF</span>
+        </button>
       </div>
     </header>
 
@@ -991,6 +1035,43 @@ The quick font</textarea>
     </nav>
   </div>
 
+  <!-- Multiple Saves & Drafts Manager Modal -->
+  <div class="modal-backdrop" id="saves-modal">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="modal-icon-badge">
+            <span class="material-symbols-rounded">bookmarks</span>
+          </div>
+          <div>
+            <strong style="font-size:17px;display:block;">Saves &amp; Drafts</strong>
+            <small style="color:var(--md-on-surface-variant);" id="saves-subtitle">Save multiple font versions in your browser</small>
+          </div>
+        </div>
+        <button class="btn btn-icon" id="btn-close-saves">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+
+      <div class="field">
+        <label>Save Name</label>
+        <input type="text" class="input-m3" id="save-name-input" placeholder="e.g., Tall Tail v2" />
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btn-save-overwrite" style="flex:1;">
+          <span class="material-symbols-rounded">save</span>
+          <span id="save-overwrite-label">Save Draft</span>
+        </button>
+        <button class="btn btn-tonal" id="btn-save-new" style="flex:1;">
+          <span class="material-symbols-rounded">library_add</span> Save as New
+        </button>
+      </div>
+
+      <div class="saves-list" id="saves-list"></div>
+    </div>
+  </div>
+
   <!-- Add Character Modal -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal-card">
@@ -1080,10 +1161,11 @@ The quick font</textarea>
 
   <script>
     /* ==========================================================================
-       STATE, AUTO-SAVE DRAFT STORAGE & "ARE YOU SURE?" MODAL
+       STATE, MULTIPLE SAVES & AUTO-SAVE RECOVERY STORAGE
        ========================================================================== */
     const state = {
-      mode: 'edit',            // 'edit' | 'create'
+      mode: 'edit',
+      currentSaveId: null,     // ID of active Save slot if loaded/saved
       familyName: 'GlyphPop Demo',
       styleName: 'Regular',
       unitsPerEm: 1000,
@@ -1091,6 +1173,8 @@ The quick font</textarea>
       descender: -200,
       xHeight: 520,
       glyphs: [],
+      filteredIndices: [],
+      renderedLimit: 120,
       activeGlyphIdx: 0,
       filter: 'all',
       search: '',
@@ -1120,39 +1204,42 @@ The quick font</textarea>
     const isMobileUI = () => window.innerWidth <= 860;
     const deepClone = (o) => JSON.parse(JSON.stringify(o));
 
-    // IndexedDB + localStorage fallback for unsaved work
-    const DraftStore = {
-      KEY: 'glyphpop_unsaved_v1',
+    // IndexedDB v2 with 'drafts' (crash recovery) + 'saves' (multiple named projects)
+    const Store = {
+      AUTOSAVE_KEY: 'glyphpop_unsaved_v1',
+      LS_SAVES_KEY: 'glyphpop_saves_v1',
       openDB() {
         return new Promise((resolve, reject) => {
           if (!window.indexedDB) return reject(new Error('No IDB'));
-          const req = indexedDB.open('glyphpop_db', 1);
+          const req = indexedDB.open('glyphpop_db', 2);
           req.onupgradeneeded = () => {
-            if (!req.result.objectStoreNames.contains('drafts')) req.result.createObjectStore('drafts');
+            const db = req.result;
+            if (!db.objectStoreNames.contains('drafts')) db.createObjectStore('drafts');
+            if (!db.objectStoreNames.contains('saves')) db.createObjectStore('saves', { keyPath: 'id' });
           };
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => reject(req.error);
         });
       },
-      async save(payload) {
+      async saveAutosave(payload) {
         try {
           const db = await this.openDB();
           await new Promise((res, rej) => {
             const tx = db.transaction('drafts', 'readwrite');
-            tx.objectStore('drafts').put(payload, this.KEY);
+            tx.objectStore('drafts').put(payload, this.AUTOSAVE_KEY);
             tx.oncomplete = res; tx.onerror = rej;
           });
           db.close();
         } catch {
-          try { localStorage.setItem(this.KEY, JSON.stringify(payload)); } catch {}
+          try { localStorage.setItem(this.AUTOSAVE_KEY, JSON.stringify(payload)); } catch {}
         }
       },
-      async load() {
+      async loadAutosave() {
         try {
           const db = await this.openDB();
           const data = await new Promise((res, rej) => {
             const tx = db.transaction('drafts', 'readonly');
-            const req = tx.objectStore('drafts').get(this.KEY);
+            const req = tx.objectStore('drafts').get(this.AUTOSAVE_KEY);
             req.onsuccess = () => res(req.result || null);
             req.onerror = () => rej(req.error);
           });
@@ -1160,29 +1247,103 @@ The quick font</textarea>
           if (data) return data;
         } catch {}
         try {
-          const raw = localStorage.getItem(this.KEY);
+          const raw = localStorage.getItem(this.AUTOSAVE_KEY);
           return raw ? JSON.parse(raw) : null;
         } catch { return null; }
       },
-      async clear() {
+      async clearAutosave() {
         try {
           const db = await this.openDB();
           await new Promise((res, rej) => {
             const tx = db.transaction('drafts', 'readwrite');
-            tx.objectStore('drafts').delete(this.KEY);
+            tx.objectStore('drafts').delete(this.AUTOSAVE_KEY);
             tx.oncomplete = res; tx.onerror = rej;
           });
           db.close();
         } catch {}
-        try { localStorage.removeItem(this.KEY); } catch {}
+        try { localStorage.removeItem(this.AUTOSAVE_KEY); } catch {}
+      },
+      async listSaves() {
+        try {
+          const db = await this.openDB();
+          const all = await new Promise((res, rej) => {
+            const tx = db.transaction('saves', 'readonly');
+            const req = tx.objectStore('saves').getAll();
+            req.onsuccess = () => res(req.result || []);
+            req.onerror = () => rej(req.error);
+          });
+          db.close();
+          return all.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        } catch {
+          try {
+            const arr = JSON.parse(localStorage.getItem(this.LS_SAVES_KEY) || '[]');
+            return arr.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          } catch { return []; }
+        }
+      },
+      async putSave(item) {
+        try {
+          const db = await this.openDB();
+          await new Promise((res, rej) => {
+            const tx = db.transaction('saves', 'readwrite');
+            tx.objectStore('saves').put(item);
+            tx.oncomplete = res; tx.onerror = rej;
+          });
+          db.close();
+        } catch {
+          try {
+            const arr = JSON.parse(localStorage.getItem(this.LS_SAVES_KEY) || '[]').filter(x => x.id !== item.id);
+            arr.unshift(item);
+            localStorage.setItem(this.LS_SAVES_KEY, JSON.stringify(arr));
+          } catch {}
+        }
+      },
+      async deleteSave(id) {
+        try {
+          const db = await this.openDB();
+          await new Promise((res, rej) => {
+            const tx = db.transaction('saves', 'readwrite');
+            tx.objectStore('saves').delete(id);
+            tx.oncomplete = res; tx.onerror = rej;
+          });
+          db.close();
+        } catch {
+          try {
+            const arr = JSON.parse(localStorage.getItem(this.LS_SAVES_KEY) || '[]').filter(x => x.id !== id);
+            localStorage.setItem(this.LS_SAVES_KEY, JSON.stringify(arr));
+          } catch {}
+        }
       }
     };
 
+    function buildSnapshotObject(title) {
+      return {
+        title: title || state.familyName || 'Untitled Font',
+        mode: state.mode,
+        currentSaveId: state.currentSaveId,
+        familyName: state.familyName,
+        styleName: state.styleName,
+        unitsPerEm: state.unitsPerEm,
+        ascender: state.ascender,
+        descender: state.descender,
+        xHeight: state.xHeight,
+        glyphs: state.glyphs,
+        activeGlyphIdx: state.activeGlyphIdx,
+        previewText: $('live-preview').value,
+        glyphCount: state.glyphs.length,
+        editedCount: state.glyphs.filter(g => g.edited).length,
+        updatedAt: Date.now()
+      };
+    }
+
     let autosaveTimer = null;
     function updateUnsavedUI() {
-      const pill = $('unsaved-pill');
-      pill.classList.toggle('dirty', state.isDirty);
-      $('unsaved-text').textContent = state.isDirty ? 'Unsaved' : 'Saved';
+      $('btn-saves').classList.toggle('dirty', state.isDirty);
+    }
+
+    async function refreshSavesCountBadge() {
+      const list = await Store.listSaves();
+      $('saves-count-badge').textContent = list.length ? `(${list.length})` : '';
     }
 
     function markDirty() {
@@ -1191,19 +1352,7 @@ The quick font</textarea>
       clearTimeout(autosaveTimer);
       autosaveTimer = setTimeout(() => {
         if (!state.isDirty) return;
-        DraftStore.save({
-          mode: state.mode,
-          familyName: state.familyName,
-          styleName: state.styleName,
-          unitsPerEm: state.unitsPerEm,
-          ascender: state.ascender,
-          descender: state.descender,
-          xHeight: state.xHeight,
-          glyphs: state.glyphs,
-          activeGlyphIdx: state.activeGlyphIdx,
-          previewText: $('live-preview').value,
-          savedAt: Date.now()
-        });
+        Store.saveAutosave(buildSnapshotObject());
       }, 550);
     }
 
@@ -1211,22 +1360,13 @@ The quick font</textarea>
       clearTimeout(autosaveTimer);
       state.isDirty = false;
       updateUnsavedUI();
-      DraftStore.clear();
+      Store.clearAutosave();
     }
 
-    $('unsaved-pill').addEventListener('click', () => {
-      if (state.isDirty) showToast('Auto-saved draft in browser — tap Export .OTF to download!');
-      else showToast('All changes exported or clean');
-    });
-
     window.addEventListener('beforeunload', (e) => {
-      if (state.isDirty) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
+      if (state.isDirty) { e.preventDefault(); e.returnValue = ''; }
     });
 
-    // Reusable M3 Expressive "Are you sure?" dialog
     function askConfirm({ title = 'Are you sure?', message = '', confirmText = 'Yes, Continue', danger = false, icon = 'warning' }) {
       return new Promise((resolve) => {
         const modal = $('confirm-modal');
@@ -1265,6 +1405,110 @@ The quick font</textarea>
       return `${Math.round(hr / 24)}d ago`;
     }
 
+    /* ==========================================================================
+       SAVES & DRAFTS MANAGER MODAL
+       ========================================================================== */
+    async function openSavesModal() {
+      const saves = await Store.listSaves();
+      const activeSave = saves.find(s => s.id === state.currentSaveId);
+      $('save-name-input').value = activeSave ? activeSave.title : (state.familyName || 'My Font Draft');
+      $('save-overwrite-label').textContent = activeSave ? 'Update Save' : 'Save Draft';
+      renderSavesList(saves);
+      $('saves-modal').classList.add('open');
+    }
+
+    function renderSavesList(saves) {
+      const box = $('saves-list');
+      box.innerHTML = '';
+      $('saves-count-badge').textContent = saves.length ? `(${saves.length})` : '';
+
+      if (!saves.length) {
+        box.innerHTML = `<p class="modal-desc" style="text-align:center;padding:18px 8px;">No saved drafts yet. Name your font above and tap <strong>Save Draft</strong>!</p>`;
+        return;
+      }
+
+      for (const s of saves) {
+        const isCurrent = s.id === state.currentSaveId;
+        const row = document.createElement('div');
+        row.className = 'save-item' + (isCurrent ? ' current' : '');
+
+        const info = document.createElement('div');
+        info.className = 'save-info';
+        const titleEl = document.createElement('strong');
+        titleEl.textContent = s.title + (isCurrent ? ' (Open)' : '');
+        const metaEl = document.createElement('small');
+        metaEl.textContent = `${s.glyphCount || 0} letters • ${s.editedCount || 0} edited • ${timeAgo(s.updatedAt || Date.now())}`;
+        info.append(titleEl, metaEl);
+
+        const acts = document.createElement('div');
+        acts.className = 'save-actions';
+
+        const loadBtn = document.createElement('button');
+        loadBtn.className = 'btn btn-tonal';
+        loadBtn.style.cssText = 'padding:6px 11px;font-size:12px;';
+        loadBtn.textContent = isCurrent ? 'Reload' : 'Open';
+        loadBtn.onclick = async () => {
+          if (state.isDirty) {
+            const ok = await askConfirm({
+              title: `Open "${s.title}"?`,
+              message: `You have unsaved edits in "${state.familyName}". Opening another draft will discard them.`,
+              confirmText: 'Open Draft',
+              danger: true,
+              icon: 'folder_open'
+            });
+            if (!ok) return;
+          }
+          $('saves-modal').classList.remove('open');
+          restoreFromDraft(s, true);
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-danger btn-icon';
+        delBtn.style.cssText = 'width:32px;height:32px;';
+        delBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size:17px;">delete</span>';
+        delBtn.onclick = async () => {
+          const ok = await askConfirm({
+            title: `Delete "${s.title}"?`,
+            message: 'Are you sure you want to permanently delete this saved draft?',
+            confirmText: 'Delete',
+            danger: true,
+            icon: 'delete_forever'
+          });
+          if (!ok) return;
+          await Store.deleteSave(s.id);
+          if (state.currentSaveId === s.id) state.currentSaveId = null;
+          const updated = await Store.listSaves();
+          $('save-overwrite-label').textContent = state.currentSaveId ? 'Update Save' : 'Save Draft';
+          renderSavesList(updated);
+          showToast(`Deleted "${s.title}"`);
+        };
+
+        acts.append(loadBtn, delBtn);
+        row.append(info, acts);
+        box.appendChild(row);
+      }
+    }
+
+    async function saveProject(forceNew = false) {
+      const title = $('save-name-input').value.trim() || state.familyName || 'Untitled Draft';
+      const id = (!forceNew && state.currentSaveId)
+        ? state.currentSaveId
+        : ('save_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+      const item = { ...buildSnapshotObject(title), id, currentSaveId: id };
+      await Store.putSave(item);
+      state.currentSaveId = id;
+      markSaved();
+      const saves = await Store.listSaves();
+      $('save-overwrite-label').textContent = 'Update Save';
+      renderSavesList(saves);
+      showToast(forceNew ? `Saved new draft "${title}"!` : `Saved "${title}"!`);
+    }
+
+    $('btn-saves').addEventListener('click', openSavesModal);
+    $('btn-close-saves').addEventListener('click', () => $('saves-modal').classList.remove('open'));
+    $('btn-save-overwrite').addEventListener('click', () => saveProject(false));
+    $('btn-save-new').addEventListener('click', () => saveProject(true));
+
     document.addEventListener('pointerdown', (e) => {
       const btn = e.target.closest('.btn, .seg-btn, .tool-btn, .chip, .m-nav-btn');
       if (!btn) return;
@@ -1291,7 +1535,7 @@ The quick font</textarea>
         return await fn();
       } finally {
         const elapsed = performance.now() - start;
-        if (elapsed < 380) await new Promise(r => setTimeout(r, 380 - elapsed));
+        if (elapsed < 360) await new Promise(r => setTimeout(r, 360 - elapsed));
         overlay.classList.remove('show');
       }
     }
@@ -1376,9 +1620,7 @@ The quick font</textarea>
       const decimated = [rawPts[0]];
       for (let i = 1; i < rawPts.length; i++) {
         const last = decimated[decimated.length - 1];
-        if (Math.hypot(rawPts[i].x - last.x, rawPts[i].y - last.y) >= 14) {
-          decimated.push(rawPts[i]);
-        }
+        if (Math.hypot(rawPts[i].x - last.x, rawPts[i].y - last.y) >= 14) decimated.push(rawPts[i]);
       }
 
       if (decimated.length === 1) {
@@ -1410,8 +1652,7 @@ The quick font</textarea>
 
       const left = [], right = [], tangents = [];
       for (let i = 0; i < pts.length; i++) {
-        const prev = pts[Math.max(0, i - 1)];
-        const next = pts[Math.min(pts.length - 1, i + 1)];
+        const prev = pts[Math.max(0, i - 1)], next = pts[Math.min(pts.length - 1, i + 1)];
         let tx = next.x - prev.x, ty = next.y - prev.y;
         const len = Math.hypot(tx, ty) || 1;
         tx /= len; ty /= len;
@@ -1441,8 +1682,7 @@ The quick font</textarea>
       const startMid = mid(poly[n - 1], poly[0]);
       const cmds = [{ type: 'M', x: startMid.x, y: startMid.y }];
       for (let i = 0; i < n; i++) {
-        const curr = poly[i];
-        const m = mid(curr, poly[(i + 1) % n]);
+        const curr = poly[i], m = mid(curr, poly[(i + 1) % n]);
         cmds.push({ type: 'Q', x1: Math.round(curr.x), y1: Math.round(curr.y), x: m.x, y: m.y });
       }
       return { closed: true, cmds };
@@ -1497,6 +1737,7 @@ The quick font</textarea>
       };
 
       applyModeUI('edit');
+      state.currentSaveId = null;
       state.familyName = 'GlyphPop Demo';
       state.styleName = 'Regular';
       state.unitsPerEm = 1000; state.ascender = 800; state.descender = -200; state.xHeight = 520;
@@ -1518,7 +1759,7 @@ The quick font</textarea>
       syncMetaInputs();
       const tIdx = state.glyphs.findIndex(g => g.unicode === 116);
       selectGlyph(tIdx >= 0 ? tIdx : 1, false);
-      renderGlyphGrid();
+      renderGlyphGrid(true);
       refreshLiveFont();
       if (!silent) showToast("Demo Font loaded — drag 't' tail dots or Doodle!");
     }
@@ -1526,6 +1767,7 @@ The quick font</textarea>
     async function createBlankFont() {
       await withLoader('Creating Blank Font…', () => {
         applyModeUI('create');
+        state.currentSaveId = null;
         state.familyName = 'MyExpressiveFont';
         state.styleName = 'Regular';
         state.unitsPerEm = 1000; state.ascender = 800; state.descender = -200; state.xHeight = 520;
@@ -1545,14 +1787,15 @@ The quick font</textarea>
         $('btn-trace-guide').classList.add('active');
         selectGlyph(2, isMobileUI());
         setTool('doodle');
-        renderGlyphGrid();
+        renderGlyphGrid(true);
         refreshLiveFont();
         showToast('Blank font ready — trace the Roboto guide with Doodle!');
       });
     }
 
-    function restoreFromDraft(draft) {
+    function restoreFromDraft(draft, isNamedSave = false) {
       applyModeUI(draft.mode || 'edit');
+      state.currentSaveId = isNamedSave ? draft.id : (draft.currentSaveId || null);
       state.familyName = draft.familyName || 'RestoredFont';
       state.styleName = draft.styleName || 'Regular';
       state.unitsPerEm = draft.unitsPerEm || 1000;
@@ -1565,13 +1808,17 @@ The quick font</textarea>
         $('mini-sample-text').textContent = draft.previewText.split('\n')[0] || 'tall tail';
       }
       state.undoStack = []; state.redoStack = [];
-      state.isDirty = true;
-      updateUnsavedUI();
+      if (isNamedSave) {
+        markSaved();
+      } else {
+        state.isDirty = true;
+        updateUnsavedUI();
+      }
       syncMetaInputs();
       selectGlyph(Math.min(draft.activeGlyphIdx || 0, Math.max(0, state.glyphs.length - 1)), false);
-      renderGlyphGrid();
+      renderGlyphGrid(true);
       refreshLiveFont();
-      showToast(`Restored "${state.familyName}"!`);
+      showToast(isNamedSave ? `Opened "${draft.title || state.familyName}"!` : `Restored "${state.familyName}"!`);
     }
 
     /* ==========================================================================
@@ -1607,6 +1854,7 @@ The quick font</textarea>
           $('loader-label').textContent = 'Parsing glyph curves…';
           const font = opentype.parse(buffer);
           applyModeUI('edit');
+          state.currentSaveId = null;
           state.familyName = (font.names.fontFamily && (font.names.fontFamily.en || Object.values(font.names.fontFamily)[0])) || file.name.replace(/\.[^.]+$/, '');
           state.styleName = (font.names.fontSubfamily && (font.names.fontSubfamily.en || Object.values(font.names.fontSubfamily)[0])) || 'Regular';
           state.unitsPerEm = font.unitsPerEm || 1000;
@@ -1638,7 +1886,7 @@ The quick font</textarea>
           const idxA = state.glyphs.findIndex(g => g.unicode === 65);
           const pick = idxT > 0 ? idxT : (idxA > 0 ? idxA : (state.glyphs.length > 1 ? 1 : 0));
           selectGlyph(pick, isMobileUI());
-          renderGlyphGrid();
+          renderGlyphGrid(true);
           refreshLiveFont();
           showToast(`Loaded "${state.familyName}" (${state.glyphs.length} letters)`);
         } catch (err) {
@@ -1717,7 +1965,7 @@ The quick font</textarea>
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
           markSaved();
-          showToast('Exported .OTF font & cleared unsaved status!');
+          showToast('Exported .OTF font!');
         } catch (e) {
           showToast('Export failed: ' + e.message);
         }
@@ -1725,7 +1973,7 @@ The quick font</textarea>
     }
 
     /* ==========================================================================
-       GLYPH SELECTION, UNDO/REDO & INSPECTOR
+       GLYPH SELECTION, PROGRESSIVE GRID RENDERING & INSPECTOR
        ========================================================================== */
     const activeGlyph = () => state.glyphs[state.activeGlyphIdx];
 
@@ -1767,7 +2015,7 @@ The quick font</textarea>
       state.doodlePts = [];
       state.hasFittedEditor = false;
       updateInspector();
-      renderGlyphGrid();
+      renderGlyphGrid(false);
       if (jumpToEditorOnMobile && isMobileUI()) {
         switchMobileTab('editor');
       } else {
@@ -1824,28 +2072,66 @@ The quick font</textarea>
       return true;
     }
 
-    function renderGlyphGrid() {
+    let moreObserver = null;
+    function renderGlyphGrid(resetLimit = true) {
+      if (resetLimit) state.renderedLimit = 120;
+      state.filteredIndices = [];
+      state.glyphs.forEach((g, idx) => { if (glyphMatchesFilter(g)) state.filteredIndices.push(idx); });
+
+      const activePos = state.filteredIndices.indexOf(state.activeGlyphIdx);
+      if (activePos >= state.renderedLimit) state.renderedLimit = activePos + 40;
+
+      $('glyph-count').textContent = state.filteredIndices.length;
       const grid = $('glyph-grid');
       grid.innerHTML = '';
-      let visibleCount = 0;
+      if (moreObserver) { moreObserver.disconnect(); moreObserver = null; }
 
-      state.glyphs.forEach((g, idx) => {
-        if (!glyphMatchesFilter(g)) return;
-        visibleCount++;
-        const card = document.createElement('div');
-        card.className = 'glyph-card' + (idx === state.activeGlyphIdx ? ' active' : '') + (g.edited ? ' edited' : '');
-        card.dataset.idx = idx;
+      const sliceEnd = Math.min(state.renderedLimit, state.filteredIndices.length);
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < sliceEnd; i++) {
+        frag.appendChild(createGlyphCard(state.filteredIndices[i]));
+      }
+      grid.appendChild(frag);
 
-        const gw = g.advanceWidth || 500;
-        const padX = (state.unitsPerEm - gw) / 2;
-        const vb = `${-padX} ${-state.ascender} ${state.unitsPerEm} ${state.unitsPerEm}`;
-        const d = contoursToSvgPathD(g.contours);
-        const label = g.unicode ? (g.unicode === 32 ? 'space' : String.fromCodePoint(g.unicode)) : g.name;
-        card.innerHTML = `<svg viewBox="${vb}"><g transform="scale(1,-1)"><path d="${d}"></path></g></svg><span class="g-label">${label}</span>`;
-        card.addEventListener('click', () => selectGlyph(idx, true));
-        grid.appendChild(card);
-      });
-      $('glyph-count').textContent = visibleCount;
+      if (state.filteredIndices.length > sliceEnd) {
+        const remaining = state.filteredIndices.length - sliceEnd;
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-tonal load-more-btn';
+        btn.textContent = `Show More (${remaining} left)`;
+        btn.onclick = () => {
+          state.renderedLimit += 120;
+          renderGlyphGrid(false);
+        };
+        grid.appendChild(btn);
+
+        // Auto-load next batch smoothly as user scrolls near bottom
+        if ('IntersectionObserver' in window) {
+          moreObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+              moreObserver.disconnect();
+              state.renderedLimit += 120;
+              renderGlyphGrid(false);
+            }
+          }, { rootMargin: '160px' });
+          moreObserver.observe(btn);
+        }
+      }
+    }
+
+    function createGlyphCard(idx) {
+      const g = state.glyphs[idx];
+      const card = document.createElement('div');
+      card.className = 'glyph-card' + (idx === state.activeGlyphIdx ? ' active' : '') + (g.edited ? ' edited' : '');
+      card.dataset.idx = idx;
+
+      const gw = g.advanceWidth || 500;
+      const padX = (state.unitsPerEm - gw) / 2;
+      const vb = `${-padX} ${-state.ascender} ${state.unitsPerEm} ${state.unitsPerEm}`;
+      const d = contoursToSvgPathD(g.contours);
+      const label = g.unicode ? (g.unicode === 32 ? 'space' : String.fromCodePoint(g.unicode)) : g.name;
+      card.innerHTML = `<svg viewBox="${vb}"><g transform="scale(1,-1)"><path d="${d}"></path></g></svg><span class="g-label">${label}</span>`;
+      card.addEventListener('click', () => selectGlyph(idx, true));
+      return card;
     }
 
     function updateGlyphCardThumbnail(idx) {
@@ -1950,13 +2236,10 @@ The quick font</textarea>
         ctx.font = `700 ${fontPx}px "Roboto", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
-        ctx.fillStyle = colPrimary;
-        ctx.globalAlpha = 0.10;
+        ctx.fillStyle = colPrimary; ctx.globalAlpha = 0.10;
         ctx.fillText(ch, centerPt.x, centerPt.y);
-        ctx.strokeStyle = colPrimary;
-        ctx.globalAlpha = 0.40;
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = colPrimary; ctx.globalAlpha = 0.40;
+        ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
         ctx.strokeText(ch, centerPt.x, centerPt.y);
         ctx.restore();
       }
@@ -2227,7 +2510,7 @@ The quick font</textarea>
       const advS = f2s(g.advanceWidth, 0);
       if (Math.hypot(advS.x - sx, advS.y - sy) < (e.pointerType === 'touch' ? 22 : 12)) {
         pushUndo();
-        state.drag = { mode: 'advWidth', startX: sx, origAdv: g.advanceWidth };
+        state.drag = { mode: 'advWidth', startX: sx, origAdv: g.advanceWidth, moved: false };
         return;
       }
 
@@ -2318,7 +2601,7 @@ The quick font</textarea>
         updateInspector();
       } else if (state.drag.mode === 'nodes' || state.drag.mode === 'advWidth') {
         if (state.drag.moved) markDirty();
-        else state.undoStack.pop(); // clean click without move shouldn't pollute undo/dirty
+        else state.undoStack.pop();
         updateGlyphCardThumbnail(state.activeGlyphIdx);
         refreshLiveFont();
       }
@@ -2479,9 +2762,9 @@ The quick font</textarea>
       },
       {
         tab: 'preview',
-        target: () => $('preview-card'),
-        title: '5. Type to Test Live',
-        text: 'Type any words here! Your changes update live in real time, and everything auto-saves in your browser in case you accidentally close the tab.'
+        target: () => $('btn-saves'),
+        title: '5. Save Multiple Drafts!',
+        text: 'Tap "Saves" anytime to store multiple font versions inside your browser, switch between drafts, or recover unsaved work automatically.'
       },
       {
         tab: 'preview',
@@ -2545,7 +2828,7 @@ The quick font</textarea>
     });
 
     /* ==========================================================================
-       WIRE ALL CONTROLS (WITH "ARE YOU SURE?" GUARDS)
+       WIRE ALL CONTROLS
        ========================================================================== */
     document.querySelectorAll('.swatch').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2563,9 +2846,7 @@ The quick font</textarea>
       drawCanvas();
     });
 
-    $('mode-edit-btn').addEventListener('click', () => {
-      applyModeUI('edit');
-    });
+    $('mode-edit-btn').addEventListener('click', () => applyModeUI('edit'));
 
     $('mode-create-btn').addEventListener('click', async () => {
       if (state.isDirty) {
@@ -2603,12 +2884,12 @@ The quick font</textarea>
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
     dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); handleFontFile(e.dataTransfer.files[0]); });
 
-    $('glyph-search').addEventListener('input', (e) => { state.search = e.target.value; renderGlyphGrid(); });
+    $('glyph-search').addEventListener('input', (e) => { state.search = e.target.value; renderGlyphGrid(true); });
     document.querySelectorAll('#filter-chips .chip').forEach(ch => {
       ch.addEventListener('click', () => {
         state.filter = ch.dataset.filter;
         document.querySelectorAll('#filter-chips .chip').forEach(c => c.classList.toggle('active', c === ch));
-        renderGlyphGrid();
+        renderGlyphGrid(true);
       });
     });
 
@@ -2624,10 +2905,7 @@ The quick font</textarea>
 
     $('btn-del-contour').addEventListener('click', async () => {
       const g = activeGlyph();
-      if (!g || !state.selectedNodes.length) {
-        showToast('Select a point on a shape first!');
-        return;
-      }
+      if (!g || !state.selectedNodes.length) { showToast('Select a point on a shape first!'); return; }
       const ok = await askConfirm({
         title: 'Delete this shape?',
         message: 'Are you sure you want to delete the selected shape from this letter?',
@@ -2659,7 +2937,7 @@ The quick font</textarea>
       }
       pushUndo(); g.contours = deepClone(g.originalContours); g.edited = false; state.selectedNodes = [];
       markDirty();
-      updateInspector(); renderGlyphGrid(); refreshLiveFont(); drawCanvas();
+      updateInspector(); renderGlyphGrid(false); refreshLiveFont(); drawCanvas();
       showToast('Reverted letter');
     });
 
@@ -2736,6 +3014,12 @@ The quick font</textarea>
     });
 
     window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (state.currentSaveId) saveProject(false);
+        else openSavesModal();
+        return;
+      }
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
       if (e.code === 'Space') { state.spaceDown = true; canvas.style.cursor = 'grab'; e.preventDefault(); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
@@ -2756,25 +3040,26 @@ The quick font</textarea>
     });
 
     /* ==========================================================================
-       BOOT: CHECK FOR UNSAVED DRAFT BEFORE SHOWING TUTORIAL
+       BOOT: CHECK FOR UNSAVED DRAFT & LOAD SAVES COUNT
        ========================================================================== */
     async function boot() {
       updateDoodlePreviewDot();
       resizeCanvas();
       loadDemoFont(true);
+      await refreshSavesCountBadge();
 
-      const draft = await DraftStore.load();
+      const draft = await Store.loadAutosave();
       if (draft && Array.isArray(draft.glyphs) && draft.glyphs.length > 0) {
         const editedCount = draft.glyphs.filter(g => g.edited).length;
-        $('rec-meta').textContent = `Saved ${timeAgo(draft.savedAt || Date.now())}`;
-        $('rec-desc').textContent = `"${draft.familyName || 'Untitled'}" (${editedCount} edited letter${editedCount === 1 ? '' : 's'}) wasn't exported yet. Restore where you left off?`;
+        $('rec-meta').textContent = `Saved ${timeAgo(draft.updatedAt || Date.now())}`;
+        $('rec-desc').textContent = `"${draft.familyName || 'Untitled'}" (${editedCount} edited letter${editedCount === 1 ? '' : 's'}) wasn't saved or exported yet. Restore where you left off?`;
 
         const modal = $('recovery-modal');
         modal.classList.add('open');
 
         $('rec-restore').onclick = () => {
           modal.classList.remove('open');
-          restoreFromDraft(draft);
+          restoreFromDraft(draft, false);
         };
         $('rec-discard').onclick = async () => {
           const ok = await askConfirm({
@@ -2786,7 +3071,7 @@ The quick font</textarea>
           });
           if (!ok) return;
           modal.classList.remove('open');
-          await DraftStore.clear();
+          await Store.clearAutosave();
           showToast('Discarded unsaved draft');
           try {
             if (!localStorage.getItem('glyphpop_tour_done')) setTimeout(openTutorial, 350);
