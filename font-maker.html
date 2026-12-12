@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>GlyphPop — M3 Expressive Font Studio</title>
 
-  <!-- Roboto Typography & Material Symbols Rounded Icons -->
+  <!-- Roboto, Noto Sans SC (Chinese) & Material Symbols Rounded -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200&family=Roboto+Mono:wght@500;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200&family=Noto+Sans+SC:wght@500;700&family=Roboto+Mono:wght@500;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
 
   <!-- OpenType.js & WOFF2 WebAssembly Decompressor -->
   <script>
@@ -32,7 +32,7 @@
        MATERIAL DESIGN 3 EXPRESSIVE — ROBOTO, DYNAMIC COLOR & SPRING MOTION
        ========================================================================== */
     :root {
-      --font-ui: 'Roboto', system-ui, -apple-system, sans-serif;
+      --font-ui: 'Roboto', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
       --font-mono: 'Roboto Mono', ui-monospace, monospace;
 
       --spring-spatial: linear(
@@ -265,7 +265,7 @@
       display: inline-flex; background: var(--md-surface-container-highest);
       padding: 4px; border-radius: 24px; gap: 4px;
     }
-    .seg-btn { background: transparent; color: var(--md-on-surface-variant); font-size: 12.5px; padding: 6px 12px; }
+    .seg-btn { background: transparent; color: var(--md-on-surface-variant); font-size: 12.5px; padding: 6px 11px; }
     .seg-btn.active {
       background: var(--md-primary); color: var(--md-on-primary);
       border-radius: 13px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
@@ -339,7 +339,7 @@
     .chip {
       border: 1px solid var(--md-outline-variant);
       background: var(--md-surface-container); color: var(--md-on-surface-variant);
-      font-size: 11.5px; padding: 5px 10px;
+      font-size: 11.5px; padding: 5px 9px;
       display: inline-flex; align-items: center; gap: 4px;
     }
     .chip .material-symbols-rounded { font-size: 15px; }
@@ -377,6 +377,11 @@
     .glyph-card svg { width: 32px; height: 32px; fill: var(--md-on-surface); flex-shrink: 0; }
     .glyph-card.active svg { fill: var(--md-on-primary-container); }
     .glyph-card .emoji-thumb { width: 30px; height: 30px; object-fit: contain; opacity: 0.72; pointer-events: none; }
+    .glyph-card .cjk-thumb {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 24px; font-weight: 700; line-height: 1;
+      color: var(--md-on-surface); opacity: 0.34;
+    }
     .glyph-card .g-label {
       width: 100%; text-align: center; font-size: 10.5px; font-weight: 700;
       color: var(--md-on-surface-variant); margin-top: 2px;
@@ -438,7 +443,7 @@
       backdrop-filter: blur(12px);
       border: 1.5px solid var(--md-primary); border-radius: 22px;
       box-shadow: 0 10px 26px rgba(0,0,0,0.14);
-      max-width: min(600px, 100%);
+      max-width: min(640px, 100%);
     }
     .sub-bar.visible { display: flex; animation: barPopIn 320ms var(--spring-bouncy); }
     @keyframes barPopIn {
@@ -567,7 +572,7 @@
     .m-nav-btn:active { transform: scale(0.92); border-radius: 10px; }
 
     /* ==========================================================================
-       MODALS, EMOJI PICKER, SAVES LIST, CONFIRMATION & LOADER
+       MODALS, PICKER, SAVES LIST, CONFIRMATION & LOADER
        ========================================================================== */
     .loader-overlay {
       position: fixed; inset: 0; z-index: 950;
@@ -713,13 +718,15 @@
 
     .emoji-picker-grid {
       display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px;
-      max-height: 155px; overflow-y: auto; padding: 4px 2px;
+      max-height: 170px; overflow-y: auto; padding: 4px 2px;
       touch-action: pan-y;
     }
     .emoji-pick-btn {
       aspect-ratio: 1; border-radius: 14px; border: 1.5px solid var(--md-outline-variant);
       background: var(--md-surface-container-lowest); cursor: pointer;
       display: grid; place-items: center; padding: 4px;
+      font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 700;
+      color: var(--md-on-surface);
       transition: transform 240ms var(--spring-bouncy), border-color 150ms ease;
     }
     .emoji-pick-btn:active { transform: scale(0.88); border-radius: 8px; }
@@ -739,7 +746,7 @@
       .btn { padding: 7px 10px; font-size: 12px; }
       .btn-icon { width: 32px; height: 32px; padding: 6px; }
       .hide-mobile-label { display: none; }
-      .seg-btn { padding: 5px 10px; font-size: 11.5px; }
+      .seg-btn { padding: 5px 9px; font-size: 11px; }
 
       .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr; min-height: 0; }
       .workspace > .panel, .workspace > .stage { display: none; }
@@ -833,12 +840,12 @@
 
     <!-- MAIN WORKSPACE -->
     <main class="workspace">
-      <!-- PANEL 1: GLYPHS, EMOJIS & UPLOAD -->
+      <!-- PANEL 1: GLYPHS, CHINESE & EMOJIS -->
       <aside class="panel mobile-active" data-tab="glyphs" id="panel-glyphs">
         <div class="panel-header">
-          <span class="panel-title">Letters &amp; Emojis (<span id="glyph-count">0</span>)</span>
+          <span class="panel-title">Glyphs (<span id="glyph-count">0</span>)</span>
           <button class="btn btn-tertiary" id="btn-add-glyph" style="padding:6px 12px;font-size:12px;">
-            <span class="material-symbols-rounded">add_reaction</span> Add
+            <span class="material-symbols-rounded">add</span> Add
           </button>
         </div>
 
@@ -853,11 +860,12 @@
         </div>
 
         <div class="filter-bar">
-          <input type="text" class="input-m3" id="glyph-search" placeholder="Find letter or emoji…" />
+          <input type="text" class="input-m3" id="glyph-search" placeholder="Find letter, 中文, or emoji…" />
           <div class="chip-row" id="filter-chips">
             <button class="chip active" data-filter="all">All</button>
             <button class="chip" data-filter="lower">a–z</button>
             <button class="chip" data-filter="upper">A–Z</button>
+            <button class="chip" data-filter="cjk">中文</button>
             <button class="chip" data-filter="emoji">Emojis</button>
             <button class="chip" data-filter="edited">Edited</button>
           </div>
@@ -876,7 +884,7 @@
             <button class="tool-btn" data-tool="doodle" id="btn-tool-doodle">
               <span class="material-symbols-rounded">brush</span> Doodle
             </button>
-            <button class="tool-btn" data-tool="eraser" id="btn-tool-eraser" title="Erase a Doodle Stroke or Shape on This Letter">
+            <button class="tool-btn" data-tool="eraser" id="btn-tool-eraser" title="Erase a Doodle Stroke or Shape on This Glyph">
               <span class="material-symbols-rounded">ink_eraser</span> Erase
             </button>
             <button class="tool-btn" data-tool="pen">
@@ -889,7 +897,7 @@
               <span class="material-symbols-rounded">circle</span> Oval
             </button>
             <div class="dock-sep"></div>
-            <button class="tool-btn" id="btn-open-guide-dock" title="Tracing Guide (Roboto, iOS Emoji, Android Emoji)">
+            <button class="tool-btn" id="btn-open-guide-dock" title="Tracing Guide (Roboto, 中文, iOS Emoji, Android Emoji)">
               <span class="material-symbols-rounded">layers</span> Guide
             </button>
             <button class="tool-btn" id="btn-open-round-dock" title="Manual Round Corners">
@@ -902,16 +910,16 @@
               <span class="material-symbols-rounded">grid_on</span> Snap
             </button>
             <div class="dock-sep"></div>
-            <button class="tool-btn" id="btn-undo" title="Undo ONLY This Letter">
+            <button class="tool-btn" id="btn-undo" title="Undo ONLY This Glyph">
               <span class="material-symbols-rounded">undo</span>
             </button>
-            <button class="tool-btn" id="btn-redo" title="Redo ONLY This Letter">
+            <button class="tool-btn" id="btn-redo" title="Redo ONLY This Glyph">
               <span class="material-symbols-rounded">redo</span>
             </button>
             <button class="tool-btn" id="btn-del-pt" title="Delete Selected Point">
               <span class="material-symbols-rounded">delete</span> Pt
             </button>
-            <button class="tool-btn" id="btn-reset-glyph" title="Reset This Letter">
+            <button class="tool-btn" id="btn-reset-glyph" title="Reset This Glyph">
               <span class="material-symbols-rounded">restart_alt</span>
             </button>
           </div>
@@ -934,14 +942,15 @@
             </button>
           </div>
 
-          <!-- Floating Guide Switcher Bar (Off / Roboto / iOS Emoji / Android Emoji) -->
+          <!-- Floating Guide Switcher Bar -->
           <div class="sub-bar" id="guide-bar">
-            <span style="font-size:11.5px;font-weight:700;">Trace Guide:</span>
-            <div class="segmented" id="guide-mode-seg">
+            <span style="font-size:11.5px;font-weight:700;">Guide:</span>
+            <div class="segmented" id="guide-mode-seg" style="flex-wrap:wrap;justify-content:center;">
               <button class="seg-btn active" data-guide="off">Off</button>
               <button class="seg-btn" data-guide="roboto">Roboto</button>
-              <button class="seg-btn" data-guide="ios">iOS Emoji</button>
-              <button class="seg-btn" data-guide="android">Android Emoji</button>
+              <button class="seg-btn" data-guide="cjk">中文</button>
+              <button class="seg-btn" data-guide="ios">iOS</button>
+              <button class="seg-btn" data-guide="android">Android</button>
             </div>
             <button class="btn btn-icon" id="btn-close-guide" style="width:28px;height:28px;" title="Close">
               <span class="material-symbols-rounded" style="font-size:16px;">close</span>
@@ -982,7 +991,7 @@
         </div>
 
         <div class="floating-hint" id="canvas-hint">
-          Undo only reverts THIS letter • Drag a box around dots to stretch • Space+Drag to pan
+          Undo only reverts THIS glyph • Drag a box around dots to stretch • Space+Drag to pan
         </div>
 
         <div class="floating-zoom">
@@ -1007,12 +1016,12 @@
               <span id="preview-size-val" style="font-family:var(--font-mono);">34px</span>
             </h3>
             <textarea class="live-preview-box" id="live-preview" spellcheck="false">tall tail test
-The quick font</textarea>
+你好世界</textarea>
             <input type="range" class="range-m3" id="preview-size" min="16" max="84" value="34" />
           </div>
 
           <div class="card-section">
-            <h3>Letter &amp; Quick Effects</h3>
+            <h3>Glyph &amp; Quick Effects</h3>
             <div style="display:flex;gap:6px;">
               <button class="btn btn-tonal" id="btn-open-auto-panel" style="flex:1;font-size:12px;">
                 <span class="material-symbols-rounded">auto_fix_high</span> Auto Edit
@@ -1023,7 +1032,7 @@ The quick font</textarea>
             </div>
             <div class="field-grid">
               <div class="field">
-                <label>Letter Width</label>
+                <label>Glyph Width</label>
                 <input type="number" class="input-m3" id="inp-adv-width" step="10" />
               </div>
               <div class="field">
@@ -1087,7 +1096,7 @@ The quick font</textarea>
     <nav class="mobile-nav" id="mobile-nav">
       <button class="m-nav-btn active" data-m-tab="glyphs">
         <span class="material-symbols-rounded">font_download</span>
-        <span>Letters</span>
+        <span>Glyphs</span>
       </button>
       <button class="m-nav-btn" data-m-tab="editor">
         <span class="material-symbols-rounded">brush</span>
@@ -1100,41 +1109,41 @@ The quick font</textarea>
     </nav>
   </div>
 
-  <!-- Add Character / Emoji Picker Modal -->
+  <!-- Add Character / Chinese / Emoji Picker Modal -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-        <strong style="font-size:17px;">Add Letter, Symbol, or Emoji</strong>
+        <strong style="font-size:17px;">Add Letters, Chinese, or Emojis</strong>
         <button class="btn btn-icon" id="btn-cancel-add" style="width:32px;height:32px;">
           <span class="material-symbols-rounded">close</span>
         </button>
       </div>
 
       <div class="field">
-        <label>Type any character or paste any emoji</label>
+        <label>Type 1 or multiple characters (e.g., 你好世界, k, ★, 🔥)</label>
         <div style="display:flex;gap:8px;">
-          <input type="text" class="input-m3" id="new-char-input" maxlength="12" placeholder="e.g., k, ★, 😀, 🔥" />
+          <input type="text" class="input-m3" id="new-char-input" maxlength="40" placeholder="e.g., 你好世界 or 😀" />
           <button class="btn btn-primary" id="btn-confirm-add">Add</button>
         </div>
       </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:12px;font-weight:700;color:var(--md-on-surface-variant);">Emoji Guide Style:</span>
-        <div class="segmented" id="default-emoji-style">
+        <div class="segmented" id="picker-tab-seg">
+          <button class="seg-btn active" data-ptab="cjk">Chinese (汉字)</button>
+          <button class="seg-btn" data-ptab="emoji">Emojis</button>
+        </div>
+        <div class="segmented" id="default-emoji-style" style="display:none;">
           <button class="seg-btn active" data-estyle="ios">iOS</button>
           <button class="seg-btn" data-estyle="android">Android</button>
         </div>
       </div>
 
-      <div class="emoji-picker-grid" id="emoji-picker-grid"></div>
-
-      <p class="modal-desc" style="font-size:11.5px;">
-        Note: Exported .OTF files hold single-color vector shapes. Selecting an emoji opens its iOS or Android reference as a tracing guide!
-      </p>
+      <div class="emoji-picker-grid" id="picker-grid"></div>
 
       <div class="modal-actions" style="justify-content:space-between;">
-        <button class="btn btn-tonal" id="btn-add-emoji-pack" style="font-size:12px;">
-          <span class="material-symbols-rounded">add_reaction</span> Add 18 Starter Emojis
+        <button class="btn btn-tonal" id="btn-add-starter-pack" style="font-size:12px;">
+          <span class="material-symbols-rounded">library_add</span>
+          <span id="starter-pack-label">Add 36 Common Chinese</span>
         </button>
         <button class="btn" id="btn-close-add-bottom" style="font-size:12px;">Done</button>
       </div>
@@ -1198,8 +1207,8 @@ The quick font</textarea>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <span style="font-size:12px;font-weight:700;color:var(--md-on-surface-variant);">Apply to:</span>
         <div class="segmented" id="auto-scope">
-          <button class="seg-btn" data-scope="glyph">This Letter</button>
-          <button class="seg-btn active" data-scope="all">All Letters</button>
+          <button class="seg-btn" data-scope="glyph">This Glyph</button>
+          <button class="seg-btn active" data-scope="all">All Glyphs</button>
         </div>
       </div>
 
@@ -1328,17 +1337,45 @@ The quick font</textarea>
 
   <script>
     /* ==========================================================================
-       STATE, MULTIPLE SAVES & PER-LETTER UNDO / ERASER
+       STARTER SETS & CHARACTER CLASSIFICATION (LATIN, CHINESE CJK, EMOJIS)
        ========================================================================== */
+    const STARTER_CJK = [
+      '一','二','三','四','五','六','七','八','九','十','百','千',
+      '人','大','小','口','山','水','火','木','土','日','月','天',
+      '你','好','我','爱','心','家','国','中','文','字','龙','福'
+    ];
     const STARTER_EMOJIS = [
       '😀','😂','😍','🥳','😎','😭','💀','🤯',
       '❤️','🔥','✨','⭐','🎉','🚀','👀','🙏',
       '👍','💯','🌈','⚡','🎵','💎','👑','🌸'
     ];
 
+    function isCJKCode(cp) {
+      if (cp === undefined || cp === null) return false;
+      return (cp >= 0x4E00 && cp <= 0x9FFF) ||
+             (cp >= 0x3400 && cp <= 0x4DBF) ||
+             (cp >= 0xF900 && cp <= 0xFAFF) ||
+             (cp >= 0x3000 && cp <= 0x303F) ||
+             (cp >= 0xFF00 && cp <= 0xFFEF);
+    }
+
+    function isEmojiString(str) {
+      return /\p{Emoji_Presentation}|\p{Extended_Pictographic}/u.test(str || '');
+    }
+
+    function splitGraphemes(str) {
+      if (!str) return [];
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const segs = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+        return Array.from(segs.segment(str), s => s.segment);
+      }
+      return Array.from(str);
+    }
+
     const state = {
       mode: 'edit',
       currentSaveId: null,
+      rawFont: null,           // keeps uploaded font for lazy search import of huge CJK fonts
       familyName: 'GlyphPop Demo',
       styleName: 'Regular',
       unitsPerEm: 1000,
@@ -1351,9 +1388,10 @@ The quick font</textarea>
       activeGlyphIdx: 0,
       filter: 'all',
       search: '',
-      tool: 'select',          // 'select' | 'doodle' | 'eraser' | 'pen' | 'rect' | 'oval'
-      guideMode: 'off',        // 'off' | 'roboto' | 'ios' | 'android'
+      tool: 'select',
+      guideMode: 'off',        // 'off' | 'roboto' | 'cjk' | 'ios' | 'android'
       defaultEmojiStyle: /Android/i.test(navigator.userAgent) ? 'android' : 'ios',
+      pickerTab: 'cjk',        // 'cjk' | 'emoji'
       guideBarOpen: false,
       roundBarOpen: false,
       roundRadius: 24,
@@ -1365,7 +1403,7 @@ The quick font</textarea>
       gridSize: 25,
       selectedNodes: [],
       penPoints: [],
-      lastFontAutoBatch: null, // optional whole-font undo batch for Auto Edit
+      lastFontAutoBatch: null,
       view: { scale: 0.45, offsetX: 140, offsetY: 400 },
       drag: null,
       pointerPos: null,
@@ -1384,22 +1422,9 @@ The quick font</textarea>
     const deepClone = (o) => JSON.parse(JSON.stringify(o));
 
     /* ==========================================================================
-       EMOJI & TRACE IMAGE FETCHER (APPLE iOS & GOOGLE ANDROID NOTO EMOJI)
+       EMOJI TRACE IMAGE FETCHER (APPLE iOS & GOOGLE ANDROID NOTO EMOJI)
        ========================================================================== */
     const emojiImgCache = new Map();
-
-    function isEmojiString(str) {
-      return /\p{Emoji_Presentation}|\p{Extended_Pictographic}/u.test(str || '');
-    }
-
-    function firstGrapheme(str) {
-      if (!str) return '';
-      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-        const segs = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-        for (const s of segs.segment(str)) return s.segment;
-      }
-      return Array.from(str)[0] || '';
-    }
 
     function toEmojiHexList(str) {
       const cps = Array.from(str).map(c => c.codePointAt(0).toString(16).toLowerCase());
@@ -1416,7 +1441,6 @@ The quick font</textarea>
           `https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/${full}.png`
         ];
       }
-      // Android: Google Noto Emoji vector SVG primary, Google 64px PNG fallback
       return [
         `https://cdn.jsdelivr.net/gh/googlefonts/noto-emoji@main/svg/emoji_u${noFe0f.replace(/-/g, '_')}.svg`,
         `https://cdn.jsdelivr.net/npm/emoji-datasource-google/img/google/64/${noFe0f}.png`,
@@ -1435,14 +1459,9 @@ The quick font</textarea>
       let attempt = 0;
 
       const tryNext = () => {
-        if (attempt >= urls.length) {
-          entry.status = 'error';
-          drawCanvas();
-          return;
-        }
+        if (attempt >= urls.length) { entry.status = 'error'; drawCanvas(); return; }
         entry.img.src = urls[attempt++];
       };
-
       entry.img.onload = () => { entry.status = 'ready'; drawCanvas(); };
       entry.img.onerror = tryNext;
       emojiImgCache.set(key, entry);
@@ -1565,7 +1584,6 @@ The quick font</textarea>
     };
 
     function buildSnapshotObject(title) {
-      // Strip transient per-glyph undo stacks to keep storage fast & compact
       const cleanGlyphs = state.glyphs.map(({ undoStack, redoStack, ...rest }) => rest);
       return {
         title: title || state.familyName || 'Untitled Font',
@@ -1679,8 +1697,7 @@ The quick font</textarea>
         const selSet = selectedByContour ? (selectedByContour.get(ci) || new Set()) : null;
         if (selSet && selSet.size === 0) return deepClone(origContour);
 
-        const raw = origContour.cmds;
-        const pts = [];
+        const raw = origContour.cmds, pts = [];
         let cx = 0, cy = 0;
 
         for (let idx = 0; idx < raw.length; idx++) {
@@ -1737,8 +1754,7 @@ The quick font</textarea>
           if (!origContour.closed && (i === 0 || i === N - 1)) continue;
           if (selSet && !selSet.has(pts[i].origIdx)) continue;
 
-          const inIdx = (i - 1 + segCount) % segCount;
-          const outIdx = i;
+          const inIdx = (i - 1 + segCount) % segCount, outIdx = i;
           const inS = segs[inIdx], outS = segs[outIdx];
           if (inS.len < 4 || outS.len < 4) continue;
 
@@ -1787,25 +1803,19 @@ The quick font</textarea>
         for (let s = 0; s < segCount; s++) {
           const seg = trimmed[s];
           if (Math.hypot(seg.end.x - seg.start.x, seg.end.y - seg.start.y) >= 0.6) {
-            if (seg.type === 'L') {
-              newCmds.push({ type: 'L', x: Math.round(seg.end.x), y: Math.round(seg.end.y) });
-            } else {
-              newCmds.push({
-                type: 'C',
-                x1: Math.round(seg.c1.x), y1: Math.round(seg.c1.y),
-                x2: Math.round(seg.c2.x), y2: Math.round(seg.c2.y),
-                x: Math.round(seg.end.x), y: Math.round(seg.end.y)
-              });
-            }
+            if (seg.type === 'L') newCmds.push({ type: 'L', x: Math.round(seg.end.x), y: Math.round(seg.end.y) });
+            else newCmds.push({
+              type: 'C', x1: Math.round(seg.c1.x), y1: Math.round(seg.c1.y),
+              x2: Math.round(seg.c2.x), y2: Math.round(seg.c2.y),
+              x: Math.round(seg.end.x), y: Math.round(seg.end.y)
+            });
           }
-
           const nextV = (s + 1) % N;
           if (roundCorner[nextV] && (origContour.closed || nextV !== 0)) {
             const A = seg.end, B = trimmed[nextV % segCount].start, P = roundCorner[nextV].cornerPt;
             const c1 = lerpPt(A, P, k), c2 = lerpPt(B, P, k);
             newCmds.push({
-              type: 'C',
-              x1: Math.round(c1.x), y1: Math.round(c1.y),
+              type: 'C', x1: Math.round(c1.x), y1: Math.round(c1.y),
               x2: Math.round(c2.x), y2: Math.round(c2.y),
               x: Math.round(B.x), y: Math.round(B.y)
             });
@@ -1823,11 +1833,11 @@ The quick font</textarea>
        ========================================================================== */
     const presetDescriptions = {
       round: 'Smoothly softens sharp corners into clean Bézier curves without shrinking tight segments or breaking smooth bowls.',
-      humanize: 'Applies a smooth, ultra-gentle organic contour wave (safe for SF Pro & Roboto) while keeping baselines level.',
+      humanize: 'Applies a smooth, ultra-gentle organic contour wave (safe for SF Pro, Roboto, and Chinese fonts) while keeping baselines level.',
       tail: 'Slightly elongates curved terminals & tails (like "t", "c", "e", "g", "j", "q", "s", "y", "Q") — leaving A, H, M, N, etc. untouched!',
       weight: 'Thickens strokes by ~1–4% (like a subtle optical grade) while keeping letters anchored on the baseline.',
       tilt: 'Applies a gentle 1°–5° forward slant without going full italic.',
-      bounce: 'Adds a slight organic baseline hop and micro-tilt to each letter so text feels subtly alive.'
+      bounce: 'Adds a slight organic baseline hop and micro-tilt to each glyph so text feels subtly alive.'
     };
     const TAIL_GLYPHS = new Set(['c', 'e', 'g', 'j', 'l', 'q', 's', 't', 'y', 'J', 'Q']);
 
@@ -1869,8 +1879,7 @@ The quick font</textarea>
         const radius = amount * 6.5 * scaleEm;
         const res = roundContoursCorners(g.contours, radius, null);
         if (!res.changed) return false;
-        g.contours = res.contours;
-        g.edited = true;
+        g.contours = res.contours; g.edited = true;
         return true;
       }
 
@@ -2107,97 +2116,157 @@ The quick font</textarea>
     });
 
     /* ==========================================================================
-       EMOJI PICKER & ADD CHAR MODAL
+       CHINESE (汉字) & EMOJI PICKER + MULTI-CHAR ADD
        ========================================================================== */
-    function renderEmojiPickerGrid() {
-      const grid = $('emoji-picker-grid');
+    function renderAddPickerGrid() {
+      const grid = $('picker-grid');
       grid.innerHTML = '';
-      for (const em of STARTER_EMOJIS) {
-        const btn = document.createElement('button');
-        btn.className = 'emoji-pick-btn';
-        btn.title = `Add ${em}`;
-        const urls = getEmojiUrls(em, state.defaultEmojiStyle);
-        const img = document.createElement('img');
-        img.alt = em;
-        img.src = urls[0];
-        img.onerror = () => { btn.textContent = em; };
-        btn.appendChild(img);
-        btn.addEventListener('click', () => {
-          $('add-modal').classList.remove('open');
-          addOrOpenCharacter(em, true);
-        });
-        grid.appendChild(btn);
+      const isEmojiTab = state.pickerTab === 'emoji';
+      $('default-emoji-style').style.display = isEmojiTab ? 'inline-flex' : 'none';
+      $('starter-pack-label').textContent = isEmojiTab ? 'Add 18 Starter Emojis' : 'Add 36 Common Chinese';
+
+      if (!isEmojiTab) {
+        for (const ch of STARTER_CJK) {
+          const btn = document.createElement('button');
+          btn.className = 'emoji-pick-btn';
+          btn.textContent = ch;
+          btn.title = `Add ${ch}`;
+          btn.addEventListener('click', () => {
+            $('add-modal').classList.remove('open');
+            addOrOpenCharacters(ch, true);
+          });
+          grid.appendChild(btn);
+        }
+      } else {
+        for (const em of STARTER_EMOJIS) {
+          const btn = document.createElement('button');
+          btn.className = 'emoji-pick-btn';
+          btn.title = `Add ${em}`;
+          const urls = getEmojiUrls(em, state.defaultEmojiStyle);
+          const img = document.createElement('img');
+          img.alt = em; img.src = urls[0];
+          img.onerror = () => { btn.textContent = em; };
+          btn.appendChild(img);
+          btn.addEventListener('click', () => {
+            $('add-modal').classList.remove('open');
+            addOrOpenCharacters(em, true);
+          });
+          grid.appendChild(btn);
+        }
       }
     }
+
+    document.querySelectorAll('#picker-tab-seg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.pickerTab = btn.dataset.ptab;
+        document.querySelectorAll('#picker-tab-seg .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderAddPickerGrid();
+      });
+    });
 
     document.querySelectorAll('#default-emoji-style .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.defaultEmojiStyle = btn.dataset.estyle;
         document.querySelectorAll('#default-emoji-style .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-        renderEmojiPickerGrid();
+        renderAddPickerGrid();
         renderGlyphGrid(false);
         if (activeGlyph()?.isEmoji) setGuideMode(state.defaultEmojiStyle);
       });
     });
 
-    function addOrOpenCharacter(rawStr, switchToolDoodle = true) {
-      const ch = firstGrapheme(rawStr.trim());
-      if (!ch) return;
+    function createGlyphObjectForChar(ch) {
       const code = ch.codePointAt(0);
       const isEm = isEmojiString(ch);
-      const existing = state.glyphs.findIndex(g => (g.charStr && g.charStr === ch) || g.unicode === code);
-      if (existing >= 0) {
-        selectGlyph(existing, true);
-        if (isEm) setGuideMode(state.defaultEmojiStyle);
-        showToast(`Opened "${ch}"`);
-        return;
+      const isCjk = !isEm && isCJKCode(code);
+      const hex = code.toString(16).toUpperCase().padStart(4, '0');
+      const name = isEm ? `u${hex}` : (isCjk ? `uni${hex}` : ch);
+      const adv = Math.round(state.unitsPerEm * (isCjk ? 1.0 : (isEm ? 0.92 : 0.56)));
+
+      // Check if an uploaded rawFont actually contains this character!
+      let contours = [];
+      let origContours = [];
+      let finalAdv = adv;
+      if (state.rawFont) {
+        try {
+          const rawG = state.rawFont.charToGlyph(ch);
+          if (rawG && rawG.index > 0 && rawG.path) {
+            contours = commandsToContours(rawG.path.commands || []);
+            origContours = deepClone(contours);
+            if (typeof rawG.advanceWidth === 'number') finalAdv = rawG.advanceWidth;
+          }
+        } catch {}
       }
-      state.glyphs.push({
-        name: isEm ? 'u' + code.toString(16).toUpperCase() : ch,
-        charStr: ch,
-        isEmoji: isEm,
-        unicode: code,
-        advanceWidth: Math.round(state.unitsPerEm * (isEm ? 0.92 : 0.56)),
-        contours: [], originalContours: [], edited: true,
-        undoStack: [], redoStack: []
-      });
-      markDirty();
-      selectGlyph(state.glyphs.length - 1, true);
-      if (switchToolDoodle) setTool('doodle');
-      if (isEm) setGuideMode(state.defaultEmojiStyle);
-      showToast(`Added "${ch}" — ${isEm ? state.defaultEmojiStyle.toUpperCase() + ' emoji guide ready!' : 'ready to draw!'}`);
+
+      return {
+        name, charStr: ch, isEmoji: isEm, isCJK: isCjk, unicode: code,
+        advanceWidth: finalAdv, contours, originalContours: origContours,
+        edited: contours.length === 0, undoStack: [], redoStack: []
+      };
     }
 
-    $('btn-add-emoji-pack').addEventListener('click', () => {
-      let added = 0;
-      let firstNewIdx = -1;
-      for (const em of STARTER_EMOJIS.slice(0, 18)) {
-        const code = em.codePointAt(0);
-        const exists = state.glyphs.some(g => g.charStr === em || g.unicode === code);
-        if (!exists) {
-          state.glyphs.push({
-            name: 'u' + code.toString(16).toUpperCase(),
-            charStr: em, isEmoji: true, unicode: code,
-            advanceWidth: Math.round(state.unitsPerEm * 0.92),
-            contours: [], originalContours: [], edited: true,
-            undoStack: [], redoStack: []
-          });
-          if (firstNewIdx < 0) firstNewIdx = state.glyphs.length - 1;
+    function addOrOpenCharacters(rawStr, switchToolDoodle = true) {
+      const graphemes = [...new Set(splitGraphemes(rawStr.trim()).filter(s => s.trim().length > 0))];
+      if (!graphemes.length) return;
+
+      let firstIdx = -1;
+      let addedCount = 0;
+
+      for (const ch of graphemes) {
+        const code = ch.codePointAt(0);
+        const existing = state.glyphs.findIndex(g => (g.charStr && g.charStr === ch) || g.unicode === code);
+        if (existing >= 0) {
+          if (firstIdx < 0) firstIdx = existing;
+          continue;
+        }
+        state.glyphs.push(createGlyphObjectForChar(ch));
+        if (firstIdx < 0) firstIdx = state.glyphs.length - 1;
+        addedCount++;
+      }
+
+      if (addedCount > 0) markDirty();
+      const target = state.glyphs[firstIdx];
+      if (target) {
+        if (target.isCJK) state.filter = 'all';
+        selectGlyph(firstIdx, true);
+        if (switchToolDoodle && target.contours.length === 0) setTool('doodle');
+        if (target.isCJK && target.contours.length === 0) setGuideMode('cjk');
+        else if (target.isEmoji && target.contours.length === 0) setGuideMode(state.defaultEmojiStyle);
+      }
+
+      if (graphemes.length === 1) {
+        showToast(addedCount ? `Added "${graphemes[0]}"!` : `Opened "${graphemes[0]}"`);
+      } else {
+        showToast(`Added ${addedCount} new character(s)!`);
+      }
+    }
+
+    $('btn-add-starter-pack').addEventListener('click', () => {
+      const pack = state.pickerTab === 'emoji' ? STARTER_EMOJIS.slice(0, 18) : STARTER_CJK;
+      const filterKey = state.pickerTab === 'emoji' ? 'emoji' : 'cjk';
+      let added = 0, firstIdx = -1;
+
+      for (const ch of pack) {
+        const code = ch.codePointAt(0);
+        const exists = state.glyphs.findIndex(g => g.charStr === ch || g.unicode === code);
+        if (exists < 0) {
+          state.glyphs.push(createGlyphObjectForChar(ch));
+          if (firstIdx < 0) firstIdx = state.glyphs.length - 1;
           added++;
+        } else if (firstIdx < 0) {
+          firstIdx = exists;
         }
       }
+
       $('add-modal').classList.remove('open');
-      if (added > 0) {
-        markDirty();
-        state.filter = 'emoji';
-        document.querySelectorAll('#filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === 'emoji'));
-        selectGlyph(firstNewIdx, true);
+      if (added > 0) markDirty();
+      state.filter = filterKey;
+      document.querySelectorAll('#filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === filterKey));
+      if (firstIdx >= 0) {
+        selectGlyph(firstIdx, true);
         setTool('doodle');
-        setGuideMode(state.defaultEmojiStyle);
-        showToast(`Added ${added} starter emojis with ${state.defaultEmojiStyle.toUpperCase()} guides!`);
-      } else {
-        showToast('Starter emojis are already in your font!');
+        setGuideMode(filterKey === 'cjk' ? 'cjk' : state.defaultEmojiStyle);
       }
+      showToast(added > 0 ? `Added ${added} ${filterKey === 'cjk' ? 'Chinese characters' : 'emojis'}!` : 'All starter items are already loaded!');
     });
 
     /* ==========================================================================
@@ -2408,16 +2477,11 @@ The quick font</textarea>
       const poly = [];
       let cx = 0, cy = 0;
       for (const cmd of c.cmds) {
-        if (cmd.type === 'M' || cmd.type === 'L') {
-          poly.push({ x: cmd.x, y: cmd.y });
-          cx = cmd.x; cy = cmd.y;
-        } else if (cmd.type === 'Q') {
+        if (cmd.type === 'M' || cmd.type === 'L') { poly.push({ x: cmd.x, y: cmd.y }); cx = cmd.x; cy = cmd.y; }
+        else if (cmd.type === 'Q') {
           for (let s = 1; s <= 8; s++) {
             const t = s / 8, mt = 1 - t;
-            poly.push({
-              x: mt * mt * cx + 2 * mt * t * cmd.x1 + t * t * cmd.x,
-              y: mt * mt * cy + 2 * mt * t * cmd.y1 + t * t * cmd.y
-            });
+            poly.push({ x: mt*mt*cx + 2*mt*t*cmd.x1 + t*t*cmd.x, y: mt*mt*cy + 2*mt*t*cmd.y1 + t*t*cmd.y });
           }
           cx = cmd.x; cy = cmd.y;
         } else if (cmd.type === 'C') {
@@ -2454,8 +2518,7 @@ The quick font</textarea>
       const g = activeGlyph();
       if (!g) return -1;
       for (let ci = g.contours.length - 1; ci >= 0; ci--) {
-        const c = g.contours[ci];
-        const poly = sampleContourPolyline(c);
+        const c = g.contours[ci], poly = sampleContourPolyline(c);
         if (poly.length < 2) continue;
         if (c.closed && pointInPolygon(fp, poly)) return ci;
         const total = c.closed ? poly.length : poly.length - 1;
@@ -2584,13 +2647,21 @@ The quick font</textarea>
         'H': { w: 680, d: 'M85 0 L175 0 L175 325 L505 325 L505 0 L595 0 L595 720 L505 720 L505 405 L175 405 L175 720 L85 720 Z' },
         'E': { w: 580, d: 'M85 0 L520 0 L520 80 L175 80 L175 330 L470 330 L470 410 L175 410 L175 640 L515 640 L515 720 L85 720 Z' },
         'O': { w: 720, d: 'M360 730 C555 730 665 585 665 360 C665 135 555 -10 360 -10 C165 -10 55 135 55 360 C55 585 165 730 360 730 Z M360 645 C220 645 150 530 150 360 C150 190 220 75 360 75 C500 75 570 190 570 360 C570 530 500 645 360 645 Z' },
+        // Demo Chinese characters (clean vector strokes!)
+        '一': { w: 1000, cjk: true, d: 'M100 280 L900 280 L900 370 L100 370 Z' },
+        '二': { w: 1000, cjk: true, d: 'M190 480 L810 480 L810 565 L190 565 Z M90 45 L910 45 L910 135 L90 135 Z' },
+        '十': { w: 1000, cjk: true, d: 'M90 385 L455 385 L455 740 L545 740 L545 385 L910 385 L910 295 L545 295 L545 -110 L455 -110 L455 295 L90 295 Z' },
+        '口': { w: 1000, cjk: true, d: 'M175 -70 L825 -70 L825 680 L175 680 Z M265 20 L265 590 L735 590 L735 20 Z' },
+        '日': { w: 1000, cjk: true, d: 'M210 -90 L790 -90 L790 700 L210 700 Z M300 0 L300 265 L700 265 L700 0 Z M300 350 L300 610 L700 610 L700 350 Z' },
+        '你': { w: 1000, cjk: true, d: '' },
+        '好': { w: 1000, cjk: true, d: '' },
         '😀': { w: 880, emoji: true, d: '' },
-        '❤️': { w: 880, emoji: true, d: '' },
-        '🔥': { w: 880, emoji: true, d: '' }
+        '❤️': { w: 880, emoji: true, d: '' }
       };
 
       applyModeUI('edit');
       state.currentSaveId = null;
+      state.rawFont = null;
       state.lastFontAutoBatch = null;
       state.familyName = 'GlyphPop Demo';
       state.styleName = 'Regular';
@@ -2599,10 +2670,12 @@ The quick font</textarea>
       state.glyphs = Object.entries(demoDefs).map(([ch, def]) => {
         const contours = commandsToContours(svgStrToCommands(def.d));
         const cp = ch === '.notdef' ? undefined : ch.codePointAt(0);
+        const hex = cp !== undefined ? cp.toString(16).toUpperCase().padStart(4, '0') : '';
         return {
-          name: ch === ' ' ? 'space' : (def.emoji ? 'u' + cp.toString(16).toUpperCase() : ch),
+          name: ch === ' ' ? 'space' : (def.emoji ? `u${hex}` : (def.cjk ? `uni${hex}` : ch)),
           charStr: ch === '.notdef' ? undefined : ch,
           isEmoji: !!def.emoji,
+          isCJK: !!def.cjk,
           unicode: cp,
           advanceWidth: def.w,
           contours: deepClone(contours),
@@ -2619,13 +2692,14 @@ The quick font</textarea>
       selectGlyph(tIdx >= 0 ? tIdx : 1, false);
       renderGlyphGrid(true);
       refreshLiveFont();
-      if (!silent) showToast("Demo Font loaded — includes starter emoji slots too!");
+      if (!silent) showToast("Demo Font loaded — includes Latin, Chinese (中文) & Emoji slots!");
     }
 
     async function createBlankFont() {
       await withLoader('Creating Blank Font…', () => {
         applyModeUI('create');
         state.currentSaveId = null;
+        state.rawFont = null;
         state.lastFontAutoBatch = null;
         state.familyName = 'MyExpressiveFont';
         state.styleName = 'Regular';
@@ -2637,11 +2711,15 @@ The quick font</textarea>
           { name: 'space', charStr: ' ', unicode: 32, advanceWidth: 300, contours: [], originalContours: [], edited: false, undoStack: [], redoStack: [] }
         ];
         for (const ch of chars) {
-          state.glyphs.push({ name: ch, charStr: ch, isEmoji: false, unicode: ch.charCodeAt(0), advanceWidth: 560, contours: [], originalContours: [], edited: false, undoStack: [], redoStack: [] });
+          state.glyphs.push({ name: ch, charStr: ch, isEmoji: false, isCJK: false, unicode: ch.charCodeAt(0), advanceWidth: 560, contours: [], originalContours: [], edited: false, undoStack: [], redoStack: [] });
+        }
+        for (const ch of STARTER_CJK.slice(0, 12)) {
+          const cp = ch.codePointAt(0);
+          state.glyphs.push({ name: 'uni' + cp.toString(16).toUpperCase(), charStr: ch, isEmoji: false, isCJK: true, unicode: cp, advanceWidth: 1000, contours: [], originalContours: [], edited: false, undoStack: [], redoStack: [] });
         }
         for (const em of STARTER_EMOJIS.slice(0, 8)) {
           const cp = em.codePointAt(0);
-          state.glyphs.push({ name: 'u' + cp.toString(16).toUpperCase(), charStr: em, isEmoji: true, unicode: cp, advanceWidth: 920, contours: [], originalContours: [], edited: false, undoStack: [], redoStack: [] });
+          state.glyphs.push({ name: 'u' + cp.toString(16).toUpperCase(), charStr: em, isEmoji: true, isCJK: false, unicode: cp, advanceWidth: 920, contours: [], originalContours: [], edited: false, undoStack: [], redoStack: [] });
         }
 
         markSaved();
@@ -2651,13 +2729,14 @@ The quick font</textarea>
         setGuideMode('roboto');
         renderGlyphGrid(true);
         refreshLiveFont();
-        showToast('Blank font ready — includes Roboto & Emoji tracing guides!');
+        showToast('Blank font ready — includes Latin, Chinese (中文) & Emojis!');
       });
     }
 
     function restoreFromDraft(draft, isNamedSave = false) {
       applyModeUI(draft.mode || 'edit');
       state.currentSaveId = isNamedSave ? draft.id : (draft.currentSaveId || null);
+      state.rawFont = null;
       state.lastFontAutoBatch = null;
       state.familyName = draft.familyName || 'RestoredFont';
       state.styleName = draft.styleName || 'Regular';
@@ -2680,7 +2759,7 @@ The quick font</textarea>
     }
 
     /* ==========================================================================
-       FILE PARSING & OTF EXPORT
+       FILE PARSING & OTF EXPORT (WITH CJK LAZY IMPORT SUPPORT)
        ========================================================================== */
     async function handleFontFile(file) {
       if (!file) return;
@@ -2713,6 +2792,7 @@ The quick font</textarea>
           const font = opentype.parse(buffer);
           applyModeUI('edit');
           state.currentSaveId = null;
+          state.rawFont = font;
           state.lastFontAutoBatch = null;
           state.familyName = (font.names.fontFamily && (font.names.fontFamily.en || Object.values(font.names.fontFamily)[0])) || file.name.replace(/\.[^.]+$/, '');
           state.styleName = (font.names.fontSubfamily && (font.names.fontSubfamily.en || Object.values(font.names.fontSubfamily)[0])) || 'Regular';
@@ -2722,18 +2802,21 @@ The quick font</textarea>
           state.xHeight = (font.tables.os2 && font.tables.os2.sxHeight) || Math.round(state.ascender * 0.65);
 
           const list = [];
-          const maxGlyphs = Math.min(font.numGlyphs, 1200);
+          const maxGlyphs = Math.min(font.numGlyphs, 3500);
           for (let i = 0; i < maxGlyphs; i++) {
             const g = font.glyphs.get(i);
             const cmds = (g.path && g.path.commands) ? g.path.commands : [];
             const contours = commandsToContours(cmds);
             const ch = g.unicode ? String.fromCodePoint(g.unicode) : undefined;
+            const isEm = ch ? isEmojiString(ch) : false;
+            const isCjk = !isEm && g.unicode ? isCJKCode(g.unicode) : false;
             list.push({
               name: g.name || ch || `g${i}`,
               charStr: ch,
-              isEmoji: ch ? isEmojiString(ch) : false,
+              isEmoji: isEm,
+              isCJK: isCjk,
               unicode: g.unicode,
-              advanceWidth: typeof g.advanceWidth === 'number' ? g.advanceWidth : Math.round(state.unitsPerEm * 0.5),
+              advanceWidth: typeof g.advanceWidth === 'number' ? g.advanceWidth : Math.round(state.unitsPerEm * (isCjk ? 1 : 0.5)),
               contours: deepClone(contours),
               originalContours: deepClone(contours),
               edited: false,
@@ -2746,12 +2829,13 @@ The quick font</textarea>
           syncMetaInputs();
 
           const idxT = state.glyphs.findIndex(g => g.unicode === 116);
-          const idxA = state.glyphs.findIndex(g => g.unicode === 65);
-          const pick = idxT > 0 ? idxT : (idxA > 0 ? idxA : (state.glyphs.length > 1 ? 1 : 0));
+          const idxFirstCjk = state.glyphs.findIndex(g => g.isCJK);
+          const pick = idxT > 0 ? idxT : (idxFirstCjk > 0 ? idxFirstCjk : (state.glyphs.length > 1 ? 1 : 0));
           selectGlyph(pick, isMobileUI());
           renderGlyphGrid(true);
           refreshLiveFont();
-          showToast(`Loaded "${state.familyName}" (${state.glyphs.length} glyphs)`);
+          const extraNote = font.numGlyphs > 3500 ? ' (Search any Chinese char to pull more!)' : '';
+          showToast(`Loaded "${state.familyName}" (${state.glyphs.length} glyphs)${extraNote}`);
         } catch (err) {
           console.error(err);
           showToast('Could not read font: ' + (err.message || 'Unknown error'));
@@ -2775,7 +2859,9 @@ The quick font</textarea>
       for (let i = 0; i < sourceGlyphs.length; i++) {
         const g = sourceGlyphs[i];
         let safeName = (g.name || `g${i}`).replace(/[^a-zA-Z0-9._]/g, '_');
-        if (!safeName) safeName = g.unicode ? ('u' + g.unicode.toString(16).toUpperCase()) : `g${i}`;
+        if (!safeName || /^_+$/.test(safeName)) {
+          safeName = g.unicode ? ((g.isCJK ? 'uni' : 'u') + g.unicode.toString(16).toUpperCase().padStart(4, '0')) : `g${i}`;
+        }
         if (i === 0) safeName = '.notdef';
         while (usedNames.has(safeName)) safeName += '_';
         usedNames.add(safeName);
@@ -2852,42 +2938,30 @@ The quick font</textarea>
     function undoActiveGlyph() {
       const g = activeGlyph();
       if (!g || !g.undoStack || !g.undoStack.length) {
-        showToast('Nothing to undo on this letter');
+        showToast('Nothing to undo on this glyph');
         return;
       }
       const snap = g.undoStack.pop();
       g.redoStack = g.redoStack || [];
       g.redoStack.push({ contours: deepClone(g.contours), advanceWidth: g.advanceWidth, edited: g.edited });
-      g.contours = snap.contours;
-      g.advanceWidth = snap.advanceWidth;
-      g.edited = snap.edited;
+      g.contours = snap.contours; g.advanceWidth = snap.advanceWidth; g.edited = snap.edited;
       state.selectedNodes = [];
-      markDirty();
-      updateInspector();
-      updateGlyphCardThumbnail(state.activeGlyphIdx);
-      refreshLiveFont();
-      drawCanvas();
-      showToast('Undid last change on this letter');
+      markDirty(); updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
+      showToast('Undid last change on this glyph');
     }
 
     function redoActiveGlyph() {
       const g = activeGlyph();
       if (!g || !g.redoStack || !g.redoStack.length) {
-        showToast('Nothing to redo on this letter');
+        showToast('Nothing to redo on this glyph');
         return;
       }
       const snap = g.redoStack.pop();
       g.undoStack = g.undoStack || [];
       g.undoStack.push({ contours: deepClone(g.contours), advanceWidth: g.advanceWidth, edited: g.edited });
-      g.contours = snap.contours;
-      g.advanceWidth = snap.advanceWidth;
-      g.edited = snap.edited;
+      g.contours = snap.contours; g.advanceWidth = snap.advanceWidth; g.edited = snap.edited;
       state.selectedNodes = [];
-      markDirty();
-      updateInspector();
-      updateGlyphCardThumbnail(state.activeGlyphIdx);
-      refreshLiveFont();
-      drawCanvas();
+      markDirty(); updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
     }
 
     function selectGlyph(idx, jumpToEditorOnMobile = false) {
@@ -2898,12 +2972,13 @@ The quick font</textarea>
       state.doodlePts = [];
       state.hasFittedEditor = false;
 
-      // Auto-select matching trace guide when opening an empty emoji or empty letter
       const g = activeGlyph();
-      if (g && g.isEmoji && g.contours.length === 0) {
-        setGuideMode(state.defaultEmojiStyle);
-      } else if (g && !g.isEmoji && (state.guideMode === 'ios' || state.guideMode === 'android')) {
-        setGuideMode(g.contours.length === 0 ? 'roboto' : 'off');
+      if (g) {
+        if (g.isEmoji && g.contours.length === 0) setGuideMode(state.defaultEmojiStyle);
+        else if (g.isCJK && g.contours.length === 0) setGuideMode('cjk');
+        else if (!g.isEmoji && !g.isCJK && (state.guideMode === 'ios' || state.guideMode === 'android' || state.guideMode === 'cjk')) {
+          setGuideMode(g.contours.length === 0 ? 'roboto' : 'off');
+        }
       }
 
       updateInspector();
@@ -2960,6 +3035,7 @@ The quick font</textarea>
       }
       if (state.filter === 'lower') return g.unicode >= 97 && g.unicode <= 122;
       if (state.filter === 'upper') return g.unicode >= 65 && g.unicode <= 90;
+      if (state.filter === 'cjk') return !!g.isCJK;
       if (state.filter === 'emoji') return !!g.isEmoji;
       if (state.filter === 'edited') return g.edited;
       return true;
@@ -3015,6 +3091,8 @@ The quick font</textarea>
       if (g.contours.length === 0 && g.isEmoji) {
         const urls = getEmojiUrls(label, state.defaultEmojiStyle);
         card.innerHTML = `<img class="emoji-thumb" src="${urls[0]}" alt="${label}" onerror="this.style.display='none'"><span class="g-label">${label}</span>`;
+      } else if (g.contours.length === 0 && g.isCJK) {
+        card.innerHTML = `<span class="cjk-thumb">${label}</span><span class="g-label">${label}</span>`;
       } else {
         const gw = g.advanceWidth || 500;
         const padX = (state.unitsPerEm - gw) / 2;
@@ -3030,8 +3108,7 @@ The quick font</textarea>
       const card = document.querySelector(`.glyph-card[data-idx="${idx}"]`);
       if (!card) return;
       const g = state.glyphs[idx];
-      // Re-render card smoothly if switching between blank emoji placeholder and drawn SVG
-      if (g.isEmoji) {
+      if (g.isEmoji || g.isCJK) {
         const fresh = createGlyphCard(idx);
         card.replaceWith(fresh);
         return;
@@ -3042,7 +3119,7 @@ The quick font</textarea>
     }
 
     /* ==========================================================================
-       CANVAS RENDERING: ROBOTO, iOS EMOJI, ANDROID EMOJI & ERASER CURSOR
+       CANVAS RENDERING: MI-ZI-GE CHINESE GRID, NOTO SANS SC, ROBOTO & EMOJIS
        ========================================================================== */
     function resizeCanvas() {
       const rect = $('stage').getBoundingClientRect();
@@ -3059,7 +3136,7 @@ The quick font</textarea>
       if (rect.width === 0 || rect.height === 0) return;
       const topPad = isMobileUI() ? 160 : 140;
       const h = Math.max(150, rect.height - topPad);
-      state.view.scale = Math.min(rect.width / ((state.unitsPerEm || 1000) * 0.9), h / (state.unitsPerEm || 1000));
+      state.view.scale = Math.min(rect.width / ((state.unitsPerEm || 1000) * 1.05), h / (state.unitsPerEm || 1000));
       const g = activeGlyph();
       const gw = (g ? g.advanceWidth : 550) * state.view.scale;
       state.view.offsetX = (rect.width - gw) / 2;
@@ -3117,6 +3194,23 @@ The quick font</textarea>
         ctx.restore();
       }
 
+      // Chinese Mi-Zi-Ge (米字格) Calligraphy Grid when editing Chinese or CJK Guide is active
+      if (g.isCJK || state.guideMode === 'cjk') {
+        const tl = f2s(0, state.ascender), br = f2s(g.advanceWidth, state.descender);
+        const midX = (tl.x + br.x) / 2, midY = (tl.y + br.y) / 2;
+        ctx.save();
+        ctx.strokeStyle = colPrimary; ctx.globalAlpha = 0.22; ctx.lineWidth = 1.2;
+        ctx.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+        ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.18;
+        ctx.beginPath();
+        ctx.moveTo(midX, tl.y); ctx.lineTo(midX, br.y);
+        ctx.moveTo(tl.x, midY); ctx.lineTo(br.x, midY);
+        ctx.moveTo(tl.x, tl.y); ctx.lineTo(br.x, br.y);
+        ctx.moveTo(br.x, tl.y); ctx.lineTo(tl.x, br.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       const sx0 = f2s(0, 0).x, sxAdv = f2s(g.advanceWidth, 0).x;
       ctx.save();
       ctx.strokeStyle = colTextVar; ctx.globalAlpha = 0.35;
@@ -3127,7 +3221,7 @@ The quick font</textarea>
       ctx.beginPath(); ctx.arc(sxAdv, f2s(0, 0).y, isMobileUI() ? 9 : 6, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      // Tracing Guide (Roboto, iOS Apple Emoji, or Android Noto Emoji)
+      // Tracing Guide (Roboto, 中文 Noto Sans SC, iOS Emoji, or Android Emoji)
       const ch = g.charStr || (g.unicode ? String.fromCodePoint(g.unicode) : '');
       if (state.guideMode !== 'off' && ch && ch !== ' ') {
         if (state.guideMode === 'roboto') {
@@ -3135,16 +3229,23 @@ The quick font</textarea>
           const centerPt = f2s(g.advanceWidth / 2, 0);
           ctx.save();
           ctx.font = `700 ${fontPx}px "Roboto", sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'alphabetic';
-          ctx.fillStyle = colPrimary; ctx.globalAlpha = 0.10;
-          ctx.fillText(ch, centerPt.x, centerPt.y);
-          ctx.strokeStyle = colPrimary; ctx.globalAlpha = 0.40;
-          ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+          ctx.fillStyle = colPrimary; ctx.globalAlpha = 0.10; ctx.fillText(ch, centerPt.x, centerPt.y);
+          ctx.strokeStyle = colPrimary; ctx.globalAlpha = 0.40; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+          ctx.strokeText(ch, centerPt.x, centerPt.y);
+          ctx.restore();
+        } else if (state.guideMode === 'cjk') {
+          const fontPx = state.unitsPerEm * 0.86 * state.view.scale;
+          const midY = (state.ascender + state.descender) / 2;
+          const centerPt = f2s(g.advanceWidth / 2, midY);
+          ctx.save();
+          ctx.font = `700 ${fontPx}px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = colPrimary; ctx.globalAlpha = 0.12; ctx.fillText(ch, centerPt.x, centerPt.y);
+          ctx.strokeStyle = colPrimary; ctx.globalAlpha = 0.42; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
           ctx.strokeText(ch, centerPt.x, centerPt.y);
           ctx.restore();
         } else {
-          // iOS or Android Emoji Reference Image
           const entry = getCachedEmojiImage(ch, state.guideMode);
           const boxSize = (state.ascender - state.descender) * 0.88 * state.view.scale;
           const topLeft = f2s(g.advanceWidth / 2, state.ascender * 0.92);
@@ -3154,13 +3255,11 @@ The quick font</textarea>
             ctx.drawImage(entry.img, topLeft.x - boxSize / 2, topLeft.y, boxSize, boxSize);
           } else if (!entry || entry.status === 'error') {
             ctx.font = `${boxSize * 0.86}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(ch, topLeft.x, topLeft.y + boxSize / 2);
           } else {
             ctx.font = '700 12px "Roboto", sans-serif';
-            ctx.fillStyle = colPrimary;
-            ctx.textAlign = 'center';
+            ctx.fillStyle = colPrimary; ctx.textAlign = 'center';
             ctx.fillText(`Fetching ${state.guideMode.toUpperCase()} emoji…`, topLeft.x, topLeft.y + boxSize / 2);
           }
           ctx.restore();
@@ -3241,12 +3340,9 @@ The quick font</textarea>
 
       if (state.tool === 'eraser' && state.pointerPos) {
         ctx.save();
-        ctx.strokeStyle = colError;
-        ctx.fillStyle = colError;
-        ctx.globalAlpha = 0.14;
+        ctx.strokeStyle = colError; ctx.fillStyle = colError; ctx.globalAlpha = 0.14;
         ctx.beginPath(); ctx.arc(state.pointerPos.x, state.pointerPos.y, 18, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 0.85; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
-        ctx.stroke();
+        ctx.globalAlpha = 0.85; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.stroke();
         ctx.restore();
       }
 
@@ -3363,10 +3459,7 @@ The quick font</textarea>
       if (!g) return false;
       const hitIdx = hitTestContourForEraser(fp, 18 / state.view.scale);
       if (hitIdx >= 0) {
-        if (!state.drag.erasedYet) {
-          pushGlyphUndo(g);
-          state.drag.erasedYet = true;
-        }
+        if (!state.drag.erasedYet) { pushGlyphUndo(g); state.drag.erasedYet = true; }
         g.contours.splice(hitIdx, 1);
         g.edited = true;
         markDirty();
@@ -3619,8 +3712,7 @@ The quick font</textarea>
         pushGlyphUndo(g);
         const dx = Number(btn.dataset.dx), dy = Number(btn.dataset.dy);
         g.contours = applyDragDelta(g.contours, state.selectedNodes, dx, dy);
-        g.edited = true;
-        markDirty();
+        g.edited = true; markDirty();
         updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
       });
     });
@@ -3628,8 +3720,7 @@ The quick font</textarea>
     function updateDoodlePreviewDot() {
       const px = Math.max(4, Math.min(20, Math.round(state.doodleSize / 6)));
       const dot = $('doodle-dot-inner');
-      dot.style.width = px + 'px';
-      dot.style.height = px + 'px';
+      dot.style.width = px + 'px'; dot.style.height = px + 'px';
       $('doodle-size-val').textContent = state.doodleSize;
     }
 
@@ -3658,16 +3749,17 @@ The quick font</textarea>
       if (tool === 'doodle' || tool === 'eraser') toggleRoundBar(false);
       $('doodle-bar').classList.toggle('visible', tool === 'doodle');
 
-      // Auto-turn on matching trace guide when starting to Doodle on an empty glyph
       const g = activeGlyph();
       if (tool === 'doodle' && g && g.contours.length === 0 && state.guideMode === 'off') {
-        setGuideMode(g.isEmoji ? state.defaultEmojiStyle : 'roboto');
+        if (g.isEmoji) setGuideMode(state.defaultEmojiStyle);
+        else if (g.isCJK) setGuideMode('cjk');
+        else setGuideMode('roboto');
       }
 
       const hints = {
-        select: "Undo only reverts THIS letter • Drag a box around dots to stretch • Space+Drag to pan",
-        doodle: "Draw freely with a stylus pen, finger, or mouse — tap Guide to trace Roboto, iOS, or Android emojis!",
-        eraser: "Tap or swipe across any doodle stroke or shape on THIS letter to erase just that stroke!",
+        select: "Undo only reverts THIS glyph • Drag a box around dots to stretch • Space+Drag to pan",
+        doodle: "Draw freely with a stylus pen or finger — tap Guide to trace Roboto, 中文, iOS, or Android!",
+        eraser: "Tap or swipe across any stroke or shape on THIS glyph to erase just that stroke!",
         pen: "Tap points to draw a polygon • Tap the first dot (or Enter) to close it",
         rect: "Tap anywhere on the canvas to drop a rectangle",
         oval: "Tap anywhere on the canvas to drop an oval"
@@ -3712,25 +3804,25 @@ The quick font</textarea>
         tab: 'glyphs',
         target: () => $('dropzone'),
         title: '1. Load Any Font (or Use Demo)',
-        text: 'Drop or tap here to upload any .ttf, .otf, .woff, or .woff2 font. Or tap Demo at the top—it even includes starter emoji slots!'
+        text: 'Drop or tap here to upload any .ttf, .otf, .woff, or .woff2 font. Or tap Demo—it already includes Latin, Chinese (中文), and Emoji slots!'
       },
       {
         tab: 'glyphs',
         target: () => $('btn-add-glyph'),
-        title: '2. Add Letters or Emojis',
-        text: 'Tap "+ Add" to add any symbol or pick from starter emojis with iOS or Android emoji tracing guides!'
+        title: '2. Add Letters, Chinese (汉字), or Emojis',
+        text: 'Tap "+ Add" to type any character or paste a Chinese phrase (like 你好世界), or pick from starter Chinese characters and emojis!'
       },
       {
         tab: 'editor',
         target: () => $('stage'),
-        title: '3. Per-Letter Undo, Erase & Stretch',
-        text: 'Undo only reverts edits on THIS letter without messing up other letters! Use "Erase" to swipe off individual strokes, or "Round" to soften sharp corners.'
+        title: '3. Per-Glyph Undo, Erase & Stretch',
+        text: 'Undo ONLY reverts edits on THIS glyph without affecting other letters! Use "Erase" to swipe off strokes, or "Round" to soften sharp corners.'
       },
       {
         tab: 'editor',
         target: () => $('tool-dock'),
         title: '4. Doodle, Guides & Auto Edit',
-        text: 'Use "Doodle" with a stylus pen or finger, tap "Guide" to trace Roboto / iOS Emoji / Android Emoji, or tap "Auto" for subtle font-wide tweaks!'
+        text: 'Use "Doodle" with a stylus pen or finger, tap "Guide" to trace Roboto / 中文 (米字格) / iOS / Android emojis, or tap "Auto" for subtle font-wide tweaks!'
       },
       {
         tab: 'preview',
@@ -3855,7 +3947,28 @@ The quick font</textarea>
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
     dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); handleFontFile(e.dataTransfer.files[0]); });
 
-    $('glyph-search').addEventListener('input', (e) => { state.search = e.target.value; renderGlyphGrid(true); });
+    // Search + Automatic CJK / Symbol Lazy Pull from Large Uploaded Fonts!
+    $('glyph-search').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      const q = state.search.trim();
+      if (q && state.rawFont) {
+        const chars = splitGraphemes(q);
+        for (const ch of chars) {
+          const cp = ch.codePointAt(0);
+          const exists = state.glyphs.some(g => g.charStr === ch || g.unicode === cp);
+          if (!exists) {
+            try {
+              const rawG = state.rawFont.charToGlyph(ch);
+              if (rawG && rawG.index > 0) {
+                state.glyphs.push(createGlyphObjectForChar(ch));
+              }
+            } catch {}
+          }
+        }
+      }
+      renderGlyphGrid(true);
+    });
+
     document.querySelectorAll('#filter-chips .chip').forEach(ch => {
       ch.addEventListener('click', () => {
         state.filter = ch.dataset.filter;
@@ -3879,7 +3992,7 @@ The quick font</textarea>
       if (!g || !state.selectedNodes.length) { showToast('Select a point on a shape first!'); return; }
       const ok = await askConfirm({
         title: 'Delete this shape?',
-        message: 'Are you sure you want to delete the selected shape from this letter?',
+        message: 'Are you sure you want to delete the selected shape from this glyph?',
         confirmText: 'Delete Shape',
         danger: true,
         icon: 'delete'
@@ -3889,8 +4002,7 @@ The quick font</textarea>
       const delSet = new Set(state.selectedNodes.map(n => n.contourIdx));
       g.contours = g.contours.filter((_, idx) => !delSet.has(idx));
       g.edited = true; state.selectedNodes = [];
-      markDirty();
-      updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
+      markDirty(); updateInspector(); updateGlyphCardThumbnail(state.activeGlyphIdx); refreshLiveFont(); drawCanvas();
     });
 
     $('btn-reset-glyph').addEventListener('click', async () => {
@@ -3900,7 +4012,7 @@ The quick font</textarea>
       if (g.edited) {
         const ok = await askConfirm({
           title: `Reset "${lbl}"?`,
-          message: 'Are you sure? All edits and doodles on this letter will revert to its original shape.',
+          message: 'Are you sure? All edits and doodles on this glyph will revert to its original shape.',
           confirmText: 'Reset',
           danger: true,
           icon: 'restart_alt'
@@ -3909,8 +4021,7 @@ The quick font</textarea>
       }
       pushGlyphUndo(g);
       g.contours = deepClone(g.originalContours); g.edited = false; state.selectedNodes = [];
-      markDirty();
-      updateInspector(); renderGlyphGrid(false); refreshLiveFont(); drawCanvas();
+      markDirty(); updateInspector(); renderGlyphGrid(false); refreshLiveFont(); drawCanvas();
       showToast(`Reverted "${lbl}"`);
     });
 
@@ -3969,7 +4080,7 @@ The quick font</textarea>
 
     $('btn-add-glyph').addEventListener('click', () => {
       document.querySelectorAll('#default-emoji-style .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.estyle === state.defaultEmojiStyle));
-      renderEmojiPickerGrid();
+      renderAddPickerGrid();
       $('add-modal').classList.add('open');
       $('new-char-input').value = '';
       setTimeout(() => $('new-char-input').focus(), 100);
@@ -3980,7 +4091,7 @@ The quick font</textarea>
       const val = $('new-char-input').value;
       if (!val) return;
       $('add-modal').classList.remove('open');
-      addOrOpenCharacter(val, true);
+      addOrOpenCharacters(val, true);
     });
 
     window.addEventListener('keydown', (e) => {
