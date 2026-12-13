@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="violet" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M3 Expressive Icon Studio — SVG, PNG, Android XML & Compose</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       M3 EXPRESSIVE DESIGN TOKENS & DYNAMIC PALETTES
+       ========================================================= */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+      /* M3 Expressive Spring Motion Curves */
+      --spring-spatial: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --spring-expressive: cubic-bezier(0.22, 1.4, 0.36, 1);
+      --spring-effects: cubic-bezier(0.2, 0, 0, 1);
+
+      /* Shapes */
+      --shape-xs: 10px;
+      --shape-sm: 14px;
+      --shape-md: 22px;
+      --shape-lg: 30px;
+      --shape-xl: 38px;
+      --shape-pill: 9999px;
+    }
+
+    /* Seed 1: Expressive Violet (Default) */
+    [data-theme="violet"][data-mode="light"] {
+      --md-primary: #6750A4;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #E9DDFF;
+      --md-on-primary-container: #22005D;
+      --md-secondary: #625B71;
+      --md-secondary-container: #E8DEF8;
+      --md-on-secondary-container: #1E192B;
+      --md-tertiary: #7E5260;
+      --md-tertiary-container: #FFD9E3;
+      --md-on-tertiary-container: #31101D;
+      --md-surface: #FEF7FF;
+      --md-surface-container-low: #F7F2FA;
+      --md-surface-container: #F3EDF7;
+      --md-surface-container-high: #ECE6F0;
+      --md-surface-container-highest: #E6E0E9;
+      --md-on-surface: #1D1B20;
+      --md-on-surface-variant: #49454E;
+      --md-outline: #7A757F;
+      --md-outline-variant: #CAC4D0;
+      --md-code-bg: #1E1B24;
+      --md-code-fg: #EDE7F6;
+    }
+    [data-theme="violet"][data-mode="dark"] {
+      --md-primary: #CFBCFF;
+      --md-on-primary: #381E72;
+      --md-primary-container: #4F378A;
+      --md-on-primary-container: #E9DDFF;
+      --md-secondary: #CCC2DC;
+      --md-secondary-container: #4A4458;
+      --md-on-secondary-container: #E8DEF8;
+      --md-tertiary: #EFB8C8;
+      --md-tertiary-container: #633B48;
+      --md-on-tertiary-container: #FFD9E3;
+      --md-surface: #141218;
+      --md-surface-container-low: #1D1B20;
+      --md-surface-container: #211F26;
+      --md-surface-container-high: #2B2930;
+      --md-surface-container-highest: #36343B;
+      --md-on-surface: #E6E0E9;
+      --md-on-surface-variant: #CAC4D0;
+      --md-outline: #948F99;
+      --md-outline-variant: #49454E;
+      --md-code-bg: #0D0C10;
+      --md-code-fg: #E9DDFF;
+    }
+
+    /* Seed 2: Electric Coral */
+    [data-theme="coral"][data-mode="light"] {
+      --md-primary: #B3261E;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #FFDAD6;
+      --md-on-primary-container: #410002;
+      --md-secondary: #775652;
+      --md-secondary-container: #FFEDEA;
+      --md-on-secondary-container: #2C1512;
+      --md-tertiary: #715B2E;
+      --md-tertiary-container: #FDE0A6;
+      --md-on-tertiary-container: #261900;
+      --md-surface: #FFF8F7;
+      --md-surface-container-low: #FFF0EE;
+      --md-surface-container: #FCEAE7;
+      --md-surface-container-high: #F6E4E1;
+      --md-surface-container-highest: #F0DEDC;
+      --md-on-surface: #231918;
+      --md-on-surface-variant: #534341;
+      --md-outline: #857370;
+      --md-outline-variant: #D8C2BF;
+      --md-code-bg: #221918;
+      --md-code-fg: #FFEDEA;
+    }
+    [data-theme="coral"][data-mode="dark"] {
+      --md-primary: #FFB4AB;
+      --md-on-primary: #690005;
+      --md-primary-container: #93000A;
+      --md-on-primary-container: #FFDAD6;
+      --md-secondary: #E7BDB8;
+      --md-secondary-container: #5D3F3B;
+      --md-on-secondary-container: #FFDAD6;
+      --md-tertiary: #E0C38C;
+      --md-tertiary-container: #574419;
+      --md-on-tertiary-container: #FDE0A6;
+      --md-surface: #1A1110;
+      --md-surface-container-low: #231918;
+      --md-surface-container: #271D1C;
+      --md-surface-container-high: #322826;
+      --md-surface-container-highest: #3D3231;
+      --md-on-surface: #F1DFDD;
+      --md-on-surface-variant: #D8C2BF;
+      --md-outline: #A08C8A;
+      --md-outline-variant: #534341;
+      --md-code-bg: #120B0A;
+      --md-code-fg: #FFDAD6;
+    }
+
+    /* Seed 3: Cyber Teal */
+    [data-theme="teal"][data-mode="light"] {
+      --md-primary: #006A60;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #74F8E5;
+      --md-on-primary-container: #00201C;
+      --md-secondary: #4A635F;
+      --md-secondary-container: #CCE8E2;
+      --md-on-secondary-container: #05201C;
+      --md-tertiary: #456179;
+      --md-tertiary-container: #CBE6FF;
+      --md-on-tertiary-container: #001E30;
+      --md-surface: #F4FBF8;
+      --md-surface-container-low: #EFF5F2;
+      --md-surface-container: #E9EFEC;
+      --md-surface-container-high: #E3EAE7;
+      --md-surface-container-highest: #DDE4E1;
+      --md-on-surface: #161D1C;
+      --md-on-surface-variant: #3F4947;
+      --md-outline: #6F7977;
+      --md-outline-variant: #BEC9C6;
+      --md-code-bg: #121D1B;
+      --md-code-fg: #D5FBF4;
+    }
+    [data-theme="teal"][data-mode="dark"] {
+      --md-primary: #53DBC9;
+      --md-on-primary: #003731;
+      --md-primary-container: #005048;
+      --md-on-primary-container: #74F8E5;
+      --md-secondary: #B1CCC6;
+      --md-secondary-container: #334B47;
+      --md-on-secondary-container: #CCE8E2;
+      --md-tertiary: #ADCAE6;
+      --md-tertiary-container: #2D4961;
+      --md-on-tertiary-container: #CBE6FF;
+      --md-surface: #0E1514;
+      --md-surface-container-low: #161D1C;
+      --md-surface-container: #1A2120;
+      --md-surface-container-high: #252B2A;
+      --md-surface-container-highest: #2F3635;
+      --md-on-surface: #DDE4E1;
+      --md-on-surface-variant: #BEC9C6;
+      --md-outline: #899390;
+      --md-outline-variant: #3F4947;
+      --md-code-bg: #080E0D;
+      --md-code-fg: #74F8E5;
+    }
+
+    /* Seed 4: Solar Amber */
+    [data-theme="amber"][data-mode="light"] {
+      --md-primary: #7F5700;
+      --md-on-primary: #FFFFFF;
+      --md-primary-container: #FFDF9E;
+      --md-on-primary-container: #281900;
+      --md-secondary: #6E5B40;
+      --md-secondary-container: #F9DFBB;
+      --md-on-secondary-container: #261904;
+      --md-tertiary: #4E6543;
+      --md-tertiary-container: #D0EBC0;
+      --md-on-tertiary-container: #0D2006;
+      --md-surface: #FFF8F2;
+      --md-surface-container-low: #FAF2E9;
+      --md-surface-container: #F4ECE3;
+      --md-surface-container-high: #EEE7DD;
+      --md-surface-container-highest: #E8E1D7;
+      --md-on-surface: #1F1B13;
+      --md-on-surface-variant: #4E4639;
+      --md-outline: #807667;
+      --md-outline-variant: #D1C5B4;
+      --md-code-bg: #1E1A13;
+      --md-code-fg: #FFEFD4;
+    }
+    [data-theme="amber"][data-mode="dark"] {
+      --md-primary: #F7BD48;
+      --md-on-primary: #432C00;
+      --md-primary-container: #604100;
+      --md-on-primary-container: #FFDF9E;
+      --md-secondary: #DCC3A1;
+      --md-secondary-container: #55442A;
+      --md-on-secondary-container: #F9DFBB;
+      --md-tertiary: #B5CFA6;
+      --md-tertiary-container: #374D2D;
+      --md-on-tertiary-container: #D0EBC0;
+      --md-surface: #17130B;
+      --md-surface-container-low: #1F1B13;
+      --md-surface-container: #241F17;
+      --md-surface-container-high: #2E2921;
+      --md-surface-container-highest: #39342B;
+      --md-on-surface: #EAE1D5;
+      --md-on-surface-variant: #D1C5B4;
+      --md-outline: #9A8F7F;
+      --md-outline-variant: #4E4639;
+      --md-code-bg: #100D07;
+      --md-code-fg: #FFDF9E;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      transition: background 0.35s var(--spring-effects), color 0.35s var(--spring-effects);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================
+       EXPRESSIVE HEADER & FLOATING BLOB AMBIENCE
+       ========================================================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.24;
+      transition: background 0.6s ease;
+      animation: floatBlob 18s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+      width: 460px; height: 460px;
+      top: -140px; left: -120px;
+      background: var(--md-primary-container);
+    }
+    .blob-2 {
+      width: 380px; height: 380px;
+      bottom: -100px; right: -80px;
+      background: var(--md-tertiary-container);
+      animation-delay: -7s;
+    }
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.12); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-badge {
+      width: 48px; height: 48px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 22px -6px color-mix(in srgb, var(--md-primary) 55%, transparent);
+      transition: transform 0.45s var(--spring-spatial), border-radius 0.45s var(--spring-spatial);
+      cursor: pointer;
+    }
+    .brand-badge:hover {
+      transform: rotate(-10deg) scale(1.08);
+      border-radius: 50%;
+    }
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--md-on-surface-variant);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .theme-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--md-surface-container);
+      padding: 6px 8px;
+      border-radius: var(--shape-pill);
+      border: 1px solid var(--md-outline-variant);
+    }
+    .swatch-btn {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.35s var(--spring-spatial), border-color 0.2s;
+    }
+    .swatch-btn:hover { transform: scale(1.18); }
+    .swatch-btn.active {
+      border-color: var(--md-on-surface);
+      transform: scale(1.15);
+    }
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--shape-pill);
+      border: none;
+      background: var(--md-surface-container-highest);
+      color: var(--md-on-surface);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.35s var(--spring-spatial), background 0.2s;
+    }
+    .mode-btn:hover { transform: scale(1.05); }
+    .mode-btn:active { transform: scale(0.95); }
+
+    /* =========================================================
+       EXPRESSIVE HERO SEARCH & PACK CHIPS
+       ========================================================= */
+    .hero-card {
+      background: var(--md-surface-container-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--shape-xl);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.08);
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      flex: 1 1 320px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      color: var(--md-on-surface-variant);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 56px;
+      padding: 0 48px 0 52px;
+      border-radius: var(--shape-pill);
+      border: 2px solid transparent;
+      background: var(--md-surface-container-highest);
+      color: var(--md-on-surface);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.25s, background 0.25s, transform 0.35s var(--spring-spatial), box-shadow 0.25s;
+    }
+    .search-input::placeholder { color: var(--md-on-surface-variant); font-weight: 500; }
+    .search-input:focus {
+      background: var(--md-surface);
+      border-color: var(--md-primary);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--md-primary) 16%, transparent);
+    }
+    .clear-btn {
+      position: absolute;
+      right: 14px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--md-surface-container);
+      color: var(--md-on-surface-variant);
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      transition: transform 0.3s var(--spring-spatial);
+    }
+    .clear-btn.visible { display: grid; }
+    .clear-btn:hover { transform: scale(1.12); color: var(--md-on-surface); }
+
+    .pack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pack-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface);
+      color: var(--md-on-surface-variant);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        transform 0.4s var(--spring-spatial),
+        border-radius 0.4s var(--spring-spatial),
+        background 0.2s,
+        color 0.2s,
+        border-color 0.2s;
+    }
+    .pack-chip:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: var(--md-surface-container-high);
+      color: var(--md-on-surface);
+    }
+    .pack-chip:active { transform: scale(0.95); }
+    .pack-chip.active {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-color: transparent;
+      border-radius: var(--shape-pill);
+      box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--md-primary) 45%, transparent);
+    }
+    .pack-count {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: var(--shape-pill);
+      background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+    }
+
+    /* =========================================================
+       MAIN WORKSPACE SPLIT: GRID + EXPRESSIVE INSPECTOR
+       ========================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .grid-section {
+      min-width: 0;
+    }
+
+    .grid-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 0 4px;
+      font-size: 0.85rem;
+      color: var(--md-on-surface-variant);
+      font-weight: 600;
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 12px;
+    }
+
+    .icon-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px 10px 14px;
+      min-height: 114px;
+      background: var(--md-surface-container-low);
+      border: 1.5px solid var(--md-outline-variant);
+      border-radius: var(--shape-md);
+      cursor: pointer;
+      color: var(--md-on-surface);
+      transition:
+        transform 0.45s var(--spring-spatial),
+        border-radius 0.45s var(--spring-spatial),
+        background 0.25s,
+        border-color 0.25s,
+        box-shadow 0.35s;
+      animation: cardPopIn 0.42s var(--spring-spatial) backwards;
+    }
+    @keyframes cardPopIn {
+      from { opacity: 0; transform: scale(0.84) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .icon-card:hover {
+      transform: translateY(-4px) scale(1.04);
+      border-radius: 30px;
+      background: var(--md-surface-container-high);
+      border-color: var(--md-primary);
+      box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--md-primary) 30%, transparent);
+    }
+    .icon-card:active {
+      transform: scale(0.94);
+    }
+    .icon-card.selected {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-color: var(--md-primary);
+      border-radius: 32px;
+      box-shadow: 0 12px 26px -8px color-mix(in srgb, var(--md-primary) 42%, transparent);
+    }
+    .icon-card svg {
+      width: 32px;
+      height: 32px;
+      transition: transform 0.4s var(--spring-spatial);
+    }
+    .icon-card:hover svg {
+      transform: scale(1.16) rotate(-4deg);
+    }
+    .icon-name {
+      font-size: 0.71rem;
+      font-weight: 600;
+      text-align: center;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0.86;
+    }
+    .icon-badge {
+      position: absolute;
+      top: 7px;
+      right: 9px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+      color: var(--md-on-surface-variant);
+    }
+
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .btn-expressive {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--shape-pill);
+      border: none;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        transform 0.4s var(--spring-spatial),
+        border-radius 0.35s var(--spring-spatial),
+        box-shadow 0.25s,
+        opacity 0.2s;
+      box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--md-primary) 60%, transparent);
+    }
+    .btn-expressive:hover {
+      transform: translateY(-2px) scale(1.03);
+      border-radius: 16px;
+    }
+    .btn-expressive:active { transform: scale(0.95); }
+    .btn-expressive.tonal {
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      box-shadow: none;
+    }
+    .btn-expressive.outline {
+      background: transparent;
+      color: var(--md-primary);
+      border: 1.5px solid var(--md-outline);
+      box-shadow: none;
+    }
+
+    /* =========================================================
+       INSPECTOR PANEL (RIGHT COLUMN / STICKY STUDIO)
+       ========================================================= */
+    .inspector {
+      position: sticky;
+      top: 20px;
+      background: var(--md-surface-container-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--shape-xl);
+      padding: 22px;
+      box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.14);
+      transition: transform 0.45s var(--spring-spatial);
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .inspector-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+    .inspector-pack {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--shape-pill);
+      background: var(--md-tertiary-container);
+      color: var(--md-on-tertiary-container);
+    }
+
+    /* Expressive Live Stage */
+    .preview-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 196px;
+      border-radius: var(--shape-lg);
+      background:
+        radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--md-on-surface) 10%, transparent) 1px, transparent 0);
+      background-size: 16px 16px;
+      background-color: var(--md-surface-container);
+      border: 1px solid var(--md-outline-variant);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .stage-container {
+      width: 108px;
+      height: 108px;
+      display: grid;
+      place-items: center;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-radius: 30px;
+      transition:
+        border-radius 0.55s var(--spring-spatial),
+        transform 0.55s var(--spring-spatial),
+        background 0.25s,
+        color 0.25s;
+      box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--md-primary) 45%, transparent);
+    }
+    .stage-container.shape-circle { border-radius: 50%; }
+    .stage-container.shape-squircle { border-radius: 36% 64% 48% 52% / 55% 40% 60% 45%; }
+    .stage-container.shape-plain {
+      background: transparent;
+      box-shadow: none;
+      color: var(--md-on-surface);
+    }
+
+    .stage-container svg {
+      width: 64px;
+      height: 64px;
+      transition: transform 0.35s var(--spring-spatial);
+    }
+
+    /* Live Animation Presets */
+    .anim-bounce svg { animation: m3Bounce 1.1s var(--spring-spatial) infinite; }
+    .anim-pulse svg { animation: m3Pulse 1.4s ease-in-out infinite; }
+    .anim-wiggle svg { animation: m3Wiggle 0.9s ease-in-out infinite; }
+    .anim-spin svg { animation: m3Spin 2.4s linear infinite; }
+
+    @keyframes m3Bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-10px) scale(1.12); }
+      70% { transform: translateY(2px) scale(0.96); }
+    }
+    @keyframes m3Pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); opacity: 0.78; }
+    }
+    @keyframes m3Wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-12deg) scale(1.08); }
+      75% { transform: rotate(12deg) scale(1.08); }
+    }
+    @keyframes m3Spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .stage-toolbar {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .mini-pill-group {
+      display: flex;
+      gap: 4px;
+      background: color-mix(in srgb, var(--md-surface) 88%, transparent);
+      backdrop-filter: blur(8px);
+      padding: 4px;
+      border-radius: var(--shape-pill);
+      border: 1px solid var(--md-outline-variant);
+      pointer-events: auto;
+    }
+    .mini-btn {
+      border: none;
+      background: transparent;
+      color: var(--md-on-surface-variant);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: var(--shape-pill);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.25s var(--spring-spatial);
+    }
+    .mini-btn:hover { transform: scale(1.06); color: var(--md-on-surface); }
+    .mini-btn.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+
+    /* Controls Grid */
+    .controls-box {
+      background: var(--md-surface-container);
+      border-radius: var(--shape-md);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .control-row select, .control-row input[type="color"] {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      cursor: pointer;
+    }
+    .control-row input[type="color"] {
+      width: 44px;
+      height: 30px;
+      padding: 2px;
+    }
+
+    /* M3 Expressive Switch */
+    .m3-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .m3-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .m3-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--shape-pill);
+      background: var(--md-surface-container-highest);
+      border: 2px solid var(--md-outline);
+      cursor: pointer;
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .m3-slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 4px;
+      top: 4px;
+      border-radius: 50%;
+      background: var(--md-outline);
+      transition: transform 0.4s var(--spring-spatial), width 0.25s, height 0.25s, background 0.25s;
+    }
+    .m3-switch input:checked + .m3-slider {
+      background: var(--md-primary);
+      border-color: var(--md-primary);
+    }
+    .m3-switch input:checked + .m3-slider::before {
+      transform: translateX(20px);
+      width: 20px;
+      height: 20px;
+      top: 2px;
+      left: 2px;
+      background: var(--md-on-primary);
+    }
+
+    /* Export Tabs */
+    .export-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--md-surface-container);
+      padding: 5px;
+      border-radius: var(--shape-pill);
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--md-on-surface-variant);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: var(--shape-pill);
+      cursor: pointer;
+      transition: transform 0.35s var(--spring-spatial), background 0.2s, color 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      transform: scale(1.02);
+    }
+
+    .code-wrap {
+      position: relative;
+      background: var(--md-code-bg);
+      color: var(--md-code-fg);
+      border-radius: var(--shape-md);
+      padding: 14px;
+      margin-bottom: 14px;
+      max-height: 250px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      line-height: 1.55;
+      white-space: pre;
+      border: 1px solid color-mix(in srgb, var(--md-outline) 30%, transparent);
+    }
+
+    .png-panel {
+      background: var(--md-surface-container);
+      border-radius: var(--shape-md);
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .compose-note {
+      margin-top: 10px;
+      font-size: 0.73rem;
+      line-height: 1.45;
+      color: var(--md-on-surface-variant);
+      background: var(--md-surface-container);
+      padding: 10px 12px;
+      border-radius: var(--shape-sm);
+    }
+    .compose-note code {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      background: color-mix(in srgb, var(--md-primary) 14%, transparent);
+      color: var(--md-primary);
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+
+    /* Loading & Empty States */
+    .state-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 54px 20px;
+      background: var(--md-surface-container-low);
+      border-radius: var(--shape-xl);
+      border: 1px dashed var(--md-outline-variant);
+      color: var(--md-on-surface-variant);
+      font-weight: 600;
+    }
+    .spinner {
+      width: 38px; height: 38px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 4px solid var(--md-primary-container);
+      border-top-color: var(--md-primary);
+      animation: m3Spin 0.8s linear infinite;
+    }
+
+    /* Floating Expressive Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px) scale(0.9);
+      background: var(--md-on-surface);
+      color: var(--md-surface);
+      padding: 12px 22px;
+      border-radius: var(--shape-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.45s var(--spring-spatial), opacity 0.25s;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" id="brandLogo" title="Click for expressive bounce!">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l2.6 5.4L20 11l-5.4 2.6L12 19l-2.6-5.4L4 11l5.4-2.6z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">M3 Expressive Icon Studio</div>
+          <div class="brand-sub">Material Symbols Rounded &bull; Lucide &bull; PNG / SVG / Compose XML &amp; ImageVector</div>
+        </div>
+      </div>
+
+      <div class="theme-controls">
+        <button class="swatch-btn active" data-seed="violet" style="background:#6750A4" title="Expressive Violet"></button>
+        <button class="swatch-btn" data-seed="coral" style="background:#B3261E" title="Electric Coral"></button>
+        <button class="swatch-btn" data-seed="teal" style="background:#006A60" title="Cyber Teal"></button>
+        <button class="swatch-btn" data-seed="amber" style="background:#7F5700" title="Solar Amber"></button>
+        <button class="mode-btn" id="modeToggle">
+          <span id="modeIcon">🌙</span>
+          <span id="modeLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SEARCH & PACK SELECTOR -->
+    <section class="hero-card">
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="searchInput" class="search-input" type="text" placeholder="Search icons (e.g. home, rocket, heart, settings, sparkles)..." />
+          <button id="clearSearch" class="clear-btn" title="Clear search">✕</button>
+        </div>
+      </div>
+
+      <div class="pack-pills" id="packPills">
+        <button class="pack-chip active" data-pack="material-symbols-rounded">
+          <span>Material Symbols Rounded</span>
+          <span class="pack-count" id="count-ms">...</span>
+        </button>
+        <button class="pack-chip" data-pack="lucide">
+          <span>Lucide Icons</span>
+          <span class="pack-count" id="count-lucide">...</span>
+        </button>
+        <button class="pack-chip" data-pack="tabler">
+          <span>Tabler</span>
+          <span class="pack-count" id="count-tabler">...</span>
+        </button>
+        <button class="pack-chip" data-pack="ph">
+          <span>Phosphor</span>
+          <span class="pack-count" id="count-ph">...</span>
+        </button>
+        <button class="pack-chip" data-pack="all">
+          <span>All Packs (API Search)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- WORKSPACE -->
+    <main class="workspace">
+      <!-- ICON GRID -->
+      <section class="grid-section">
+        <div class="grid-meta">
+          <span id="statusText">Loading icons...</span>
+          <span id="packHint">Click any icon to inspect &amp; export</span>
+        </div>
+        <div class="icon-grid" id="iconGrid">
+          <div class="state-box">
+            <div class="spinner"></div>
+            Fetching icon catalog...
+          </div>
+        </div>
+        <div class="load-more-wrap">
+          <button id="loadMoreBtn" class="btn-expressive tonal" style="display:none;">Load More Icons</button>
+        </div>
+      </section>
+
+      <!-- INSPECTOR / EXPORTER -->
+      <aside class="inspector" id="inspector">
+        <div class="inspector-header">
+          <div>
+            <div class="inspector-title" id="inspTitle">Select an icon</div>
+            <span class="inspector-pack" id="inspPack">Ready</span>
+          </div>
+        </div>
+
+        <!-- LIVE M3 EXPRESSIVE PREVIEW STAGE -->
+        <div class="preview-stage">
+          <div class="stage-container shape-rounded" id="stageContainer">
+            <!-- Active SVG injected here -->
+          </div>
+          <div class="stage-toolbar">
+            <div class="mini-pill-group" id="shapeBtns">
+              <button class="mini-btn active" data-shape="rounded">Rounded</button>
+              <button class="mini-btn" data-shape="circle">Circle</button>
+              <button class="mini-btn" data-shape="squircle">Squircle</button>
+              <button class="mini-btn" data-shape="plain">Plain</button>
+            </div>
+            <div class="mini-pill-group" id="animBtns">
+              <button class="mini-btn active" data-anim="none">Static</button>
+              <button class="mini-btn" data-anim="bounce">Spring</button>
+              <button class="mini-btn" data-anim="wiggle">Wiggle</button>
+              <button class="mini-btn" data-anim="pulse">Pulse</button>
+              <button class="mini-btn" data-anim="spin">Spin</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPOSE & EXPORT OPTIONS -->
+        <div class="controls-box">
+          <div class="control-row">
+            <span>Compose Tintable (remove <code>android:tint</code> &amp; <code>currentColor</code>)</span>
+            <label class="m3-switch">
+              <input type="checkbox" id="optComposeTintable" checked />
+              <span class="m3-slider"></span>
+            </label>
+          </div>
+
+          <div class="control-row">
+            <span>Target Size (dp / SVG px)</span>
+            <select id="optSize">
+              <option value="16">16 dp</option>
+              <option value="20">20 dp</option>
+              <option value="24" selected>24 dp (Standard)</option>
+              <option value="32">32 dp</option>
+              <option value="48">48 dp</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <span>Stroke Width (for Lucide / line icons)</span>
+            <select id="optStroke">
+              <option value="auto" selected>Original</option>
+              <option value="1.25">1.25 px</option>
+              <option value="1.5">1.5 px</option>
+              <option value="2">2.0 px</option>
+              <option value="2.5">2.5 px</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <span>Preview &amp; SVG/PNG Color</span>
+            <input type="color" id="optColor" value="#6750A4" />
+          </div>
+        </div>
+
+        <!-- EXPORT FORMAT TABS -->
+        <div class="export-tabs" id="exportTabs">
+          <button class="tab-btn active" data-tab="xml">Android XML</button>
+          <button class="tab-btn" data-tab="compose">Compose .kt</button>
+          <button class="tab-btn" data-tab="svg">SVG</button>
+          <button class="tab-btn" data-tab="png">PNG</button>
+        </div>
+
+        <!-- CODE VIEW (XML / COMPOSE / SVG) -->
+        <div id="codeContainer">
+          <pre class="code-wrap" id="codePreview"></pre>
+        </div>
+
+        <!-- PNG VIEW -->
+        <div id="pngContainer" class="png-panel" style="display:none;">
+          <div class="control-row">
+            <span>PNG Resolution</span>
+            <select id="optPngRes">
+              <option value="24">24 × 24 px (mdpi)</option>
+              <option value="48">48 × 48 px (xhdpi)</option>
+              <option value="96" selected>96 × 96 px (xxxhdpi)</option>
+              <option value="192">192 × 192 px</option>
+              <option value="512">512 × 512 px (Store / Hi-Res)</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <span>Add M3 Tonal Squircle Badge</span>
+            <label class="m3-switch">
+              <input type="checkbox" id="optPngBadge" />
+              <span class="m3-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- COPY & DOWNLOAD ACTIONS -->
+        <div class="action-row">
+          <button class="btn-expressive tonal" id="copyBtn">Copy Code</button>
+          <button class="btn-expressive" id="downloadBtn">Download .xml</button>
+        </div>
+
+        <div class="compose-note" id="composeNote">
+          <strong>Compose-ready XML:</strong> Hardcoded <code>android:tint</code> is omitted and <code>currentColor</code> is normalized to <code>#FF000000</code>, so <code>Icon(painterResource(R.drawable.ic_...), tint = MaterialTheme.colorScheme.primary)</code> tints cleanly.
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    /* =========================================================
+       STATE & ICONIFY CATALOG CACHE
+       ========================================================= */
+    const state = {
+      pack: 'material-symbols-rounded',
+      query: '',
+      catalogCache: {},     // prefix -> array of "prefix:name"
+      svgCache: {},         // "prefix:name" -> raw svg string
+      currentList: [],      // active filtered icon IDs
+      renderLimit: 80,
+      selectedId: null,
+      rawSvg: '',
+      activeTab: 'xml',
+      abortController: null
+    };
+
+    const POPULAR_DEFAULTS = {
+      'material-symbols-rounded': [
+        'material-symbols:home-rounded', 'material-symbols:favorite-rounded', 'material-symbols:settings-rounded',
+        'material-symbols:search-rounded', 'material-symbols:rocket-launch-rounded', 'material-symbols:auto-awesome-rounded',
+        'material-symbols:bolt-rounded', 'material-symbols:palette-rounded', 'material-symbols:notifications-rounded',
+        'material-symbols:account-circle-rounded', 'material-symbols:star-rounded', 'material-symbols:bookmark-rounded',
+        'material-symbols:cloud-download-rounded', 'material-symbols:code-rounded', 'material-symbols:terminal-rounded',
+        'material-symbols:dark-mode-rounded', 'material-symbols:light-mode-rounded', 'material-symbols:check-circle-rounded',
+        'material-symbols:send-rounded', 'material-symbols:share-rounded', 'material-symbols:edit-rounded',
+        'material-symbols:delete-rounded', 'material-symbols:lock-rounded', 'material-symbols:explore-rounded'
+      ],
+      'lucide': [
+        'lucide:sparkles', 'lucide:rocket', 'lucide:home', 'lucide:heart', 'lucide:settings', 'lucide:search',
+        'lucide:zap', 'lucide:palette', 'lucide:bell', 'lucide:user', 'lucide:star', 'lucide:bookmark',
+        'lucide:download', 'lucide:code-2', 'lucide:terminal', 'lucide:moon', 'lucide:sun', 'lucide:check-circle-2',
+        'lucide:send', 'lucide:share-2', 'lucide:pencil', 'lucide:trash-2', 'lucide:lock', 'lucide:compass'
+      ],
+      'tabler': [
+        'tabler:sparkles', 'tabler:rocket', 'tabler:home', 'tabler:heart', 'tabler:settings', 'tabler:search',
+        'tabler:bolt', 'tabler:palette', 'tabler:bell', 'tabler:user', 'tabler:star', 'tabler:bookmark'
+      ],
+      'ph': [
+        'ph:sparkle-fill', 'ph:rocket-launch-fill', 'ph:house-fill', 'ph:heart-fill', 'ph:gear-fill', 'ph:magnifying-glass-bold',
+        'ph:lightning-fill', 'ph:palette-fill', 'ph:bell-fill', 'ph:user-circle-fill', 'ph:star-fill', 'ph:bookmark-fill'
+      ]
+    };
+
+    /* =========================================================
+       DOM REFERENCES
+       ========================================================= */
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    const iconGrid = $('#iconGrid');
+    const searchInput = $('#searchInput');
+    const clearSearch = $('#clearSearch');
+    const statusText = $('#statusText');
+    const loadMoreBtn = $('#loadMoreBtn');
+    const stageContainer = $('#stageContainer');
+    const inspTitle = $('#inspTitle');
+    const inspPack = $('#inspPack');
+    const codePreview = $('#codePreview');
+    const codeContainer = $('#codeContainer');
+    const pngContainer = $('#pngContainer');
+    const copyBtn = $('#copyBtn');
+    const downloadBtn = $('#downloadBtn');
+    const composeNote = $('#composeNote');
+
+    /* =========================================================
+       THEME & EXPRESSIVE INTERACTIONS
+       ========================================================= */
+    $$('.swatch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('.swatch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const seed = btn.dataset.seed;
+        document.documentElement.setAttribute('data-theme', seed);
+        const seedColors = { violet: '#6750A4', coral: '#B3261E', teal: '#006A60', amber: '#7F5700' };
+        $('#optColor').value = seedColors[seed] || '#6750A4';
+        refreshInspectorOutputs();
+      });
+    });
+
+    $('#modeToggle').addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-mode') === 'dark';
+      root.setAttribute('data-mode', isDark ? 'light' : 'dark');
+      $('#modeIcon').textContent = isDark ? '🌙' : '☀️';
+      $('#modeLabel').textContent = isDark ? 'Dark' : 'Light';
+    });
+
+    $('#brandLogo').addEventListener('click', () => {
+      showToast('M3 Expressive Spring Physics Active!');
+    });
+
+    $$('#shapeBtns .mini-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('#shapeBtns .mini-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        stageContainer.className = `stage-container shape-${btn.dataset.shape} anim-${getActiveAnim()}`;
+      });
+    });
+
+    $$('#animBtns .mini-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('#animBtns .mini-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        stageContainer.className = `stage-container shape-${getActiveShape()} anim-${btn.dataset.anim}`;
+      });
+    });
+
+    function getActiveShape() {
+      return $('#shapeBtns .mini-btn.active')?.dataset.shape || 'rounded';
+    }
+    function getActiveAnim() {
+      return $('#animBtns .mini-btn.active')?.dataset.anim || 'none';
+    }
+
+    function showToast(msg) {
+      const t = $('#toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    /* =========================================================
+       ICONIFY COLLECTION & SEARCH ENGINE
+       ========================================================= */
+    async function loadCollection(packKey) {
+      if (state.catalogCache[packKey]) return state.catalogCache[packKey];
+      const prefix = packKey === 'material-symbols-rounded' ? 'material-symbols' : packKey;
+
+      const res = await fetch(`https://api.iconify.design/collection?prefix=${prefix}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      const set = new Set();
+      if (Array.isArray(data.uncategorized)) {
+        data.uncategorized.forEach(n => set.add(n));
+      }
+      if (data.categories) {
+        Object.values(data.categories).forEach(arr => {
+          if (Array.isArray(arr)) arr.forEach(n => set.add(n));
+        });
+      }
+
+      let names = Array.from(set);
+      if (packKey === 'material-symbols-rounded') {
+        names = names.filter(n => n.endsWith('-rounded'));
+      }
+
+      const fullIds = names.map(n => `${prefix}:${n}`);
+      state.catalogCache[packKey] = fullIds;
+      return fullIds;
+    }
+
+    async function preloadCounts() {
+      const map = [
+        ['material-symbols-rounded', '#count-ms'],
+        ['lucide', '#count-lucide'],
+        ['tabler', '#count-tabler'],
+        ['ph', '#count-ph']
+      ];
+      for (const [pack, elSel] of map) {
+        loadCollection(pack)
+          .then(list => { $(elSel).textContent = list.length.toLocaleString(); })
+          .catch(() => { $(elSel).textContent = 'API'; });
+      }
+    }
+
+    async function fetchSvgString(iconId) {
+      if (state.svgCache[iconId]) return state.svgCache[iconId];
+      const [prefix, name] = iconId.split(':');
+      const res = await fetch(`https://api.iconify.design/${prefix}/${name}.svg`);
+      if (!res.ok) throw new Error('SVG fetch failed');
+      const text = await res.text();
+      state.svgCache[iconId] = text;
+      return text;
+    }
+
+    async function updateGrid() {
+      const q = state.query.trim().toLowerCase();
+      state.renderLimit = 80;
+
+      if (state.pack === 'all') {
+        if (q.length < 2) {
+          state.currentList = [
+            ...POPULAR_DEFAULTS['material-symbols-rounded'].slice(0, 12),
+            ...POPULAR_DEFAULTS['lucide'].slice(0, 12)
+          ];
+          statusText.textContent = 'Showing featured icons across packs (type 2+ chars to search all)';
+          renderGridItems();
+          return;
+        }
+        iconGrid.innerHTML = `<div class="state-box"><div class="spinner"></div>Searching Iconify API for "${escapeHtml(q)}"...</div>`;
+        try {
+          if (state.abortController) state.abortController.abort();
+          state.abortController = new AbortController();
+          const url = `https://api.iconify.design/search?query=${encodeURIComponent(q)}&prefixes=material-symbols,lucide,tabler,ph,heroicons&limit=96`;
+          const res = await fetch(url, { signal: state.abortController.signal });
+          const data = await res.json();
+          state.currentList = Array.isArray(data.icons) ? data.icons : [];
+          statusText.textContent = `Found ${state.currentList.length} results for "${q}"`;
+          renderGridItems();
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            iconGrid.innerHTML = `<div class="state-box">Search failed. Check your internet connection.</div>`;
+          }
+        }
+        return;
+      }
+
+      // Single-pack fast local filtering
+      try {
+        if (!state.catalogCache[state.pack]) {
+          iconGrid.innerHTML = `<div class="state-box"><div class="spinner"></div>Loading ${state.pack} catalog...</div>`;
+        }
+        const all = await loadCollection(state.pack);
+        if (!q) {
+          // Put popular defaults first so initial view is immediately inspiring
+          const popular = POPULAR_DEFAULTS[state.pack] || [];
+          const popSet = new Set(popular);
+          state.currentList = [...popular.filter(id => all.includes(id)), ...all.filter(id => !popSet.has(id))];
+          statusText.textContent = `Showing ${Math.min(state.renderLimit, state.currentList.length)} of ${all.length.toLocaleString()} icons`;
+        } else {
+          const terms = q.split(/\s+/).filter(Boolean);
+          state.currentList = all.filter(id => {
+            const name = id.split(':')[1];
+            return terms.every(t => name.includes(t));
+          });
+          statusText.textContent = `Found ${state.currentList.length.toLocaleString()} matching icons`;
+        }
+        renderGridItems();
+      } catch (e) {
+        iconGrid.innerHTML = `<div class="state-box">Could not reach Iconify API (${e.message}).</div>`;
+      }
+    }
+
+    function renderGridItems() {
+      const slice = state.currentList.slice(0, state.renderLimit);
+      if (slice.length === 0) {
+        iconGrid.innerHTML = `<div class="state-box">No icons matched "${escapeHtml(state.query)}". Try another keyword!</div>`;
+        loadMoreBtn.style.display = 'none';
+        return;
+      }
+
+      iconGrid.innerHTML = '';
+      slice.forEach((iconId, idx) => {
+        const [prefix, name] = iconId.split(':');
+        const card = document.createElement('button');
+        card.className = `icon-card ${state.selectedId === iconId ? 'selected' : ''}`;
+        card.style.animationDelay = `${Math.min(idx * 12, 240)}ms`;
+        card.dataset.id = iconId;
+
+        const shortTag = prefix === 'material-symbols' ? 'MS' : prefix;
+        const displayName = name.replace(/-rounded$/, '');
+
+        card.innerHTML = `
+          <span class="icon-badge">${shortTag}</span>
+          <div class="icon-thumb" style="width:32px;height:32px;display:grid;place-items:center;">
+            <img src="https://api.iconify.design/${prefix}/${name}.svg" alt="" width="30" height="30" loading="lazy" style="filter: var(--icon-filter, none);" />
+          </div>
+          <div class="icon-name" title="${name}">${displayName}</div>
+        `;
+
+        // Fetch inline SVG cleanly on hover/click or render directly when cached
+        if (state.svgCache[iconId]) {
+          card.querySelector('.icon-thumb').innerHTML = state.svgCache[iconId];
+        } else {
+          fetchSvgString(iconId).then(svg => {
+            const thumb = card.querySelector('.icon-thumb');
+            if (thumb) thumb.innerHTML = svg;
+          }).catch(() => {});
+        }
+
+        card.addEventListener('click', () => selectIcon(iconId));
+        iconGrid.appendChild(card);
+      });
+
+      loadMoreBtn.style.display = state.currentList.length > state.renderLimit ? 'inline-flex' : 'none';
+
+      // Auto-select first icon on initial boot
+      if (!state.selectedId && slice.length > 0) {
+        selectIcon(slice[0]);
+      }
+    }
+
+    loadMoreBtn.addEventListener('click', () => {
+      state.renderLimit += 80;
+      statusText.textContent = `Showing ${Math.min(state.renderLimit, state.currentList.length)} of ${state.currentList.length.toLocaleString()} icons`;
+      renderGridItems();
+    });
+
+    async function selectIcon(iconId) {
+      state.selectedId = iconId;
+      $$('.icon-card').forEach(c => c.classList.toggle('selected', c.dataset.id === iconId));
+
+      const [prefix, name] = iconId.split(':');
+      inspTitle.textContent = name;
+      inspPack.textContent = prefix === 'material-symbols' && name.endsWith('-rounded')
+        ? 'Material Symbols Rounded'
+        : prefix.toUpperCase();
+
+      try {
+        state.rawSvg = await fetchSvgString(iconId);
+        refreshInspectorOutputs();
+      } catch (e) {
+        showToast('Failed to load icon SVG');
+      }
+    }
+
+    /* =========================================================
+       SVG PARSER & PRIMITIVE-TO-PATH ENGINE
+       ========================================================= */
+    function parseViewBox(svgEl) {
+      const vb = svgEl.getAttribute('viewBox');
+      if (vb) {
+        const parts = vb.trim().split(/[\s,]+/).map(Number);
+        if (parts.length === 4 && parts.every(n => !Number.isNaN(n))) {
+          return { minX: parts[0], minY: parts[1], width: parts[2], height: parts[3] };
+        }
+      }
+      const w = parseFloat(svgEl.getAttribute('width')) || 24;
+      const h = parseFloat(svgEl.getAttribute('height')) || 24;
+      return { minX: 0, minY: 0, width: w, height: h };
+    }
+
+    function primitiveToPathD(el) {
+      const tag = el.tagName.toLowerCase();
+      const num = (attr, def = 0) => parseFloat(el.getAttribute(attr) ?? def) || 0;
+
+      if (tag === 'path') return el.getAttribute('d') || '';
+
+      if (tag === 'circle') {
+        const cx = num('cx'), cy = num('cy'), r = num('r');
+        if (r <= 0) return '';
+        return `M${cx - r},${cy}a${r},${r} 0 1,0 ${r * 2},0a${r},${r} 0 1,0 -${r * 2},0Z`;
+      }
+
+      if (tag === 'ellipse') {
+        const cx = num('cx'), cy = num('cy'), rx = num('rx'), ry = num('ry');
+        if (rx <= 0 || ry <= 0) return '';
+        return `M${cx - rx},${cy}a${rx},${ry} 0 1,0 ${rx * 2},0a${rx},${ry} 0 1,0 -${rx * 2},0Z`;
+      }
+
+      if (tag === 'line') {
+        return `M${num('x1')},${num('y1')}L${num('x2')},${num('y2')}`;
+      }
+
+      if (tag === 'polyline' || tag === 'polygon') {
+        const pts = (el.getAttribute('points') || '').trim().split(/[\s,]+/).map(Number);
+        if (pts.length < 4) return '';
+        let d = `M${pts[0]},${pts[1]}`;
+        for (let i = 2; i < pts.length - 1; i += 2) {
+          d += `L${pts[i]},${pts[i + 1]}`;
+        }
+        return tag === 'polygon' ? d + 'Z' : d;
+      }
+
+      if (tag === 'rect') {
+        const x = num('x'), y = num('y'), w = num('width'), h = num('height');
+        let rx = el.hasAttribute('rx') ? num('rx') : num('ry');
+        let ry = el.hasAttribute('ry') ? num('ry') : rx;
+        rx = Math.min(rx, w / 2);
+        ry = Math.min(ry, h / 2);
+        if (rx <= 0 || ry <= 0) {
+          return `M${x},${y}h${w}v${h}h-${w}Z`;
+        }
+        return [
+          `M${x + rx},${y}`,
+          `h${w - 2 * rx}`,
+          `a${rx},${ry} 0 0 1 ${rx},${ry}`,
+          `v${h - 2 * ry}`,
+          `a${rx},${ry} 0 0 1 -${rx},${ry}`,
+          `h-${w - 2 * rx}`,
+          `a${rx},${ry} 0 0 1 -${rx},-${ry}`,
+          `v-${h - 2 * ry}`,
+          `a${rx},${ry} 0 0 1 ${rx},-${ry}Z`
+        ].join('');
+      }
+      return '';
+    }
+
+    function parseInlineStyle(styleStr) {
+      const out = {};
+      if (!styleStr) return out;
+      styleStr.split(';').forEach(pair => {
+        const idx = pair.indexOf(':');
+        if (idx > -1) {
+          out[pair.slice(0, idx).trim().toLowerCase()] = pair.slice(idx + 1).trim();
+        }
+      });
+      return out;
+    }
+
+    function extractVectorModel(svgString) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgString, 'image/svg+xml');
+      const svg = doc.querySelector('svg');
+      if (!svg) return { viewBox: { minX: 0, minY: 0, width: 24, height: 24 }, nodes: [] };
+
+      const viewBox = parseViewBox(svg);
+      const shapeTags = new Set(['path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon']);
+      const inheritedDefaults = {
+        fill: svg.getAttribute('fill') || '#000000',
+        stroke: svg.getAttribute('stroke') || 'none',
+        'stroke-width': svg.getAttribute('stroke-width') || '1',
+        'stroke-linecap': svg.getAttribute('stroke-linecap') || 'butt',
+        'stroke-linejoin': svg.getAttribute('stroke-linejoin') || 'miter',
+        'fill-rule': svg.getAttribute('fill-rule') || 'nonzero',
+        'fill-opacity': svg.getAttribute('fill-opacity') || '1',
+        'stroke-opacity': svg.getAttribute('stroke-opacity') || '1',
+        opacity: svg.getAttribute('opacity') || '1'
+      };
+
+      const nodes = [];
+
+      function walk(el, parentAttrs) {
+        const tag = el.tagName.toLowerCase();
+        if (['defs', 'metadata', 'title', 'desc', 'style'].includes(tag)) return;
+
+        const styleMap = parseInlineStyle(el.getAttribute('style'));
+        const merged = { ...parentAttrs };
+        for (const key of Object.keys(inheritedDefaults)) {
+          const val = styleMap[key] ?? el.getAttribute(key);
+          if (val !== null && val !== undefined && val !== '') merged[key] = val;
+        }
+
+        const transform = el.getAttribute('transform') || '';
+
+        if (tag === 'g') {
+          const groupChildren = [];
+          Array.from(el.children).forEach(child => {
+            const prevLen = nodes.length;
+            walk(child, merged);
+            if (transform && nodes.length > prevLen) {
+              // Tag newly added nodes if transform exists on group
+              for (let i = prevLen; i < nodes.length; i++) {
+                nodes[i].groupTransform = (transform + ' ' + (nodes[i].groupTransform || '')).trim();
+              }
+            }
+          });
+          return;
+        }
+
+        if (shapeTags.has(tag)) {
+          const d = primitiveToPathD(el);
+          if (d) {
+            nodes.push({
+              d,
+              fill: merged.fill,
+              stroke: merged.stroke,
+              strokeWidth: parseFloat(merged['stroke-width']) || 1,
+              strokeLineCap: merged['stroke-linecap'],
+              strokeLineJoin: merged['stroke-linejoin'],
+              fillRule: merged['fill-rule'],
+              fillOpacity: parseFloat(merged['fill-opacity']) * parseFloat(merged.opacity),
+              strokeOpacity: parseFloat(merged['stroke-opacity']) * parseFloat(merged.opacity),
+              transform: transform
+            });
+          }
+        }
+      }
+
+      Array.from(svg.children).forEach(child => walk(child, inheritedDefaults));
+      return { viewBox, nodes };
+    }
+
+    function normalizeHexColor(color, composeTintable, fallbackHex = '#FF000000') {
+      if (!color || color === 'none' || color === 'transparent') return null;
+      if (composeTintable) return fallbackHex;
+      if (color === 'currentColor') return '#FF000000';
+      if (color.startsWith('#')) {
+        let hex = color.slice(1);
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        if (hex.length === 6) return `#FF${hex.toUpperCase()}`;
+        if (hex.length === 8) return `#${hex.toUpperCase()}`;
+      }
+      return '#FF000000';
+    }
+
+    /* =========================================================
+       CLEAN SVG BUILDER (PREVIEW + DOWNLOAD)
+       ========================================================= */
+    function buildCleanSvg(forPng = false) {
+      if (!state.rawSvg) return '';
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(state.rawSvg, 'image/svg+xml');
+      const svg = doc.querySelector('svg');
+      if (!svg) return state.rawSvg;
+
+      const size = $('#optSize').value;
+      const strokeOpt = $('#optStroke').value;
+      const previewColor = $('#optColor').value;
+
+      svg.setAttribute('width', forPng ? $('#optPngRes').value : size);
+      svg.setAttribute('height', forPng ? $('#optPngRes').value : size);
+      svg.removeAttribute('class');
+
+      // Apply color & optional stroke override
+      if (forPng) {
+        // Replace currentColor explicitly so <img src="svg"> renders accurately in Canvas
+        const walkColor = (el) => {
+          if (el.getAttribute('fill') === 'currentColor') el.setAttribute('fill', previewColor);
+          if (el.getAttribute('stroke') === 'currentColor') el.setAttribute('stroke', previewColor);
+          if (strokeOpt !== 'auto' && el.hasAttribute('stroke') && el.getAttribute('stroke') !== 'none') {
+            el.setAttribute('stroke-width', strokeOpt);
+          }
+          Array.from(el.children).forEach(walkColor);
+        };
+        walkColor(svg);
+      } else if (strokeOpt !== 'auto') {
+        const walkStroke = (el) => {
+          if (el.hasAttribute('stroke') && el.getAttribute('stroke') !== 'none') {
+            el.setAttribute('stroke-width', strokeOpt);
+          }
+          Array.from(el.children).forEach(walkStroke);
+        };
+        walkStroke(svg);
+      }
+
+      return new XMLSerializer().serializeToString(svg);
+    }
+
+    /* =========================================================
+       ANDROID VECTOR DRAWABLE XML GENERATOR
+       ========================================================= */
+    function generateAndroidXml() {
+      if (!state.rawSvg) return '';
+      const model = extractVectorModel(state.rawSvg);
+      const size = $('#optSize').value;
+      const composeTintable = $('#optComposeTintable').checked;
+      const strokeOpt = $('#optStroke').value;
+      const customColor = $('#optColor').value;
+      const fallbackHex = composeTintable ? '#FF000000' : `#FF${customColor.slice(1).toUpperCase()}`;
+
+      const vb = model.viewBox;
+      // Note: android:tint is intentionally omitted when composeTintable is enabled!
+      let xml = `<vector xmlns:android="http://schemas.android.com/apk/res/android"\n`;
+      xml += `    android:width="${size}dp"\n`;
+      xml += `    android:height="${size}dp"\n`;
+      xml += `    android:viewportWidth="${vb.width}"\n`;
+      xml += `    android:viewportHeight="${vb.height}"`;
+      if (!composeTintable) {
+        xml += `\n    android:tint="#FF${customColor.slice(1).toUpperCase()}"`;
+      }
+      xml += `>\n`;
+
+      const hasOffset = vb.minX !== 0 || vb.minY !== 0;
+      if (hasOffset) {
+        xml += `    <group\n        android:translateX="${-vb.minX}"\n        android:translateY="${-vb.minY}">\n`;
+      }
+
+      const indent = hasOffset ? '        ' : '    ';
+
+      model.nodes.forEach(node => {
+        const fillHex = normalizeHexColor(node.fill, composeTintable, fallbackHex);
+        const strokeHex = normalizeHexColor(node.stroke, composeTintable, fallbackHex);
+        const strokeW = strokeOpt !== 'auto' ? strokeOpt : node.strokeWidth;
+
+        xml += `${indent}<path\n`;
+        xml += `${indent}    android:pathData="${node.d}"`;
+
+        if (fillHex) {
+          xml += `\n${indent}    android:fillColor="${fillHex}"`;
+          if (node.fillOpacity < 0.999) {
+            xml += `\n${indent}    android:fillAlpha="${Number(node.fillOpacity.toFixed(3))}"`;
+          }
+        }
+        if (node.fillRule === 'evenodd') {
+          xml += `\n${indent}    android:fillType="evenOdd"`;
+        }
+
+        if (strokeHex) {
+          xml += `\n${indent}    android:strokeColor="${strokeHex}"`;
+          xml += `\n${indent}    android:strokeWidth="${strokeW}"`;
+          if (node.strokeLineCap && node.strokeLineCap !== 'butt') {
+            xml += `\n${indent}    android:strokeLineCap="${node.strokeLineCap}"`;
+          }
+          if (node.strokeLineJoin && node.strokeLineJoin !== 'miter') {
+            xml += `\n${indent}    android:strokeLineJoin="${node.strokeLineJoin}"`;
+          }
+          if (node.strokeOpacity < 0.999) {
+            xml += `\n${indent}    android:strokeAlpha="${Number(node.strokeOpacity.toFixed(3))}"`;
+          }
+        }
+
+        xml += ` />\n`;
+      });
+
+      if (hasOffset) xml += `    </group>\n`;
+      xml += `</vector>`;
+      return xml;
+    }
+
+    /* =========================================================
+       SVG PATH TOKENIZER -> JETPACK COMPOSE ImageVector (.kt)
+       ========================================================= */
+    function parseSvgPathCommands(d) {
+      const commands = [];
+      let i = 0;
+      const len = d.length;
+      let currentCmd = null;
+
+      function skipWsComma() {
+        while (i < len && (d[i] === ' ' || d[i] === ',' || d[i] === '\t' || d[i] === '\n' || d[i] === '\r')) i++;
+      }
+      function readFlag() {
+        skipWsComma();
+        if (i < len && (d[i] === '0' || d[i] === '1')) {
+          return d[i++] === '1';
+        }
+        return false;
+      }
+      function readNumber() {
+        skipWsComma();
+        const match = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(d.slice(i));
+        if (!match) return null;
+        i += match[0].length;
+        return parseFloat(match[0]);
+      }
+
+      const argCounts = {
+        M: 2, m: 2, L: 2, l: 2, H: 1, h: 1, V: 1, v: 1,
+        C: 6, c: 6, S: 4, s: 4, Q: 4, q: 4, T: 2, t: 2, A: 7, a: 7, Z: 0, z: 0
+      };
+
+      while (i < len) {
+        skipWsComma();
+        if (i >= len) break;
+        const ch = d[i];
+        if (/[a-zA-Z]/.test(ch)) {
+          currentCmd = ch;
+          i++;
+          if (ch === 'Z' || ch === 'z') {
+            commands.push({ cmd: ch, args: [] });
+            currentCmd = null;
+            continue;
+          }
+        }
+        if (!currentCmd || !(currentCmd in argCounts)) break;
+
+        if (currentCmd === 'A' || currentCmd === 'a') {
+          const rx = readNumber(), ry = readNumber(), rot = readNumber();
+          if (rx === null || ry === null || rot === null) break;
+          const largeArc = readFlag();
+          const sweep = readFlag();
+          const x = readNumber(), y = readNumber();
+          if (x === null || y === null) break;
+          commands.push({ cmd: currentCmd, args: [rx, ry, rot, largeArc, sweep, x, y] });
+        } else {
+          const count = argCounts[currentCmd];
+          const args = [];
+          for (let k = 0; k < count; k++) {
+            const n = readNumber();
+            if (n === null) break;
+            args.push(n);
+          }
+          if (args.length < count) break;
+          commands.push({ cmd: currentCmd, args });
+          // Subsequent coordinate pairs after M/m are implicit L/l
+          if (currentCmd === 'M') currentCmd = 'L';
+          else if (currentCmd === 'm') currentCmd = 'l';
+        }
+      }
+      return commands;
+    }
+
+    function fmtF(n) {
+      const s = Number(n.toFixed(3)).toString();
+      return s.includes('.') ? `${s}f` : `${s}f`;
+    }
+
+    function toPascalCase(str) {
+      let clean = str.replace(/[^a-zA-Z0-9]+/g, ' ').trim()
+        .split(/\s+/)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+        .join('');
+      if (!clean || /^[0-9]/.test(clean)) clean = 'Icon' + clean;
+      return clean;
+    }
+
+    function generateComposeKotlin() {
+      if (!state.rawSvg || !state.selectedId) return '';
+      const [, rawName] = state.selectedId.split(':');
+      const propName = toPascalCase(rawName);
+      const backingName = `_${propName.charAt(0).toLowerCase()}${propName.slice(1)}`;
+
+      const model = extractVectorModel(state.rawSvg);
+      const vb = model.viewBox;
+      const size = $('#optSize').value;
+      const composeTintable = $('#optComposeTintable').checked;
+      const strokeOpt = $('#optStroke').value;
+      const customColor = $('#optColor').value;
+      const colorLiteral = composeTintable
+        ? 'Color.Black'
+        : `Color(0xFF${customColor.slice(1).toUpperCase()})`;
+
+      let kt = `import androidx.compose.ui.graphics.Color\n`;
+      kt += `import androidx.compose.ui.graphics.PathFillType\n`;
+      kt += `import androidx.compose.ui.graphics.SolidColor\n`;
+      kt += `import androidx.compose.ui.graphics.StrokeCap\n`;
+      kt += `import androidx.compose.ui.graphics.StrokeJoin\n`;
+      kt += `import androidx.compose.ui.graphics.vector.ImageVector\n`;
+      kt += `import androidx.compose.ui.graphics.vector.path\n`;
+      kt += `import androidx.compose.ui.unit.dp\n\n`;
+
+      kt += `val ${propName}: ImageVector\n`;
+      kt += `    get() {\n`;
+      kt += `        if (${backingName} != null) return ${backingName}!!\n`;
+      kt += `        ${backingName} = ImageVector.Builder(\n`;
+      kt += `            name = "${propName}",\n`;
+      kt += `            defaultWidth = ${size}.dp,\n`;
+      kt += `            defaultHeight = ${size}.dp,\n`;
+      kt += `            viewportWidth = ${fmtF(vb.width)},\n`;
+      kt += `            viewportHeight = ${fmtF(vb.height)}\n`;
+      kt += `        ).apply {\n`;
+
+      model.nodes.forEach(node => {
+        const hasFill = node.fill && node.fill !== 'none' && node.fill !== 'transparent';
+        const hasStroke = node.stroke && node.stroke !== 'none' && node.stroke !== 'transparent';
+        const strokeW = strokeOpt !== 'auto' ? parseFloat(strokeOpt) : node.strokeWidth;
+
+        const pathParams = [];
+        if (hasFill) {
+          pathParams.push(`fill = SolidColor(${colorLiteral})`);
+          if (node.fillOpacity < 0.999) pathParams.push(`fillAlpha = ${fmtF(node.fillOpacity)}`);
+        }
+        if (hasStroke) {
+          pathParams.push(`stroke = SolidColor(${colorLiteral})`);
+          pathParams.push(`strokeLineWidth = ${fmtF(strokeW)}`);
+          if (node.strokeOpacity < 0.999) pathParams.push(`strokeAlpha = ${fmtF(node.strokeOpacity)}`);
+          if (node.strokeLineCap === 'round') pathParams.push(`strokeLineCap = StrokeCap.Round`);
+          else if (node.strokeLineCap === 'square') pathParams.push(`strokeLineCap = StrokeCap.Square`);
+          if (node.strokeLineJoin === 'round') pathParams.push(`strokeLineJoin = StrokeJoin.Round`);
+          else if (node.strokeLineJoin === 'bevel') pathParams.push(`strokeLineJoin = StrokeJoin.Bevel`);
+        }
+        if (node.fillRule === 'evenodd') {
+          pathParams.push(`pathFillType = PathFillType.EvenOdd`);
+        }
+
+        kt += `            path(\n`;
+        kt += pathParams.map(p => `                ${p}`).join(',\n') + '\n';
+        kt += `            ) {\n`;
+
+        const cmds = parseSvgPathCommands(node.d);
+        const ox = -vb.minX;
+        const oy = -vb.minY;
+
+        cmds.forEach(({ cmd, args }) => {
+          const a = args;
+          switch (cmd) {
+            case 'M': kt += `                moveTo(${fmtF(a[0] + ox)}, ${fmtF(a[1] + oy)})\n`; break;
+            case 'm': kt += `                moveToRelative(${fmtF(a[0])}, ${fmtF(a[1])})\n`; break;
+            case 'L': kt += `                lineTo(${fmtF(a[0] + ox)}, ${fmtF(a[1] + oy)})\n`; break;
+            case 'l': kt += `                lineToRelative(${fmtF(a[0])}, ${fmtF(a[1])})\n`; break;
+            case 'H': kt += `                horizontalLineTo(${fmtF(a[0] + ox)})\n`; break;
+            case 'h': kt += `                horizontalLineToRelative(${fmtF(a[0])})\n`; break;
+            case 'V': kt += `                verticalLineTo(${fmtF(a[0] + oy)})\n`; break;
+            case 'v': kt += `                verticalLineToRelative(${fmtF(a[0])})\n`; break;
+            case 'C': kt += `                curveTo(${fmtF(a[0] + ox)}, ${fmtF(a[1] + oy)}, ${fmtF(a[2] + ox)}, ${fmtF(a[3] + oy)}, ${fmtF(a[4] + ox)}, ${fmtF(a[5] + oy)})\n`; break;
+            case 'c': kt += `                curveToRelative(${fmtF(a[0])}, ${fmtF(a[1])}, ${fmtF(a[2])}, ${fmtF(a[3])}, ${fmtF(a[4])}, ${fmtF(a[5])})\n`; break;
+            case 'S': kt += `                reflectiveCurveTo(${fmtF(a[0] + ox)}, ${fmtF(a[1] + oy)}, ${fmtF(a[2] + ox)}, ${fmtF(a[3] + oy)})\n`; break;
+            case 's': kt += `                reflectiveCurveToRelative(${fmtF(a[0])}, ${fmtF(a[1])}, ${fmtF(a[2])}, ${fmtF(a[3])})\n`; break;
+            case 'Q': kt += `                quadTo(${fmtF(a[0] + ox)}, ${fmtF(a[1] + oy)}, ${fmtF(a[2] + ox)}, ${fmtF(a[3] + oy)})\n`; break;
+            case 'q': kt += `                quadToRelative(${fmtF(a[0])}, ${fmtF(a[1])}, ${fmtF(a[2])}, ${fmtF(a[3])})\n`; break;
+            case 'T': kt += `                reflectiveQuadTo(${fmtF(a[0] + ox)}, ${fmtF(a[1] + oy)})\n`; break;
+            case 't': kt += `                reflectiveQuadToRelative(${fmtF(a[0])}, ${fmtF(a[1])})\n`; break;
+            case 'A': kt += `                arcTo(${fmtF(a[0])}, ${fmtF(a[1])}, ${fmtF(a[2])}, ${a[3]}, ${a[4]}, ${fmtF(a[5] + ox)}, ${fmtF(a[6] + oy)})\n`; break;
+            case 'a': kt += `                arcToRelative(${fmtF(a[0])}, ${fmtF(a[1])}, ${fmtF(a[2])}, ${a[3]}, ${a[4]}, ${fmtF(a[5])}, ${fmtF(a[6])})\n`; break;
+            case 'Z':
+            case 'z': kt += `                close()\n`; break;
+          }
+        });
+
+        kt += `            }\n`;
+      });
+
+      kt += `        }.build()\n`;
+      kt += `        return ${backingName}!!\n`;
+      kt += `    }\n\n`;
+      kt += `private var ${backingName}: ImageVector? = null\n`;
+      return kt;
+    }
+
+    /* =========================================================
+       INSPECTOR REFRESH & EXPORTS
+       ========================================================= */
+    function refreshInspectorOutputs() {
+      if (!state.rawSvg) return;
+
+      // Update Stage SVG
+      stageContainer.innerHTML = buildCleanSvg(false);
+
+      const tab = state.activeTab;
+      codeContainer.style.display = tab === 'png' ? 'none' : 'block';
+      pngContainer.style.display = tab === 'png' ? 'flex' : 'none';
+      copyBtn.style.display = tab === 'png' ? 'none' : 'inline-flex';
+      downloadBtn.style.gridColumn = tab === 'png' ? '1 / -1' : 'auto';
+
+      if (tab === 'xml') {
+        codePreview.textContent = generateAndroidXml();
+        downloadBtn.textContent = 'Download .xml';
+        composeNote.innerHTML = `<strong>Compose-ready XML:</strong> Hardcoded <code>android:tint</code> is omitted and <code>currentColor</code> is normalized to <code>#FF000000</code>, so <code>Icon(painterResource(R.drawable.ic_...), tint = MaterialTheme.colorScheme.primary)</code> tints cleanly.`;
+      } else if (tab === 'compose') {
+        codePreview.textContent = generateComposeKotlin();
+        downloadBtn.textContent = 'Download .kt';
+        composeNote.innerHTML = `<strong>Compose ImageVector:</strong> Uses <code>SolidColor(Color.Black)</code> so you can drop it straight into <code>Icon(imageVector = ..., tint = ...)</code> without XML drawables.`;
+      } else if (tab === 'svg') {
+        codePreview.textContent = buildCleanSvg(true);
+        downloadBtn.textContent = 'Download .svg';
+        composeNote.innerHTML = `<strong>Normalized SVG:</strong> Includes explicit dimensions, stroke-width overrides, and resolved color.`;
+      } else if (tab === 'png') {
+        downloadBtn.textContent = `Download ${$('#optPngRes').value}px .png`;
+        composeNote.innerHTML = `<strong>Client-side PNG Rasterizer:</strong> Rendered directly on HTML5 Canvas with transparent background or optional M3 tonal badge.`;
+      }
+    }
+
+    function getDownloadFilename(ext) {
+      const [, rawName] = (state.selectedId || 'icon:sample').split(':');
+      if (ext === 'xml') {
+        return `ic_${rawName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.xml`;
+      }
+      if (ext === 'kt') {
+        return `${toPascalCase(rawName)}.kt`;
+      }
+      return `${rawName}.${ext}`;
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportPng() {
+      const resPx = parseInt($('#optPngRes').value, 10) || 96;
+      const withBadge = $('#optPngBadge').checked;
+      const svgStr = buildCleanSvg(true);
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = resPx;
+        canvas.height = resPx;
+        const ctx = canvas.getContext('2d');
+
+        if (withBadge) {
+          const r = resPx * 0.28;
+          ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--md-primary-container').trim() || '#E9DDFF';
+          ctx.beginPath();
+          ctx.roundRect(0, 0, resPx, resPx, r);
+          ctx.fill();
+          const pad = resPx * 0.2;
+          ctx.drawImage(img, pad, pad, resPx - pad * 2, resPx - pad * 2);
+        } else {
+          ctx.drawImage(img, 0, 0, resPx, resPx);
+        }
+
+        URL.revokeObjectURL(url);
+        canvas.toBlob(blob => {
+          if (blob) {
+            triggerDownload(blob, getDownloadFilename('png'));
+            showToast(`Downloaded ${resPx}×${resPx} PNG!`);
+          }
+        }, 'image/png');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast('PNG rasterization failed');
+      };
+      img.src = url;
+    }
+
+    /* =========================================================
+       EVENT BINDINGS
+       ========================================================= */
+    $$('#exportTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('#exportTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.activeTab = btn.dataset.tab;
+        refreshInspectorOutputs();
+      });
+    });
+
+    ['#optComposeTintable', '#optSize', '#optStroke', '#optColor', '#optPngRes', '#optPngBadge'].forEach(sel => {
+      $(sel).addEventListener('change', refreshInspectorOutputs);
+      $(sel).addEventListener('input', refreshInspectorOutputs);
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(codePreview.textContent);
+        showToast(`Copied ${state.activeTab.toUpperCase()} to clipboard!`);
+      } catch {
+        showToast('Clipboard permission denied');
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!state.rawSvg) return;
+      if (state.activeTab === 'png') {
+        exportPng();
+        return;
+      }
+      const extMap = { xml: 'xml', compose: 'kt', svg: 'svg' };
+      const mimeMap = { xml: 'application/xml', compose: 'text/plain', svg: 'image/svg+xml' };
+      const ext = extMap[state.activeTab];
+      const blob = new Blob([codePreview.textContent], { type: `${mimeMap[state.activeTab]};charset=utf-8` });
+      triggerDownload(blob, getDownloadFilename(ext));
+      showToast(`Downloaded ${getDownloadFilename(ext)}`);
+    });
+
+    $$('#packPills .pack-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('#packPills .pack-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.pack = btn.dataset.pack;
+        updateGrid();
+      });
+    });
+
+    let searchTimer = null;
+    searchInput.addEventListener('input', () => {
+      state.query = searchInput.value;
+      clearSearch.classList.toggle('visible', state.query.length > 0);
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(updateGrid, 220);
+    });
+
+    clearSearch.addEventListener('click', () => {
+      searchInput.value = '';
+      state.query = '';
+      clearSearch.classList.remove('visible');
+      updateGrid();
+    });
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* =========================================================
+       INIT
+       ========================================================= */
+    preloadCounts();
+    updateGrid();
+  </script>
+</body>
+</html>
