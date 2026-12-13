@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#f4f7f5" id="meta-theme-color">
+    <!-- Optional: If deploying on Vercel/GitHub without a build step, set your "username/repo" below -->
+    <meta name="github-repo" content="">
     <title>Site Directory — Choose Destination</title>
 
     <!-- Material Symbols Rounded -->
@@ -231,11 +233,13 @@
         }
 
         button:focus:not(:focus-visible),
-        label:focus:not(:focus-visible) {
+        label:focus:not(:focus-visible),
+        input:focus:not(:focus-visible) {
             outline: none;
         }
 
-        button:focus-visible {
+        button:focus-visible,
+        input:focus-visible {
             outline: 2px solid var(--md-primary);
             outline-offset: 3px;
         }
@@ -324,6 +328,7 @@
             justify-content: space-between;
             gap: 12px;
             margin-bottom: 24px;
+            flex-wrap: wrap;
         }
 
         .brand-pill {
@@ -361,7 +366,7 @@
             gap: 8px;
         }
 
-        /* M3 Filter Chip (Instant Redirect Toggle) */
+        /* M3 Filter Chip */
         .m3-chip {
             display: inline-flex;
             align-items: center;
@@ -432,7 +437,7 @@
             border-radius: 11px;
         }
 
-        .theme-trigger-btn {
+        .icon-btn {
             width: 40px;
             height: 40px;
             border-radius: 14px;
@@ -452,21 +457,61 @@
         }
 
         @media (hover: hover) {
-            .theme-trigger-btn:hover {
+            .icon-btn:hover {
                 background: var(--md-primary-container);
                 color: var(--md-on-primary-container);
                 border-radius: 20px;
             }
         }
-        .theme-trigger-btn:active {
+        .icon-btn:active {
             transform: scale(0.92);
             border-radius: 10px;
         }
-        .theme-trigger-btn.is-open {
+        .icon-btn.is-open {
             background: var(--md-primary-container);
             color: var(--md-on-primary-container);
             border-radius: 20px;
         }
+        .icon-btn.spinning .material-symbols-rounded {
+            animation: spinOnce 0.65s var(--m3-emphasized-decelerate);
+        }
+        @keyframes spinOnce {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .scan-folder-btn {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            height: 40px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1px solid var(--md-outline-variant);
+            background: var(--md-surface-container-lowest);
+            color: var(--md-on-surface);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--m3-shadow-1);
+            transition: background-color 0.2s, border-radius 0.25s, transform 0.22s var(--m3-spring-spatial-fast);
+        }
+        .scan-folder-btn.visible {
+            display: inline-flex;
+        }
+        .scan-folder-btn .material-symbols-rounded {
+            font-size: 18px;
+            color: var(--md-primary);
+        }
+        @media (hover: hover) {
+            .scan-folder-btn:hover {
+                background: var(--md-primary-container);
+                color: var(--md-on-primary-container);
+                border-color: transparent;
+                border-radius: 20px;
+            }
+        }
+        .scan-folder-btn:active { transform: scale(0.94); }
 
         /* --- Main Portal Shell --- */
         .hub-main {
@@ -476,8 +521,8 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 24px;
-            padding: 8px 0 16px;
+            gap: 20px;
+            padding: 4px 0 16px;
         }
 
         .hero-header {
@@ -501,10 +546,104 @@
 
         .hero-header p {
             margin: 8px auto 0;
-            max-width: 520px;
+            max-width: 540px;
             font-size: 0.98rem;
             line-height: 1.5;
             color: var(--md-on-surface-variant);
+        }
+
+        /* --- Toolbar: Search + Discovery Status --- */
+        .directory-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .m3-search-box {
+            flex: 1;
+            min-width: 220px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--md-surface-container-lowest);
+            border: 1.5px solid var(--md-pane-border);
+            border-radius: 24px;
+            padding: 6px 12px 6px 16px;
+            box-shadow: var(--m3-shadow-1);
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        .m3-search-box:focus-within {
+            border-color: var(--md-primary);
+            box-shadow: var(--m3-shadow-2);
+        }
+
+        .m3-search-box .material-symbols-rounded {
+            color: var(--md-on-surface-variant);
+            font-size: 20px;
+        }
+
+        .m3-search-box input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: var(--md-on-surface);
+            font-size: 0.94rem;
+            font-family: inherit;
+            padding: 6px 0;
+            min-width: 0;
+        }
+
+        .m3-search-box input::placeholder {
+            color: var(--md-on-surface-variant);
+            opacity: 0.75;
+        }
+
+        .search-clear-btn {
+            display: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: var(--md-surface-container-high);
+            color: var(--md-on-surface-variant);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        .search-clear-btn.visible { display: inline-flex; }
+        .search-clear-btn .material-symbols-rounded { font-size: 16px; }
+
+        .discovery-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: var(--md-surface-container);
+            color: var(--md-on-surface-variant);
+            font-size: 12.5px;
+            font-weight: 650;
+            white-space: nowrap;
+        }
+
+        .discovery-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--md-primary);
+            flex-shrink: 0;
+        }
+
+        .discovery-dot.loading {
+            animation: pulseDot 1s ease-in-out infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 0.35; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.2); }
         }
 
         /* --- Selectable Destination Grid --- */
@@ -529,7 +668,7 @@
             color: var(--md-on-surface);
             box-shadow: var(--m3-shadow-1);
             transform: scale(1);
-            animation: cardPop 0.48s var(--m3-spring-spatial) backwards;
+            animation: cardPop 0.42s var(--m3-spring-spatial) backwards;
             transition:
                 background-color 0.25s var(--m3-effects-standard),
                 border-color 0.25s var(--m3-effects-standard),
@@ -537,12 +676,6 @@
                 transform 0.28s var(--m3-spring-spatial-fast),
                 box-shadow 0.25s var(--m3-effects-standard);
         }
-
-        .dest-card:nth-child(1) { animation-delay: 40ms; }
-        .dest-card:nth-child(2) { animation-delay: 85ms; }
-        .dest-card:nth-child(3) { animation-delay: 130ms; }
-        .dest-card:nth-child(4) { animation-delay: 175ms; }
-        .dest-card:nth-child(5) { animation-delay: 220ms; }
 
         @keyframes cardPop {
             from { opacity: 0; transform: translateY(16px) scale(0.95); }
@@ -651,6 +784,7 @@
             font-size: 1.08rem;
             font-weight: 750;
             letter-spacing: -0.015em;
+            word-break: break-word;
         }
 
         .dest-desc {
@@ -658,6 +792,10 @@
             line-height: 1.45;
             color: var(--md-on-surface-variant);
             transition: color 0.25s;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .dest-card.selected .dest-desc {
@@ -678,6 +816,10 @@
             background: var(--md-surface-container);
             color: var(--md-on-surface-variant);
             transition: background-color 0.25s, color 0.25s;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .dest-card.selected .dest-path {
@@ -687,6 +829,43 @@
 
         :root[data-theme="dark"] .dest-card.selected .dest-path {
             background: rgba(0, 0, 0, 0.22);
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 36px 20px;
+            background: var(--md-surface-container-low);
+            border: 1px dashed var(--md-outline-variant);
+            border-radius: 24px;
+            color: var(--md-on-surface-variant);
+        }
+
+        .empty-state .material-symbols-rounded {
+            font-size: 36px;
+            margin-bottom: 8px;
+            color: var(--md-primary);
+        }
+
+        /* Skeleton Loading Cards */
+        .dest-skeleton {
+            height: 158px;
+            border-radius: 24px;
+            background: var(--md-surface-container-low);
+            border: 1px solid var(--md-pane-border);
+            position: relative;
+            overflow: hidden;
+        }
+        .dest-skeleton::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(128, 128, 128, 0.08), transparent);
+            animation: shimmer 1.2s infinite;
+        }
+        @keyframes shimmer {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
         }
 
         /* --- Action Dock (Redirect CTA) --- */
@@ -1016,12 +1195,23 @@
         </div>
 
         <div class="top-actions">
+            <button class="scan-folder-btn m3-ripple" id="btn-scan-folder" title="Scan your local website folder for HTML pages">
+                <span class="material-symbols-rounded">folder_open</span>
+                <span>Scan Folder</span>
+            </button>
+            <input type="file" id="folder-scan-input" webkitdirectory multiple hidden>
+
             <label class="m3-chip m3-ripple" title="Open immediately when you tap a page">
                 <input type="checkbox" id="instant-redirect-chk">
                 <span class="chip-check material-symbols-rounded">check</span>
                 <span>1-Tap Go</span>
             </label>
-            <button class="theme-trigger-btn m3-ripple" id="btn-theme" title="Appearance & Color Theme" aria-label="Appearance & Color Theme">
+
+            <button class="icon-btn m3-ripple" id="btn-refresh" title="Rescan pages" aria-label="Rescan pages">
+                <span class="material-symbols-rounded">refresh</span>
+            </button>
+
+            <button class="icon-btn m3-ripple" id="btn-theme" title="Appearance & Color Theme" aria-label="Appearance & Color Theme">
                 <span class="material-symbols-rounded">palette</span>
             </button>
         </div>
@@ -1032,6 +1222,20 @@
             <h1>Where would you like to go?</h1>
             <p>Select a destination below to open it, or enable <strong>1-Tap Go</strong> to jump straight in.</p>
         </section>
+
+        <div class="directory-toolbar">
+            <div class="m3-search-box">
+                <span class="material-symbols-rounded">search</span>
+                <input type="search" id="search-input" placeholder="Filter pages by name or path..." aria-label="Filter pages">
+                <button type="button" class="search-clear-btn" id="btn-clear-search" aria-label="Clear search">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <div class="discovery-badge" id="discovery-badge">
+                <span class="discovery-dot loading" id="discovery-dot"></span>
+                <span id="discovery-status">Detecting pages...</span>
+            </div>
+        </div>
 
         <section class="destinations-grid" id="destinations-grid" role="radiogroup" aria-label="Available Pages"></section>
 
@@ -1112,53 +1316,34 @@
     </div>
 
     <script>
-        // --- Destinations List ---
-        const PAGES = [
-            {
-                id: 'canvas',
-                title: 'Canvas',
-                desc: 'Open the Canvas workspace and viewer.',
-                path: '/canvas',
-                file: 'canvas.html',
-                icon: 'brush'
-            },
-            {
-                id: 'markdown',
-                title: 'Markdown Reader',
-                desc: 'Extract codeblocks, render LaTeX math & export ZIPs.',
-                path: '/markdown',
-                file: 'markdown.html',
-                icon: 'code'
-            },
-            {
-                id: 'poster',
-                title: 'Poster Editor',
-                desc: 'Create, customize, and export posters.',
-                path: '/poster',
-                file: 'poster.html',
-                icon: 'design_services'
-            },
-            {
-                id: 'school',
-                title: 'School',
-                desc: 'Access school tools and resources.',
-                path: '/school',
-                file: 'school.html',
-                icon: 'school'
-            },
-            {
-                id: 'sejarah',
-                title: 'Sejarah',
-                desc: 'Open Sejarah notes and study materials.',
-                path: '/sejarah',
-                file: 'sejarah.html',
-                icon: 'history_edu'
-            }
+        // --- Fallback Pages (Used only if no /pages.json, /api/pages, /sitemap.xml, or GitHub API is available) ---
+        const FALLBACK_FILES = [
+            'canvas.html',
+            'markdown.html',
+            'poster.html',
+            'school.html',
+            'sejarah.html'
+        ];
+
+        const IGNORED_FILES = new Set([
+            'index.html',
+            '404.html',
+            '500.html',
+            'offline.html'
+        ]);
+
+        const IGNORED_DIRS = [
+            'node_modules/',
+            '.git/',
+            '.vercel/',
+            '.github/',
+            'api/'
         ];
 
         // --- Theme System (Shared key with markdown.html) ---
         const THEME_STORAGE_KEY = 'markdown_reader_theme_prefs';
         const INSTANT_KEY = 'portal_instant_redirect';
+        const LOCAL_SCAN_CACHE_KEY = 'portal_local_scan_cache';
         let themePrefs = { mode: 'system', accent: 'emerald' };
 
         try {
@@ -1263,13 +1448,222 @@
             });
         });
 
-        // --- Destination Selection & Redirect Logic ---
+        // --- Helpers: Naming, Icons & Path Normalization ---
+        function humanizeName(raw) {
+            const base = raw
+                .replace(/\/index\.html?$/i, '')
+                .replace(/\.html?$/i, '')
+                .split('/')
+                .filter(Boolean)
+                .pop() || 'Page';
+
+            return base
+                .replace(/[-_]+/g, ' ')
+                .replace(/([a-z])([A-Z])/g, '$1 $2')
+                .replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        function guessIcon(id, title, path) {
+            const hay = `${id} ${title} ${path}`.toLowerCase();
+            if (/(canvas|draw|paint|sketch|art)/.test(hay)) return 'brush';
+            if (/(markdown|code|dev|script|json|api|terminal)/.test(hay)) return 'code';
+            if (/(poster|design|editor|layout|figma|studio)/.test(hay)) return 'design_services';
+            if (/(school|study|edu|class|lesson|quiz|exam)/.test(hay)) return 'school';
+            if (/(sejarah|history|archive|timeline)/.test(hay)) return 'history_edu';
+            if (/(math|calc|algebra|geometry|formula)/.test(hay)) return 'calculate';
+            if (/(note|journal|diary|memo|write)/.test(hay)) return 'edit_note';
+            if (/(book|read|doc|guide|wiki|manual)/.test(hay)) return 'menu_book';
+            if (/(music|audio|sound|song|player)/.test(hay)) return 'music_note';
+            if (/(video|movie|media|stream|gallery|photo)/.test(hay)) return 'perm_media';
+            if (/(game|play|arcade|puzzle)/.test(hay)) return 'sports_esports';
+            if (/(chat|message|forum|social)/.test(hay)) return 'forum';
+            if (/(shop|store|cart|price)/.test(hay)) return 'storefront';
+            if (/(dashboard|analytics|chart|stats|data)/.test(hay)) return 'analytics';
+            if (/(tool|util|convert|generator)/.test(hay)) return 'build';
+            if (/(calendar|schedule|todo|task|plan)/.test(hay)) return 'event_note';
+            if (/(about|info|profile|bio|resume|cv)/.test(hay)) return 'info';
+            if (/(contact|mail|support)/.test(hay)) return 'mail';
+            return 'article';
+        }
+
+        function normalizePageEntry(item) {
+            let rawPath = typeof item === 'string'
+                ? item
+                : (item.file || item.path || item.url || '');
+
+            rawPath = rawPath.trim().replace(/^\.\//, '').replace(/^\/+/, '');
+            if (!rawPath) return null;
+
+            const lower = rawPath.toLowerCase();
+            if (IGNORED_DIRS.some(dir => lower.startsWith(dir))) return null;
+
+            // Skip current root index or error pages
+            const currentFile = window.location.pathname.replace(/^\/+/, '').toLowerCase();
+            if (IGNORED_FILES.has(lower) || (currentFile && lower === currentFile)) return null;
+
+            // Compute clean URL path and file path
+            let file = rawPath;
+            if (!/\.[a-z0-9]+$/i.test(file)) {
+                file = `${file.replace(/\/$/, '')}.html`;
+            }
+
+            let cleanPath = '/' + rawPath
+                .replace(/\/index\.html?$/i, '')
+                .replace(/\.html?$/i, '');
+
+            if (cleanPath === '/' || cleanPath === '') return null;
+
+            const id = cleanPath.replace(/^\/+/, '').replace(/[^\w/-]+/g, '-');
+            const title = (typeof item === 'object' && item.title) ? item.title : humanizeName(rawPath);
+            const desc = (typeof item === 'object' && item.desc) ? item.desc : `Open ${title} (${cleanPath})`;
+            const icon = (typeof item === 'object' && item.icon) ? item.icon : guessIcon(id, title, cleanPath);
+
+            return {
+                id,
+                title,
+                desc,
+                path: cleanPath,
+                file,
+                icon,
+                hasCustomMeta: Boolean(typeof item === 'object' && item.title && item.desc)
+            };
+        }
+
+        function extractMetaFromHtml(htmlText, page) {
+            try {
+                const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+                const metaTitle = doc.querySelector('meta[name="page-title"]')?.getAttribute('content')?.trim();
+                const docTitle = doc.querySelector('title')?.textContent?.trim();
+                const metaDesc =
+                    doc.querySelector('meta[name="page-description"]')?.getAttribute('content')?.trim() ||
+                    doc.querySelector('meta[name="description"]')?.getAttribute('content')?.trim();
+                const metaIcon =
+                    doc.querySelector('meta[name="page-icon"]')?.getAttribute('content')?.trim() ||
+                    doc.querySelector('meta[name="icon"]')?.getAttribute('content')?.trim();
+
+                const nextTitle = metaTitle || docTitle || page.title;
+                const nextDesc = metaDesc || `Open ${nextTitle} (${page.path})`;
+                const nextIcon = metaIcon || guessIcon(page.id, nextTitle, page.path);
+
+                return {
+                    ...page,
+                    title: nextTitle,
+                    desc: nextDesc,
+                    icon: nextIcon,
+                    hasCustomMeta: true
+                };
+            } catch (e) {
+                return page;
+            }
+        }
+
+        // --- Auto-Discovery Pipeline ---
+        async function tryFetchPagesJson(url) {
+            const res = await fetch(url, { cache: 'no-cache' });
+            if (!res.ok) return null;
+            const data = await res.json();
+            const list = Array.isArray(data) ? data : (Array.isArray(data.pages) ? data.pages : null);
+            if (!list || list.length === 0) return null;
+            return list;
+        }
+
+        async function tryFetchSitemap() {
+            const res = await fetch('/sitemap.xml', { cache: 'no-cache' });
+            if (!res.ok) return null;
+            const xmlText = await res.text();
+            const xml = new DOMParser().parseFromString(xmlText, 'application/xml');
+            const locs = Array.from(xml.querySelectorAll('url > loc, loc'))
+                .map(el => el.textContent.trim())
+                .filter(Boolean);
+
+            if (!locs.length) return null;
+
+            const origin = window.location.origin;
+            return locs
+                .map(loc => {
+                    try {
+                        const u = new URL(loc, origin);
+                        return u.origin === origin ? u.pathname : null;
+                    } catch {
+                        return null;
+                    }
+                })
+                .filter(Boolean);
+        }
+
+        async function tryFetchGitHubTree() {
+            const metaRepo = document.querySelector('meta[name="github-repo"]')?.getAttribute('content')?.trim();
+            let ownerRepo = metaRepo;
+
+            // Auto-detect GitHub Pages URLs (e.g. username.github.io/repo-name/)
+            if (!ownerRepo && window.location.hostname.endsWith('.github.io')) {
+                const owner = window.location.hostname.split('.')[0];
+                const firstSeg = window.location.pathname.split('/').filter(Boolean)[0];
+                const repo = firstSeg && !firstSeg.endsWith('.html') ? firstSeg : `${owner}.github.io`;
+                ownerRepo = `${owner}/${repo}`;
+            }
+
+            if (!ownerRepo || !ownerRepo.includes('/')) return null;
+
+            const res = await fetch(`https://api.github.com/repos/${ownerRepo}/git/trees/HEAD?recursive=1`, {
+                headers: { 'Accept': 'application/vnd.github+json' }
+            });
+            if (!res.ok) return null;
+            const data = await res.json();
+            if (!Array.isArray(data.tree)) return null;
+
+            return data.tree
+                .filter(item => item.type === 'blob' && /\.html?$/i.test(item.path))
+                .map(item => item.path);
+        }
+
+        async function enrichPagesFromHtml(pages) {
+            if (window.location.protocol === 'file:') return pages;
+
+            const enriched = await Promise.all(pages.map(async (page) => {
+                if (page.hasCustomMeta) return page;
+                try {
+                    const url = window.location.protocol === 'file:' ? page.file : page.path;
+                    const res = await fetch(url, { cache: 'no-cache' });
+                    if (!res.ok) return page;
+                    const contentType = res.headers.get('content-type') || '';
+                    if (!contentType.includes('text/html') && !contentType.includes('text/plain')) return page;
+                    const html = await res.text();
+                    return extractMetaFromHtml(html, page);
+                } catch {
+                    return page;
+                }
+            }));
+
+            return enriched;
+        }
+
+        function dedupeAndSortPages(rawList) {
+            const seen = new Map();
+            for (const item of rawList) {
+                const normalized = normalizePageEntry(item);
+                if (normalized && !seen.has(normalized.path)) {
+                    seen.set(normalized.path, normalized);
+                }
+            }
+            return Array.from(seen.values()).sort((a, b) => a.title.localeCompare(b.title));
+        }
+
+        // --- UI State & Rendering ---
         const gridEl = document.getElementById('destinations-grid');
         const dockTargetEl = document.getElementById('dock-target');
         const redirectBtn = document.getElementById('btn-redirect');
         const redirectBtnLabel = document.getElementById('btn-redirect-label');
         const instantChk = document.getElementById('instant-redirect-chk');
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('btn-clear-search');
+        const discoveryStatusEl = document.getElementById('discovery-status');
+        const discoveryDotEl = document.getElementById('discovery-dot');
+        const refreshBtn = document.getElementById('btn-refresh');
+        const scanFolderBtn = document.getElementById('btn-scan-folder');
+        const folderScanInput = document.getElementById('folder-scan-input');
 
+        let allPages = [];
         let selectedPageId = null;
 
         try {
@@ -1280,8 +1674,21 @@
             localStorage.setItem(INSTANT_KEY, instantChk.checked ? 'true' : 'false');
         });
 
+        function setDiscoveryStatus(text, isLoading = false) {
+            discoveryStatusEl.textContent = text;
+            discoveryDotEl.classList.toggle('loading', isLoading);
+        }
+
+        function renderSkeletons() {
+            gridEl.innerHTML = '';
+            for (let i = 0; i < 4; i++) {
+                const sk = document.createElement('div');
+                sk.className = 'dest-skeleton';
+                gridEl.appendChild(sk);
+            }
+        }
+
         function getTargetUrl(page) {
-            // Works seamlessly on Vercel clean URLs AND when previewing locally via file://
             return window.location.protocol === 'file:' ? page.file : page.path;
         }
 
@@ -1292,7 +1699,7 @@
 
         function selectPage(id) {
             selectedPageId = id;
-            const page = PAGES.find(p => p.id === id);
+            const page = allPages.find(p => p.id === id);
 
             document.querySelectorAll('.dest-card').forEach(card => {
                 const isSelected = card.dataset.pageId === id;
@@ -1304,56 +1711,242 @@
                 dockTargetEl.textContent = `${page.title} (${page.path})`;
                 redirectBtnLabel.textContent = `Go to ${page.title}`;
                 redirectBtn.disabled = false;
+            } else {
+                dockTargetEl.textContent = 'None selected';
+                redirectBtnLabel.textContent = 'Select a page';
+                redirectBtn.disabled = true;
             }
         }
 
-        PAGES.forEach((page) => {
-            const card = document.createElement('button');
-            card.type = 'button';
-            card.className = 'dest-card m3-ripple';
-            card.dataset.pageId = page.id;
-            card.setAttribute('role', 'radio');
-            card.setAttribute('aria-checked', 'false');
+        function renderGrid() {
+            const query = searchInput.value.trim().toLowerCase();
+            clearSearchBtn.classList.toggle('visible', query.length > 0);
 
-            card.innerHTML = `
-                <div class="dest-card-top">
-                    <span class="dest-icon-badge">
-                        <span class="material-symbols-rounded">${page.icon}</span>
-                    </span>
-                    <span class="dest-check-indicator">
-                        <span class="material-symbols-rounded">check</span>
-                    </span>
-                </div>
-                <div class="dest-info">
-                    <span class="dest-title">${page.title}</span>
-                    <span class="dest-desc">${page.desc}</span>
-                </div>
-                <span class="dest-path">${page.path}</span>
-            `;
+            const filtered = query
+                ? allPages.filter(p =>
+                    p.title.toLowerCase().includes(query) ||
+                    p.desc.toLowerCase().includes(query) ||
+                    p.path.toLowerCase().includes(query)
+                )
+                : allPages;
 
-            card.addEventListener('click', () => {
-                selectPage(page.id);
-                if (instantChk.checked) {
-                    setTimeout(() => redirectTo(page), 120);
+            gridEl.innerHTML = '';
+
+            if (!filtered.length) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state';
+                empty.innerHTML = `
+                    <span class="material-symbols-rounded">search_off</span>
+                    <div><strong>No matching pages found</strong></div>
+                    <div style="font-size: 0.88rem; margin-top: 4px;">Try another keyword or clear your filter.</div>
+                `;
+                gridEl.appendChild(empty);
+                return;
+            }
+
+            filtered.forEach((page, idx) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'dest-card m3-ripple';
+                if (page.id === selectedPageId) card.classList.add('selected');
+                card.style.animationDelay = `${Math.min(idx * 35, 240)}ms`;
+                card.dataset.pageId = page.id;
+                card.setAttribute('role', 'radio');
+                card.setAttribute('aria-checked', page.id === selectedPageId ? 'true' : 'false');
+
+                const top = document.createElement('div');
+                top.className = 'dest-card-top';
+
+                const badge = document.createElement('span');
+                badge.className = 'dest-icon-badge';
+                const iconEl = document.createElement('span');
+                iconEl.className = 'material-symbols-rounded';
+                iconEl.textContent = page.icon;
+                badge.appendChild(iconEl);
+
+                const checkWrap = document.createElement('span');
+                checkWrap.className = 'dest-check-indicator';
+                const checkIcon = document.createElement('span');
+                checkIcon.className = 'material-symbols-rounded';
+                checkIcon.textContent = 'check';
+                checkWrap.appendChild(checkIcon);
+
+                top.appendChild(badge);
+                top.appendChild(checkWrap);
+
+                const info = document.createElement('div');
+                info.className = 'dest-info';
+
+                const titleEl = document.createElement('span');
+                titleEl.className = 'dest-title';
+                titleEl.textContent = page.title;
+
+                const descEl = document.createElement('span');
+                descEl.className = 'dest-desc';
+                descEl.textContent = page.desc;
+
+                info.appendChild(titleEl);
+                info.appendChild(descEl);
+
+                const pathEl = document.createElement('span');
+                pathEl.className = 'dest-path';
+                pathEl.textContent = page.path;
+
+                card.appendChild(top);
+                card.appendChild(info);
+                card.appendChild(pathEl);
+
+                card.addEventListener('click', () => {
+                    selectPage(page.id);
+                    if (instantChk.checked) {
+                        setTimeout(() => redirectTo(page), 120);
+                    }
+                });
+
+                card.addEventListener('dblclick', () => {
+                    selectPage(page.id);
+                    redirectTo(page);
+                });
+
+                gridEl.appendChild(card);
+            });
+        }
+
+        async function discoverPages() {
+            setDiscoveryStatus('Detecting pages...', true);
+            renderSkeletons();
+
+            const isFileProtocol = window.location.protocol === 'file:';
+            scanFolderBtn.classList.toggle('visible', isFileProtocol);
+
+            let rawList = null;
+            let sourceLabel = 'Fallback';
+
+            if (!isFileProtocol) {
+                try {
+                    rawList = await tryFetchPagesJson('/pages.json');
+                    if (rawList) sourceLabel = 'pages.json';
+                } catch {}
+
+                if (!rawList) {
+                    try {
+                        rawList = await tryFetchPagesJson('/api/pages');
+                        if (rawList) sourceLabel = '/api/pages';
+                    } catch {}
                 }
-            });
 
-            card.addEventListener('dblclick', () => {
-                selectPage(page.id);
-                redirectTo(page);
-            });
+                if (!rawList) {
+                    try {
+                        rawList = await tryFetchSitemap();
+                        if (rawList) sourceLabel = 'sitemap.xml';
+                    } catch {}
+                }
 
-            gridEl.appendChild(card);
+                if (!rawList) {
+                    try {
+                        rawList = await tryFetchGitHubTree();
+                        if (rawList) sourceLabel = 'GitHub Repo';
+                    } catch {}
+                }
+            } else {
+                // On local file:// preview, check if user previously scanned their folder
+                try {
+                    const cached = localStorage.getItem(LOCAL_SCAN_CACHE_KEY);
+                    if (cached) {
+                        const parsed = JSON.parse(cached);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            rawList = parsed;
+                            sourceLabel = 'Local Scan';
+                        }
+                    }
+                } catch {}
+            }
+
+            if (!rawList) {
+                rawList = FALLBACK_FILES;
+                sourceLabel = isFileProtocol ? 'Preset (Scan Folder for all)' : 'Preset';
+                scanFolderBtn.classList.add('visible');
+            }
+
+            allPages = dedupeAndSortPages(rawList);
+            renderGrid();
+
+            // Enrich titles, descriptions & icons from live HTML if missing
+            if (!isFileProtocol && allPages.some(p => !p.hasCustomMeta)) {
+                setDiscoveryStatus(`Reading metadata for ${allPages.length} pages...`, true);
+                allPages = await enrichPagesFromHtml(allPages);
+                allPages.sort((a, b) => a.title.localeCompare(b.title));
+                renderGrid();
+            }
+
+            setDiscoveryStatus(`${allPages.length} pages · ${sourceLabel}`, false);
+
+            // Re-sync selected state if previously selected
+            if (selectedPageId) selectPage(selectedPageId);
+        }
+
+        // --- Local Folder Scanner (works offline / file:// without a server) ---
+        scanFolderBtn.addEventListener('click', () => {
+            folderScanInput.click();
+        });
+
+        folderScanInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            const htmlFiles = files.filter(f => /\.html?$/i.test(f.name));
+            if (!htmlFiles.length) return;
+
+            setDiscoveryStatus('Scanning folder...', true);
+
+            const discovered = [];
+            for (const file of htmlFiles) {
+                // Strip the top-level picked folder name from webkitRelativePath
+                const relParts = (file.webkitRelativePath || file.name).split('/');
+                const relPath = relParts.length > 1 ? relParts.slice(1).join('/') : file.name;
+                const base = normalizePageEntry(relPath);
+                if (!base) continue;
+
+                try {
+                    const text = await file.text();
+                    discovered.push(extractMetaFromHtml(text, base));
+                } catch {
+                    discovered.push(base);
+                }
+            }
+
+            allPages = dedupeAndSortPages(discovered);
+            try {
+                localStorage.setItem(LOCAL_SCAN_CACHE_KEY, JSON.stringify(allPages));
+            } catch {}
+
+            renderGrid();
+            setDiscoveryStatus(`${allPages.length} pages · Local Scan`, false);
+            folderScanInput.value = '';
+        });
+
+        // --- Events ---
+        searchInput.addEventListener('input', renderGrid);
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            renderGrid();
+            searchInput.focus();
+        });
+
+        refreshBtn.addEventListener('click', () => {
+            refreshBtn.classList.remove('spinning');
+            void refreshBtn.offsetWidth;
+            refreshBtn.classList.add('spinning');
+            discoverPages();
         });
 
         redirectBtn.addEventListener('click', () => {
-            const page = PAGES.find(p => p.id === selectedPageId);
+            const page = allPages.find(p => p.id === selectedPageId);
             redirectTo(page);
         });
 
         // Keyboard navigation (Arrow keys + Enter)
         gridEl.addEventListener('keydown', (e) => {
             const cards = Array.from(gridEl.querySelectorAll('.dest-card'));
+            if (!cards.length) return;
             const currentIdx = cards.findIndex(c => c.dataset.pageId === selectedPageId);
 
             if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -1368,9 +1961,12 @@
                 prev.focus();
             } else if (e.key === 'Enter' && selectedPageId) {
                 e.preventDefault();
-                redirectTo(PAGES.find(p => p.id === selectedPageId));
+                redirectTo(allPages.find(p => p.id === selectedPageId));
             }
         });
+
+        // Initial run
+        discoverPages();
     </script>
 </body>
 </html>
