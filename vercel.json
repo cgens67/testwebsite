@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "outputDirectory": ".",
-  "buildCommand": "node -e 'const fs=require(\"fs\"),path=require(\"path\");const skip=new Set([\"index.html\",\"404.html\",\"500.html\"]);const out=[];function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){if(e.name.startsWith(\".\")||e.name===\"node_modules\"||e.name===\"api\")continue;const full=path.join(d,e.name),rel=path.relative(\".\",full).replace(/\\\\/g,\"/\");if(e.isDirectory())walk(full);else if(/\\.html?$/i.test(e.name)&&!skip.has(rel.toLowerCase())){const h=fs.readFileSync(full,\"utf8\");const t=(h.match(/<title>([^<]*)<\\/title>/i)||[])[1]?.trim();const m=(h.match(/<meta[^>]+name=[\"\\x27]description[\"\\x27][^>]+content=[\"\\x27]([^\"\\x27]*)[\"\\x27]/i)||h.match(/<meta[^>]+content=[\"\\x27]([^\"\\x27]*)[\"\\x27][^>]+name=[\"\\x27]description[\"\\x27]/i)||[])[1]?.trim();const ic=(h.match(/<meta[^>]+name=[\"\\x27]page-icon[\"\\x27][^>]+content=[\"\\x27]([^\"\\x27]*)[\"\\x27]/i)||[])[1]?.trim();out.push({file:rel,title:t||undefined,desc:m||undefined,icon:ic||undefined});}}}walk(\".\");fs.writeFileSync(\"pages.json\",JSON.stringify(out,null,2));'",
+  "buildCommand": "node -e 'const f=require(\"fs\");f.writeFileSync(\"pages.json\",JSON.stringify(f.readdirSync(\".\",{recursive:true}).map(p=>p.replace(/\\\\/g,\"/\")).filter(p=>/\\.html?$/i.test(p)&&!/^(\\.|(node_modules|api)\\/|(index|404|500)\\.html?$)/i.test(p))))'",
   "rewrites": [
     {
       "source": "/api/proxy",
