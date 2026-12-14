@@ -7,8 +7,9 @@ const YOULY_SERVERS = [
   "https://lyricsplus-seven.vercel.app",
   "https://lyrics-plus-backend.vercel.app",
 ];
+const AVID_RAW_BASE = "https://raw.githubusercontent.com/cgens67/avidtune-lyrics/main";
 
-const APP_UA = "NimbleTuneLRCWeb/1.1 (https://vercel.app)";
+const APP_UA = "NimbleTuneLRCWeb/1.2 (https://vercel.app)";
 let cachedAppleToken = null;
 
 function sendJson(res, status, payload) {
@@ -78,13 +79,13 @@ module.exports = async function handler(req, res) {
     const durationSec = Math.max(0, parseInt(param("duration", "0"), 10) || 0);
     const provider = param("provider", "all").trim();
     const deezerId = param("deezerId").trim();
+    const videoId = param("videoId").trim();
     let isrc = param("isrc").trim();
 
     if (!cleanTitle) {
       return sendJson(res, 400, { error: "Missing 'title' query parameter" });
     }
 
-    // Resolve exact ISRC from Deezer track ID (helps BiniLyrics / lrc.red / LyricsPlus)
     if (!isrc && deezerId) {
       isrc = await resolveDeezerIsrc(deezerId);
     }
@@ -117,6 +118,13 @@ module.exports = async function handler(req, res) {
       tasks.push(
         wrapProvider("LyricsPlus", () =>
           fetchYouLyPlus(cleanTitle, cleanArtist, durationSec, cleanAlbum, isrc)
+        )
+      );
+    }
+    if (want("avidlyrics")) {
+      tasks.push(
+        wrapProvider("AvidLyrics", () =>
+          fetchAvidLyrics(cleanTitle, videoId)
         )
       );
     }
@@ -167,7 +175,7 @@ async function wrapProvider(name, fn) {
       found: false,
       quality: 0,
       lrc: "",
-      error: err?.message || "Failed",
+      error: err && err.message ? err.message : "Failed",
     };
   }
 }
@@ -182,7 +190,7 @@ function getQuality(lrc) {
   return hasLine ? 2 : 1;
 }
 
-/* ==================== ARTIST & DISCOGRAPHY SEARCH (DEEZER + ITUNES FALLBACK) ==================== */
+/* ==================== ARTIST & DISCOGRAPHY SEARCH ==================== */
 
 function normText(s) {
   return String(s || "")
@@ -221,7 +229,6 @@ async function searchArtists(q) {
     }
   } catch {}
 
-  // Fallback to iTunes
   const ir = await fetchWithTimeout(
     `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=musicArtist&limit=8`
   );
@@ -341,10 +348,76 @@ async function resolveDeezerIsrc(deezerId) {
   }
 }
 
-/* ==================== 1. BINILYRICS / LRC.RED ==================== */
+/* ==================== 1. AVIDLYRICS ==================== */
+
+function toAvidCleanedTitle(title) {
+  return String(title || "")
+    .replace(/\s*\([^)]*\)|\s*\[[^\]]*\]/g, "")
+    .trim();
+}
+
+function toAvidUnderscore(title) {
+  return toAvidCleanedTitle(title)
+    .toLowerCase()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9\u00c0-\u024f\u3040-\u30ff\u4e00-\u9faf\uac00-\ud7af]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function toAvidNoSpaces(title) {
+  return toAvidCleanedTitle(title)
+    .toLowerCase()
+    .replace(/[^a-z0-9\u00c0-\u024f\u3040-\u30ff\u4e00-\u9faf\uac00-\ud7af]+/g, "");
+}
+
+function toAvidRawUnderscore(title) {
+  return String(title || "")
+    .trim()
+    .replace(/\s+/g, "_");
+}
+
+async function fetchAvidLyrics(title, videoId) {
+  const candidates = [];
+  if (videoId) candidates.push(`lyrics/${encodeURIComponent(videoId)}.lrc`);
+
+  const u1 = toAvidUnderscore(title);
+  const u2 = toAvidNoSpaces(title);
+  const u3 = toAvidRawUnderscore(title);
+
+  if (u1) candidates.push(`lyrics/sorted/${encodeURIComponent(u1)}.lrc`);
+  if (u2 && u2 !== u1) candidates.push(`lyrics/sorted/${encodeURIComponent(u2)}.lrc`);
+  if (u3) candidates.push(`lyrics/sorted/${encodeURIComponent(u3)}.lrc`);
+
+  const uniquePaths = [...new Set(candidates)];
+  const ts = Date.now();
+
+  const results = await Promise.all(
+    uniquePaths.map(async (path) => {
+      try {
+        const r = await fetchWithTimeout(`${AVID_RAW_BASE}/${path}?t=${ts}`, {}, 4000);
+        if (!r.ok) return null;
+        const text = (await r.text()).trim();
+        return text ? { path, text } : null;
+      } catch {
+        return null;
+      }
+    })
+  );
+
+  const hit = results.find(Boolean);
+  if (!hit) return "";
+  return {
+    lrc: hit.text,
+    attribution: {
+      text: `AvidLyrics (${hit.path})`,
+      url: `https://github.com/cgens67/avidtune-lyrics/blob/main/${hit.path}`,
+    },
+  };
+}
+
+/* ==================== 2. BINILYRICS / LRC.RED ==================== */
 
 async function fetchBiniLyrics(title, artist, durationSec, album, isrc) {
-  // 1) Direct ISRC lookup on lrc.red if ISRC is known
   if (isrc) {
     try {
       const r = await fetchWithTimeout(
@@ -364,7 +437,6 @@ async function fetchBiniLyrics(title, artist, durationSec, album, isrc) {
     } catch {}
   }
 
-  // 2) Metadata / ISRC lookup on lyrics-api.binimum.org
   const u = new URL("https://lyrics-api.binimum.org/");
   if (isrc) {
     u.searchParams.set("isrc", isrc);
@@ -397,7 +469,7 @@ async function fetchBiniLyrics(title, artist, durationSec, album, isrc) {
   return "";
 }
 
-/* ==================== 2. UNISON ==================== */
+/* ==================== 3. UNISON ==================== */
 
 async function fetchUnison(title, artist, durationSec, album) {
   const headers = { "User-Agent": APP_UA };
@@ -425,7 +497,6 @@ async function fetchUnison(title, artist, durationSec, album) {
     };
   };
 
-  // Attempt 1: Full metadata
   const attempts = [
     { song: title, artist, album, duration: durationSec > 0 ? String(durationSec) : "" },
     { song: title, artist },
@@ -446,7 +517,6 @@ async function fetchUnison(title, artist, durationSec, album) {
     }
   }
 
-  // Attempt 2: /lyrics/search fallback
   const searchUrl = new URL("https://unison.betterlyrics.org/lyrics/search");
   searchUrl.searchParams.set("q", artist ? `${title} ${artist}` : title);
   const sr = await fetchWithTimeout(searchUrl.toString(), { headers }, 4500);
@@ -481,7 +551,7 @@ async function fetchUnison(title, artist, durationSec, album) {
   return "";
 }
 
-/* ==================== 3. PAXSENIX ==================== */
+/* ==================== 4. PAXSENIX ==================== */
 
 async function getAppleToken(forceRefresh = false) {
   if (cachedAppleToken && !forceRefresh) return cachedAppleToken;
@@ -679,7 +749,7 @@ async function fetchPaxsenix(title, artist, durationSec, album) {
   return best;
 }
 
-/* ==================== 4. YOULYPLUS (LYRICSPLUS) ==================== */
+/* ==================== 5. YOULYPLUS (LYRICSPLUS) ==================== */
 
 async function fetchYouLyPlus(title, artist, durationSec, album, isrc) {
   const attempts = YOULY_SERVERS.map(async (base) => {
@@ -725,7 +795,7 @@ async function fetchYouLyPlus(title, artist, durationSec, album, isrc) {
   return Promise.any(attempts);
 }
 
-/* ==================== 5. LRCLIB ==================== */
+/* ==================== 6. LRCLIB ==================== */
 
 async function fetchLrcLib(title, artist, durationSec, album) {
   const headers = { "User-Agent": APP_UA };
@@ -758,7 +828,7 @@ async function fetchLrcLib(title, artist, durationSec, album) {
   return plainMatch ? plainMatch.plainLyrics : "";
 }
 
-/* ==================== 6. KUGOU ==================== */
+/* ==================== 7. KUGOU ==================== */
 
 async function fetchKugou(title, artist, durationSec) {
   const keyword = artist ? `${artist} - ${title}` : title;
