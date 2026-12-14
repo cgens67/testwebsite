@@ -2,153 +2,762 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Multi-Source LRC Downloader</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LyricVault — Auto LRC Downloader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f1117;
-      --card: #181b24;
-      --border: #2a2f3d;
-      --text: #eef1f7;
-      --muted: #98a2b3;
-      --accent: #6c8cff;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --err: #f87171;
+      /* Material Design 3 Expressive Light Tonal Palette */
+      --md-primary: #5243c2;
+      --md-on-primary: #ffffff;
+      --md-primary-container: #e3dfff;
+      --md-on-primary-container: #140066;
+
+      --md-secondary: #625b71;
+      --md-secondary-container: #e8def8;
+      --md-on-secondary-container: #1e192b;
+
+      --md-tertiary: #006b5f;
+      --md-tertiary-container: #9ef2e4;
+      --md-on-tertiary-container: #00201c;
+
+      --md-warn-container: #ffdf9e;
+      --md-on-warn-container: #261a00;
+
+      --md-error: #ba1a1a;
+      --md-error-container: #ffdad6;
+      --md-on-error-container: #410002;
+
+      --md-surface: #fbf8ff;
+      --md-surface-container-low: #f4f0fa;
+      --md-surface-container: #eee9f6;
+      --md-surface-container-high: #e7e1f0;
+      --md-surface-container-lowest: #ffffff;
+
+      --md-on-surface: #1b1b22;
+      --md-on-surface-variant: #47464f;
+      --md-outline: #787680;
+      --md-outline-variant: #c8c5d0;
+
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --standard: cubic-bezier(0.2, 0, 0, 1);
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 24px 16px;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
     }
-    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 20px; }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    p.sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+
+    /* Top Expressive Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(251, 248, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(200, 197, 208, 0.45);
+      padding: 12px 16px;
     }
-    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
-    input, select, textarea {
-      width: 100%;
-      background: #10131a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
+
+    .top-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    textarea { min-height: 120px; font-family: ui-monospace, monospace; resize: vertical; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-    button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      transform: rotate(-4deg);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--md-on-surface-variant);
       font-weight: 600;
+    }
+
+    /* MD3 Segmented Switch */
+    .segmented {
+      display: inline-flex;
+      background: var(--md-surface-container-high);
+      padding: 4px;
+      border-radius: 9999px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--md-on-surface-variant);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 16px;
+      border-radius: 9999px;
       cursor: pointer;
+      transition: all 0.25s var(--standard);
     }
-    button.secondary { background: #262b38; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .result-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 12px;
-      background: #12151d;
+
+    .seg-btn.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      box-shadow: 0 2px 8px rgba(82, 67, 194, 0.25);
     }
-    .result-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #262b38; }
-    .q3 { color: var(--ok); }
-    .q2 { color: var(--warn); }
-    .q1 { color: var(--muted); }
-    pre {
-      margin: 10px 0 0;
-      max-height: 220px;
-      overflow: auto;
-      background: #0b0d12;
-      padding: 10px;
-      border-radius: 8px;
+
+    /* Main Container */
+    .main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: grid;
+      gap: 18px;
+    }
+
+    /* Expressive Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, var(--md-primary-container) 0%, #f1ecff 55%, #dff8f3 100%);
+      border-radius: 28px;
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+      box-shadow: 0 4px 20px rgba(82, 67, 194, 0.08);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--md-on-primary-container);
+    }
+
+    .hero-sub {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--md-on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* MD3 Search Bar */
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--md-surface-container-lowest);
+      border-radius: 9999px;
+      padding: 6px 6px 6px 18px;
+      box-shadow: 0 2px 10px rgba(27, 27, 34, 0.07);
+      border: 1px solid rgba(200, 197, 208, 0.5);
+    }
+
+    .search-pill input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--md-on-surface);
+    }
+
+    .search-pill input::placeholder {
+      color: var(--md-outline);
+      font-weight: 500;
+    }
+
+    .pill-btn {
+      border: none;
+      border-radius: 9999px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring), background 0.2s;
+      white-space: nowrap;
+    }
+
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .pill-btn.tonal {
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      padding: 10px 16px;
+      font-size: 0.84rem;
+    }
+
+    .pill-btn.tertiary {
+      background: var(--md-tertiary);
+      color: #ffffff;
+    }
+
+    /* Expressive Provider Chips */
+    .chip-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chip-strip::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container-lowest);
+      color: var(--md-on-surface-variant);
+      border-radius: 14px;
+      padding: 7px 14px;
+      font-family: inherit;
       font-size: 0.8rem;
-      white-space: pre-wrap;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--standard);
     }
-    .queue-row {
+
+    .chip.selected {
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      border-color: transparent;
+      border-radius: 9999px;
+    }
+
+    /* Artist Picker Strip */
+    .artist-grid {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+      scroll-snap-type: x mandatory;
+    }
+
+    .artist-card {
+      flex: 0 0 auto;
+      width: 132px;
+      scroll-snap-align: start;
+      background: var(--md-surface-container-lowest);
+      border: 2px solid transparent;
+      border-radius: 22px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: transform 0.22s var(--spring), border-color 0.2s, background 0.2s;
+    }
+
+    .artist-card:active { transform: scale(0.96); }
+    .artist-card.active {
+      border-color: var(--md-primary);
+      background: var(--md-primary-container);
+    }
+
+    .artist-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px;
+      object-fit: cover;
+      background: var(--md-surface-container-high);
+      margin: 0 auto 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--md-primary);
+    }
+
+    .artist-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .artist-meta {
+      font-size: 0.72rem;
+      color: var(--md-on-surface-variant);
+      margin-top: 2px;
+    }
+
+    /* Surface Card */
+    .surface-card {
+      background: var(--md-surface-container-lowest);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 2px 12px rgba(27, 27, 34, 0.04);
+      border: 1px solid rgba(200, 197, 208, 0.35);
+    }
+
+    .toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
       gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 8px;
+      background: var(--md-surface-container-high);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin: 10px 0 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--md-primary), var(--md-tertiary));
+      border-radius: 9999px;
+      transition: width 0.3s var(--standard);
+    }
+
+    /* Track Rows */
+    .track-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .track-row {
+      display: grid;
+      grid-template-columns: auto 48px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--md-surface-container-low);
+      border-radius: 18px;
+      transition: background 0.2s;
+    }
+
+    .track-row.done { background: #edf9f6; }
+    .track-row.working { background: #efebff; }
+
+    .track-check {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--md-primary);
+      cursor: pointer;
+    }
+
+    .track-cover {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--md-surface-container-high);
+    }
+
+    .track-info { min-width: 0; }
+    .track-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-sub {
+      font-size: 0.78rem;
+      color: var(--md-on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .track-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .b-word { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
+    .b-line { background: var(--md-warn-container); color: var(--md-on-warn-container); }
+    .b-plain { background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+    .b-miss { background: var(--md-error-container); color: var(--md-on-error-container); }
+
+    .mini-btn {
+      border: none;
+      background: var(--md-surface-container-lowest);
+      color: var(--md-primary);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 9999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .mini-btn.primary {
+      background: var(--md-primary);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Single Track Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .md-field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--md-on-surface-variant);
+      margin: 0 0 4px 4px;
+    }
+
+    .md-field input, .md-field select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--md-outline-variant);
+      background: var(--md-surface-container-lowest);
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--md-on-surface);
+      outline: none;
+    }
+
+    .md-field input:focus { border-color: var(--md-primary); border-width: 2px; padding: 11px 13px; }
+
+    /* Sticky Bottom Expressive Action Dock (Mobile-Friendly) */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(251, 248, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(200, 197, 208, 0.5);
+      display: none;
+    }
+    .bottom-dock.visible { display: block; }
+
+    .dock-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Modal Bottom Sheet (Mobile) / Dialog (Desktop) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(27, 27, 34, 0.42);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 85dvh;
+      background: var(--md-surface-container-lowest);
+      border-radius: 28px 28px 0 0;
+      padding: 14px 18px calc(20px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.14);
+      animation: slideUp 0.25s var(--standard);
+    }
+
+    @media (min-width: 700px) {
+      .sheet-backdrop { align-items: center; padding: 20px; }
+      .sheet { border-radius: 28px; max-height: 80dvh; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(32px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--md-outline-variant);
+      margin: 0 auto 2px;
+    }
+
+    pre.lrc-preview {
+      margin: 0;
+      flex: 1;
+      overflow: auto;
+      background: var(--md-surface-container-low);
+      border-radius: 18px;
+      padding: 14px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: var(--md-on-surface);
+    }
+
+    @media (max-width: 600px) {
+      .track-row {
+        grid-template-columns: auto 42px 1fr;
+      }
+      .track-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        padding-left: 32px;
+      }
+      .pill-btn { padding: 11px 15px; font-size: 0.85rem; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div>
-      <h1>Multi-Source LRC Downloader</h1>
-      <p class="sub">Fetches synced &amp; word-timed lyrics on-demand from Paxsenix, LyricsPlus, LRCLIB, and KuGou.</p>
+  <header class="top-bar">
+    <div class="top-inner">
+      <div class="brand">
+        <div class="brand-badge">♪</div>
+        <div>
+          <h1>LyricVault</h1>
+          <span>BiniLyrics · Unison · Paxsenix · LyricsPlus · LRCLIB · KuGou</span>
+        </div>
+      </div>
+      <div class="segmented" role="tablist">
+        <button class="seg-btn active" id="tab-artist" type="button">Auto Artist</button>
+        <button class="seg-btn" id="tab-single" type="button">Single Song</button>
+      </div>
     </div>
+  </header>
 
-    <div class="card">
-      <h2 style="margin-top:0;font-size:1.1rem;">Single Track Search</h2>
-      <div class="grid">
+  <main class="main">
+    <!-- ==================== MODE 1: AUTO ARTIST ==================== -->
+    <section id="view-artist" style="display:grid;gap:16px;">
+      <div class="hero-card">
         <div>
-          <label>Title *</label>
-          <input id="s-title" placeholder="e.g. Blinding Lights" />
+          <h2 class="hero-title">Search an artist, auto-grab their lyrics</h2>
+          <p class="hero-sub">Loads only that artist's catalog, resolves ISRCs automatically, and exports everything as a single ZIP or individual <code>.lrc</code> files.</p>
+        </div>
+        <div class="search-pill">
+          <input id="a-query" type="search" placeholder="Type artist name (e.g. YOASOBI, The Weeknd)..." enterkeyhint="search" />
+          <button class="pill-btn" id="a-search-btn" type="button">Find Artist</button>
         </div>
         <div>
-          <label>Artist</label>
-          <input id="s-artist" placeholder="e.g. The Weeknd" />
-        </div>
-        <div>
-          <label>Duration (sec or mm:ss)</label>
-          <input id="s-duration" placeholder="e.g. 200 or 3:20" />
-        </div>
-        <div>
-          <label>Provider</label>
-          <select id="s-provider">
-            <option value="all">All Providers</option>
-            <option value="paxsenix">Paxsenix (Apple Music)</option>
-            <option value="youlyplus">LyricsPlus (YouLyPlus)</option>
-            <option value="lrclib">LRCLIB</option>
-            <option value="kugou">KuGou</option>
-          </select>
+          <div style="font-size:0.74rem;font-weight:700;color:var(--md-on-surface-variant);margin-bottom:6px;">Provider Mode</div>
+          <div class="chip-strip" id="provider-chips">
+            <button class="chip selected" data-provider="all">All 6 Providers (Best Quality)</button>
+            <button class="chip" data-provider="binilyrics">BiniLyrics / lrc.red</button>
+            <button class="chip" data-provider="unison">Unison</button>
+            <button class="chip" data-provider="paxsenix">Paxsenix</button>
+            <button class="chip" data-provider="youlyplus">LyricsPlus</button>
+            <button class="chip" data-provider="lrclib">LRCLIB</button>
+            <button class="chip" data-provider="kugou">KuGou</button>
+          </div>
         </div>
       </div>
-      <div class="row">
-        <button id="s-btn">Search Lyrics</button>
+
+      <!-- Matching Artists Strip -->
+      <div id="artist-picker-wrap" style="display:none;">
+        <div class="toolbar" style="margin-bottom:6px;">
+          <strong style="font-size:0.9rem;">Select Artist</strong>
+          <span id="artist-hint" style="font-size:0.78rem;color:var(--md-on-surface-variant);"></span>
+        </div>
+        <div class="artist-grid" id="artist-grid"></div>
       </div>
-      <div id="s-results"></div>
+
+      <!-- Album Filter Chips -->
+      <div id="album-strip-wrap" style="display:none;">
+        <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;color:var(--md-on-surface-variant);">Filter by Release / Album</div>
+        <div class="chip-strip" id="album-chips"></div>
+      </div>
+
+      <!-- Artist Tracks Card -->
+      <div class="surface-card" id="tracks-card" style="display:none;">
+        <div class="toolbar">
+          <div>
+            <strong id="tracks-heading" style="font-size:1rem;">Tracks</strong>
+            <div id="tracks-status" style="font-size:0.78rem;color:var(--md-on-surface-variant);margin-top:2px;"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.8rem;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="toggle-all-tracks" checked style="accent-color:var(--md-primary);width:16px;height:16px;" />
+              Select All
+            </label>
+            <select id="filename-fmt" style="padding:7px 10px;border-radius:9999px;border:1px solid var(--md-outline-variant);font-family:inherit;font-size:0.78rem;font-weight:700;background:#fff;">
+              <option value="artist-title">Artist - Title.lrc</option>
+              <option value="title">Title.lrc</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="progress-track" id="batch-progress-wrap" style="display:none;">
+          <div class="progress-fill" id="batch-progress"></div>
+        </div>
+
+        <div class="track-list" id="track-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 2: SINGLE SONG ==================== -->
+    <section id="view-single" style="display:none;gap:16px;">
+      <div class="surface-card" style="border-radius:28px;">
+        <h2 style="margin:0 0 12px;font-size:1.15rem;font-weight:800;">Single Song Lookup</h2>
+        <div class="form-grid">
+          <div class="md-field">
+            <label>Song Title *</label>
+            <input id="s-title" placeholder="e.g. Idol" />
+          </div>
+          <div class="md-field">
+            <label>Artist</label>
+            <input id="s-artist" placeholder="e.g. YOASOBI" />
+          </div>
+          <div class="md-field">
+            <label>Duration (sec or mm:ss)</label>
+            <input id="s-duration" placeholder="e.g. 213 or 3:33" />
+          </div>
+          <div class="md-field">
+            <label>ISRC (optional)</label>
+            <input id="s-isrc" placeholder="e.g. JPU902300791" />
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button class="pill-btn" id="s-search-btn" type="button">Search All 6 Providers</button>
+        </div>
+      </div>
+      <div id="s-results" style="display:grid;gap:10px;"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Mobile-Friendly Action Bar -->
+  <div class="bottom-dock" id="bottom-dock">
+    <div class="dock-inner">
+      <div style="font-size:0.82rem;font-weight:700;" id="dock-summary">0 selected</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="pill-btn tonal" id="btn-stop-auto" type="button" style="display:none;">Stop</button>
+        <button class="pill-btn" id="btn-auto-fetch" type="button">Auto-Fetch Selected</button>
+        <button class="pill-btn tertiary" id="btn-dl-zip" type="button" disabled>Download ZIP (0)</button>
+      </div>
     </div>
+  </div>
 
-    <div class="card">
-      <h2 style="margin-top:0;font-size:1.1rem;">Batch Queue (One-by-One)</h2>
-      <p class="sub" style="margin-bottom:10px;">
-        One track per line (<code>Artist - Title</code> or <code>Title | Artist | DurationSec</code>), or select local audio files to load their filenames.
-      </p>
-      <textarea id="b-input" placeholder="The Weeknd - Blinding Lights&#10;Daft Punk - Instant Crush&#10;Bohemian Rhapsody | Queen | 354"></textarea>
-      <div class="row">
-        <label style="margin:0;">
-          <input id="b-files" type="file" multiple accept="audio/*" style="display:none;" />
-          <button type="button" class="secondary" onclick="document.getElementById('b-files').click()">Load Audio Filenames</button>
-        </label>
-        <button id="b-start">Fetch One-by-One</button>
-        <button id="b-stop" class="secondary" disabled>Stop</button>
-        <button id="b-dl-all" class="secondary" disabled>Download All Found (.lrc)</button>
+  <!-- Preview & Attribution Bottom Sheet -->
+  <div class="sheet-backdrop" id="sheet-backdrop">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div style="min-width:0;">
+          <strong id="sheet-title" style="font-size:1.05rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></strong>
+          <span id="sheet-sub" style="font-size:0.8rem;color:var(--md-on-surface-variant);"></span>
+        </div>
+        <button class="mini-btn" id="sheet-close" type="button">Close</button>
       </div>
-      <div id="b-list" style="margin-top:12px;"></div>
+      <div class="chip-strip" id="sheet-providers"></div>
+      <div id="sheet-attr" style="font-size:0.76rem;color:var(--md-on-surface-variant);"></div>
+      <pre class="lrc-preview" id="sheet-pre"></pre>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="pill-btn tonal" id="sheet-copy" type="button">Copy</button>
+        <button class="pill-btn" id="sheet-dl" type="button">Download .lrc</button>
+      </div>
     </div>
   </div>
 
   <script>
+    /* ================= STATE ================= */
+    let selectedProvider = "all";
+    let currentArtist = null;
+    let tracks = [];
+    let stopAutoFlag = false;
+    let isRunning = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    /* ================= TABS & PROVIDER CHIPS ================= */
+    $("tab-artist").addEventListener("click", () => {
+      $("tab-artist").classList.add("active");
+      $("tab-single").classList.remove("active");
+      $("view-artist").style.display = "grid";
+      $("view-single").style.display = "none";
+      if (tracks.length) $("bottom-dock").classList.add("visible");
+    });
+
+    $("tab-single").addEventListener("click", () => {
+      $("tab-single").classList.add("active");
+      $("tab-artist").classList.remove("active");
+      $("view-single").style.display = "grid";
+      $("view-artist").style.display = "none";
+      $("bottom-dock").classList.remove("visible");
+    });
+
+    $("provider-chips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      $("provider-chips").querySelectorAll(".chip").forEach((c) => c.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedProvider = btn.dataset.provider;
+    });
+
+    /* ================= HELPERS ================= */
     function parseDuration(val) {
       const v = String(val || "").trim();
       if (!v) return 0;
@@ -159,146 +768,526 @@
       return parseInt(v, 10) || 0;
     }
 
-    function qualityLabel(q) {
-      if (q === 3) return { text: "Word-Synced", cls: "q3" };
-      if (q === 2) return { text: "Line-Synced", cls: "q2" };
-      if (q === 1) return { text: "Plain Text", cls: "q1" };
-      return { text: "Not Found", cls: "" };
+    function fmtDur(sec) {
+      if (!sec) return "";
+      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
     }
 
-    function downloadLrc(filename, content) {
-      const safe = filename.replace(/[\\/:*?"<>|]/g, "_").trim() || "lyrics";
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    function safeFileName(name) {
+      return String(name || "lyrics").replace(/[\\/:*?"<>|]/g, "_").trim() || "lyrics";
+    }
+
+    function buildFileName(track) {
+      const fmt = $("filename-fmt").value;
+      const base = fmt === "artist-title" && track.artist
+        ? `${track.artist} - ${track.title}`
+        : track.title;
+      return safeFileName(base) + ".lrc";
+    }
+
+    function qualityBadge(q, providerName) {
+      if (q === 3) return `<span class="badge b-word">${providerName} · Word</span>`;
+      if (q === 2) return `<span class="badge b-line">${providerName} · Line</span>`;
+      if (q === 1) return `<span class="badge b-plain">${providerName} · Plain</span>`;
+      return `<span class="badge b-miss">Not found</span>`;
+    }
+
+    function downloadBlob(filename, blob) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = safe.endsWith(".lrc") ? safe : `${safe}.lrc`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    async function queryApi({ title, artist, duration, provider = "all" }) {
-      const p = new URLSearchParams({ title, artist: artist || "", duration: String(duration || 0), provider });
-      const res = await fetch(`/api/lyrics?${p.toString()}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
+    function downloadLrc(filename, content) {
+      downloadBlob(filename, new Blob([content], { type: "text/plain;charset=utf-8" }));
     }
 
-    document.getElementById("s-btn").addEventListener("click", async () => {
-      const title = document.getElementById("s-title").value.trim();
-      const artist = document.getElementById("s-artist").value.trim();
-      const duration = parseDuration(document.getElementById("s-duration").value);
-      const provider = document.getElementById("s-provider").value;
-      const box = document.getElementById("s-results");
-      if (!title) return alert("Please enter a song title.");
+    /* ================= ZERO-DEPENDENCY PURE JS ZIP BUILDER ================= */
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
 
-      const btn = document.getElementById("s-btn");
-      btn.disabled = true;
-      box.innerHTML = "<p class='sub' style='margin-top:12px;'>Fetching...</p>";
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
 
+    function buildZipBlob(files) {
+      const enc = new TextEncoder();
+      const parts = [];
+      const central = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const dataBytes = enc.encode(f.content);
+        const crc = crc32(dataBytes);
+
+        const lfh = new ArrayBuffer(30 + nameBytes.length);
+        const dv = new DataView(lfh);
+        dv.setUint32(0, 0x04034b50, true);
+        dv.setUint16(4, 20, true);
+        dv.setUint16(6, 0x0800, true); // UTF-8
+        dv.setUint16(8, 0, true);      // Store
+        dv.setUint16(10, 0, true);
+        dv.setUint16(12, 0, true);
+        dv.setUint32(14, crc, true);
+        dv.setUint32(18, dataBytes.length, true);
+        dv.setUint32(22, dataBytes.length, true);
+        dv.setUint16(26, nameBytes.length, true);
+        dv.setUint16(28, 0, true);
+        new Uint8Array(lfh, 30).set(nameBytes);
+
+        parts.push(new Uint8Array(lfh), dataBytes);
+
+        const cd = new ArrayBuffer(46 + nameBytes.length);
+        const cdv = new DataView(cd);
+        cdv.setUint32(0, 0x02014b50, true);
+        cdv.setUint16(4, 20, true);
+        cdv.setUint16(6, 20, true);
+        cdv.setUint16(8, 0x0800, true);
+        cdv.setUint16(10, 0, true);
+        cdv.setUint16(12, 0, true);
+        cdv.setUint16(14, 0, true);
+        cdv.setUint32(16, crc, true);
+        cdv.setUint32(20, dataBytes.length, true);
+        cdv.setUint32(24, dataBytes.length, true);
+        cdv.setUint16(28, nameBytes.length, true);
+        cdv.setUint16(30, 0, true);
+        cdv.setUint16(32, 0, true);
+        cdv.setUint16(34, 0, true);
+        cdv.setUint16(36, 0, true);
+        cdv.setUint32(38, 0, true);
+        cdv.setUint32(42, offset, true);
+        new Uint8Array(cd, 46).set(nameBytes);
+        central.push(new Uint8Array(cd));
+
+        offset += 30 + nameBytes.length + dataBytes.length;
+      }
+
+      const cdSize = central.reduce((s, b) => s + b.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...parts, ...central, new Uint8Array(eocd)], { type: "application/zip" });
+    }
+
+    /* ================= ARTIST SEARCH & CATALOG ================= */
+    $("a-query").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("a-search-btn").click();
+    });
+
+    $("a-search-btn").addEventListener("click", async () => {
+      const q = $("a-query").value.trim();
+      if (!q) return;
+
+      $("a-search-btn").disabled = true;
+      $("a-search-btn").textContent = "Searching...";
       try {
-        const data = await queryApi({ title, artist, duration, provider });
-        box.innerHTML = "";
-        data.results.forEach((r) => {
-          const ql = qualityLabel(r.quality);
-          const div = document.createElement("div");
-          div.className = "result-item";
-          div.innerHTML = `
-            <div class="result-head">
-              <div><strong>${r.provider}</strong> <span class="badge ${ql.cls}">${ql.text}</span></div>
-              ${r.found ? `<button class="dl-btn">Download .lrc</button>` : `<span style="color:var(--muted);font-size:0.85rem;">${r.error || "No match"}</span>`}
-            </div>
-            ${r.found ? `<pre></pre>` : ""}
-          `;
-          if (r.found) {
-            div.querySelector("pre").textContent = r.lrc;
-            const fname = artist ? `${artist} - ${title}` : title;
-            div.querySelector(".dl-btn").addEventListener("click", () => downloadLrc(fname, r.lrc));
-          }
-          box.appendChild(div);
-        });
+        const r = await fetch(`/api/lyrics?mode=artistSearch&q=${encodeURIComponent(q)}`);
+        const data = await r.json();
+        const artists = data.artists || [];
+        renderArtists(artists);
+        if (artists.length) {
+          await selectArtist(artists[0]);
+        }
       } catch (e) {
-        box.innerHTML = `<p style="color:var(--err);">Error: ${e.message}</p>`;
+        alert("Artist search failed: " + e.message);
       } finally {
-        btn.disabled = false;
+        $("a-search-btn").disabled = false;
+        $("a-search-btn").textContent = "Find Artist";
       }
     });
 
-    document.getElementById("b-files").addEventListener("change", (e) => {
-      const lines = Array.from(e.target.files).map((f) => f.name.replace(/\.[^.]+$/, ""));
-      const ta = document.getElementById("b-input");
-      ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + lines.join("\n");
-    });
-
-    let stopFlag = false;
-    const foundBatch = [];
-
-    function parseLine(line) {
-      if (line.includes("|")) {
-        const [t, a = "", d = "0"] = line.split("|").map((x) => x.trim());
-        return { title: t, artist: a, duration: parseDuration(d) };
+    function renderArtists(artists) {
+      const wrap = $("artist-picker-wrap");
+      const grid = $("artist-grid");
+      grid.innerHTML = "";
+      if (!artists.length) {
+        wrap.style.display = "none";
+        alert("No artist found.");
+        return;
       }
-      if (line.includes(" - ")) {
-        const idx = line.indexOf(" - ");
-        return { artist: line.slice(0, idx).trim(), title: line.slice(idx + 3).trim(), duration: 0 };
-      }
-      return { title: line.trim(), artist: "", duration: 0 };
+      wrap.style.display = "block";
+      $("artist-hint").textContent = `${artists.length} matches`;
+
+      artists.forEach((a) => {
+        const card = document.createElement("div");
+        card.className = "artist-card";
+        card.dataset.id = a.id;
+        card.innerHTML = `
+          ${a.picture
+            ? `<img class="artist-avatar" src="${a.picture}" alt="" />`
+            : `<div class="artist-avatar">${(a.name || "?")[0].toUpperCase()}</div>`}
+          <div class="artist-name"></div>
+          <div class="artist-meta">${a.albums ? `${a.albums} releases` : a.source}</div>
+        `;
+        card.querySelector(".artist-name").textContent = a.name;
+        card.addEventListener("click", () => selectArtist(a));
+        grid.appendChild(card);
+      });
     }
 
-    document.getElementById("b-stop").addEventListener("click", () => { stopFlag = true; });
+    async function selectArtist(artist) {
+      currentArtist = artist;
+      $("artist-grid").querySelectorAll(".artist-card").forEach((c) => {
+        c.classList.toggle("active", c.dataset.id === artist.id);
+      });
 
-    document.getElementById("b-dl-all").addEventListener("click", async () => {
-      for (const item of foundBatch) {
-        downloadLrc(item.filename, item.lrc);
-        await new Promise((r) => setTimeout(r, 250));
+      $("tracks-card").style.display = "block";
+      $("tracks-heading").textContent = `${artist.name} — Loading songs...`;
+      $("track-list").innerHTML = "";
+
+      const u = new URLSearchParams({
+        mode: "artistTracks",
+        artistId: artist.id,
+        artistName: artist.name,
+        source: artist.source || "deezer",
+      });
+      const r = await fetch(`/api/lyrics?${u.toString()}`);
+      const data = await r.json();
+
+      renderAlbumChips(data.albums || [], artist);
+      loadTracksIntoList(data.tracks || [], `${artist.name} · Top Songs`);
+    }
+
+    function renderAlbumChips(albums, artist) {
+      const wrap = $("album-strip-wrap");
+      const strip = $("album-chips");
+      strip.innerHTML = "";
+      if (!albums.length) {
+        wrap.style.display = "none";
+        return;
       }
-    });
+      wrap.style.display = "block";
 
-    document.getElementById("b-start").addEventListener("click", async () => {
-      const lines = document.getElementById("b-input").value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      if (!lines.length) return alert("Add at least one track.");
+      const topChip = document.createElement("button");
+      topChip.className = "chip selected";
+      topChip.textContent = "Top Songs (Auto)";
+      topChip.addEventListener("click", () => selectArtist(artist));
+      strip.appendChild(topChip);
 
-      stopFlag = false;
-      foundBatch.length = 0;
-      const listEl = document.getElementById("b-list");
-      listEl.innerHTML = "";
-      document.getElementById("b-start").disabled = true;
-      document.getElementById("b-stop").disabled = false;
-      document.getElementById("b-dl-all").disabled = true;
+      albums.forEach((alb) => {
+        const ch = document.createElement("button");
+        ch.className = "chip";
+        ch.textContent = alb.title;
+        ch.addEventListener("click", async () => {
+          strip.querySelectorAll(".chip").forEach((c) => c.classList.remove("selected"));
+          ch.classList.add("selected");
+          $("tracks-heading").textContent = `${alb.title} — Loading...`;
+          const u = new URLSearchParams({
+            mode: "albumTracks",
+            albumId: alb.id,
+            artistId: artist.id,
+            artistName: artist.name,
+          });
+          const res = await fetch(`/api/lyrics?${u.toString()}`);
+          const d = await res.json();
+          loadTracksIntoList(d.tracks || [], `${artist.name} · ${alb.title}`);
+        });
+        strip.appendChild(ch);
+      });
+    }
 
-      const provider = document.getElementById("s-provider").value;
+    function loadTracksIntoList(rawTracks, heading) {
+      tracks = rawTracks.map((t) => ({
+        ...t,
+        selected: true,
+        status: "idle", // idle | loading | done | miss
+        results: [],
+        best: null,
+      }));
+      $("tracks-heading").textContent = heading;
+      $("toggle-all-tracks").checked = true;
+      $("batch-progress-wrap").style.display = "none";
+      renderTracks();
+      $("bottom-dock").classList.add("visible");
+      updateDock();
+    }
 
-      for (const raw of lines) {
-        if (stopFlag) break;
-        const track = parseLine(raw);
+    function renderTracks() {
+      const list = $("track-list");
+      list.innerHTML = "";
+      tracks.forEach((t, idx) => {
         const row = document.createElement("div");
-        row.className = "queue-row";
-        row.innerHTML = `<span>${track.artist ? `${track.artist} - ` : ""}${track.title}</span><span>Fetching...</span>`;
-        listEl.appendChild(row);
+        row.className = `track-row ${t.status === "done" ? "done" : t.status === "loading" ? "working" : ""}`;
+        row.id = `t-row-${idx}`;
 
-        try {
-          const data = await queryApi({ ...track, provider });
-          const best = data.results.find((r) => r.found);
-          if (best) {
-            const fname = track.artist ? `${track.artist} - ${track.title}` : track.title;
-            foundBatch.push({ filename: fname, lrc: best.lrc });
-            row.lastChild.innerHTML = `<span class="${qualityLabel(best.quality).cls}">${best.provider}</span> <button class="secondary" style="padding:4px 10px;font-size:0.78rem;">.lrc</button>`;
-            row.querySelector("button").addEventListener("click", () => downloadLrc(fname, best.lrc));
-            document.getElementById("b-dl-all").disabled = false;
-          } else {
-            row.lastChild.innerHTML = `<span style="color:var(--muted);">Not found</span>`;
-          }
-        } catch (err) {
-          row.lastChild.innerHTML = `<span style="color:var(--err);">Error</span>`;
+        let actionHtml = `<span style="font-size:0.78rem;color:var(--md-on-surface-variant);">Ready</span>`;
+        if (t.status === "loading") {
+          actionHtml = `<span style="font-size:0.78rem;font-weight:700;color:var(--md-primary);">Fetching...</span>`;
+        } else if (t.status === "done" && t.best) {
+          actionHtml = `
+            ${qualityBadge(t.best.quality, t.best.provider)}
+            <button class="mini-btn" data-act="view" data-idx="${idx}">View</button>
+            <button class="mini-btn primary" data-act="dl" data-idx="${idx}">.lrc</button>
+          `;
+        } else if (t.status === "miss") {
+          actionHtml = `<span class="badge b-miss">Not found</span>`;
         }
 
-        await new Promise((r) => setTimeout(r, 1200));
+        row.innerHTML = `
+          <input type="checkbox" class="track-check" data-idx="${idx}" ${t.selected ? "checked" : ""} />
+          ${t.cover ? `<img class="track-cover" src="${t.cover}" alt="" loading="lazy" />` : `<div class="track-cover"></div>`}
+          <div class="track-info">
+            <div class="track-title"></div>
+            <div class="track-sub"></div>
+          </div>
+          <div class="track-actions">${actionHtml}</div>
+        `;
+        row.querySelector(".track-title").textContent = t.title;
+        row.querySelector(".track-sub").textContent =
+          [t.artist, t.album, fmtDur(t.duration)].filter(Boolean).join(" · ");
+        list.appendChild(row);
+      });
+
+      $("tracks-status").textContent = `${tracks.length} songs by ${currentArtist?.name || "artist"}`;
+    }
+
+    $("track-list").addEventListener("change", (e) => {
+      if (e.target.classList.contains("track-check")) {
+        const idx = Number(e.target.dataset.idx);
+        tracks[idx].selected = e.target.checked;
+        updateDock();
+      }
+    });
+
+    $("track-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const t = tracks[idx];
+      if (btn.dataset.act === "dl" && t.best) {
+        downloadLrc(buildFileName(t), t.best.lrc);
+      } else if (btn.dataset.act === "view" && t.results.length) {
+        openSheet(t);
+      }
+    });
+
+    $("toggle-all-tracks").addEventListener("change", (e) => {
+      const checked = e.target.checked;
+      tracks.forEach((t) => (t.selected = checked));
+      renderTracks();
+      updateDock();
+    });
+
+    function updateDock() {
+      const selCount = tracks.filter((t) => t.selected).length;
+      const foundCount = tracks.filter((t) => t.status === "done" && t.best).length;
+      $("dock-summary").textContent = `${selCount} selected · ${foundCount} ready`;
+      $("btn-dl-zip").textContent = `Download ZIP (${foundCount})`;
+      $("btn-dl-zip").disabled = foundCount === 0;
+      $("btn-auto-fetch").disabled = isRunning || selCount === 0;
+    }
+
+    /* ================= AUTOMATIC SEQUENTIAL FETCHER ================= */
+    $("btn-stop-auto").addEventListener("click", () => {
+      stopAutoFlag = true;
+    });
+
+    $("btn-auto-fetch").addEventListener("click", async () => {
+      const queue = tracks
+        .map((t, idx) => ({ t, idx }))
+        .filter(({ t }) => t.selected && t.status !== "done");
+
+      if (!queue.length) return;
+
+      isRunning = true;
+      stopAutoFlag = false;
+      $("btn-stop-auto").style.display = "inline-block";
+      $("batch-progress-wrap").style.display = "block";
+      $("batch-progress").style.width = "0%";
+      updateDock();
+
+      let done = 0;
+      for (const { t } of queue) {
+        if (stopAutoFlag) break;
+        t.status = "loading";
+        renderTracks();
+
+        try {
+          const qs = new URLSearchParams({
+            title: t.title,
+            artist: t.artist,
+            album: t.album || "",
+            duration: String(t.duration || 0),
+            deezerId: t.deezerId || "",
+            isrc: t.isrc || "",
+            provider: selectedProvider,
+          });
+          const res = await fetch(`/api/lyrics?${qs.toString()}`);
+          const data = await res.json();
+          const found = (data.results || []).filter((r) => r.found);
+          t.results = found;
+          t.best = found[0] || null;
+          t.status = t.best ? "done" : "miss";
+        } catch {
+          t.status = "miss";
+        }
+
+        done++;
+        $("batch-progress").style.width = `${Math.round((done / queue.length) * 100)}%`;
+        renderTracks();
+        updateDock();
+
+        if (!stopAutoFlag && done < queue.length) {
+          await new Promise((r) => setTimeout(r, 700));
+        }
       }
 
-      document.getElementById("b-start").disabled = false;
-      document.getElementById("b-stop").disabled = true;
+      isRunning = false;
+      $("btn-stop-auto").style.display = "none";
+      updateDock();
+    });
+
+    $("btn-dl-zip").addEventListener("click", () => {
+      const ready = tracks.filter((t) => t.status === "done" && t.best);
+      if (!ready.length) return;
+
+      const usedNames = new Set();
+      const files = ready.map((t) => {
+        let name = buildFileName(t);
+        if (usedNames.has(name)) {
+          name = name.replace(/\.lrc$/i, ` (${t.id}).lrc`);
+        }
+        usedNames.add(name);
+        return { name, content: t.best.lrc };
+      });
+
+      const zipName = safeFileName(currentArtist?.name || "lyrics") + " - LRC Pack.zip";
+      downloadBlob(zipName, buildZipBlob(files));
+    });
+
+    /* ================= SINGLE TRACK MODE ================= */
+    $("s-search-btn").addEventListener("click", async () => {
+      const title = $("s-title").value.trim();
+      const artist = $("s-artist").value.trim();
+      const duration = parseDuration($("s-duration").value);
+      const isrc = $("s-isrc").value.trim();
+      if (!title) return alert("Enter a song title.");
+
+      const btn = $("s-search-btn");
+      const box = $("s-results");
+      btn.disabled = true;
+      btn.textContent = "Searching...";
+      box.innerHTML = "";
+
+      try {
+        const qs = new URLSearchParams({ title, artist, duration: String(duration), isrc, provider: "all" });
+        const r = await fetch(`/api/lyrics?${qs.toString()}`);
+        const data = await r.json();
+
+        (data.results || []).forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "surface-card";
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:0.98rem;">${item.provider}</strong>
+                ${qualityBadge(item.quality, item.found ? "Ready" : "None")}
+              </div>
+              ${item.found
+                ? `<button class="mini-btn primary">Download .lrc</button>`
+                : `<span style="font-size:0.8rem;color:var(--md-on-surface-variant);">${item.error || "No lyrics"}</span>`}
+            </div>
+            <div class="attr-slot" style="font-size:0.75rem;color:var(--md-on-surface-variant);margin-top:6px;"></div>
+            ${item.found ? `<pre class="lrc-preview" style="margin-top:10px;max-height:220px;"></pre>` : ""}
+          `;
+          if (item.attribution) {
+            const attrEl = card.querySelector(".attr-slot");
+            attrEl.innerHTML = `<a href="${item.attribution.url}" target="_blank" rel="noopener">${item.attribution.text}</a>` +
+              (item.attribution.submitter ? ` · Submitted by <a href="${item.attribution.submitterUrl || "#"}" target="_blank" rel="noopener">${item.attribution.submitter}</a>` : "");
+          }
+          if (item.found) {
+            card.querySelector("pre").textContent = item.lrc;
+            const fname = safeFileName(artist ? `${artist} - ${title}` : title) + ".lrc";
+            card.querySelector("button").addEventListener("click", () => downloadLrc(fname, item.lrc));
+          }
+          box.appendChild(card);
+        });
+      } catch (e) {
+        box.innerHTML = `<div class="surface-card" style="color:var(--md-error);">Error: ${e.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Search All 6 Providers";
+      }
+    });
+
+    /* ================= PREVIEW BOTTOM SHEET ================= */
+    let sheetTrack = null;
+    let sheetSelected = null;
+
+    function openSheet(track) {
+      sheetTrack = track;
+      sheetSelected = track.best || track.results[0];
+      $("sheet-title").textContent = track.title;
+      $("sheet-sub").textContent = [track.artist, track.album].filter(Boolean).join(" · ");
+
+      const chips = $("sheet-providers");
+      chips.innerHTML = "";
+      track.results.forEach((r) => {
+        const b = document.createElement("button");
+        b.className = `chip ${r === sheetSelected ? "selected" : ""}`;
+        b.textContent = `${r.provider} (${r.quality === 3 ? "Word" : r.quality === 2 ? "Line" : "Plain"})`;
+        b.addEventListener("click", () => {
+          sheetSelected = r;
+          track.best = r;
+          chips.querySelectorAll(".chip").forEach((c) => c.classList.remove("selected"));
+          b.classList.add("selected");
+          renderSheetContent();
+          renderTracks();
+        });
+        chips.appendChild(b);
+      });
+
+      renderSheetContent();
+      $("sheet-backdrop").classList.add("open");
+    }
+
+    function renderSheetContent() {
+      $("sheet-pre").textContent = sheetSelected?.lrc || "";
+      const a = sheetSelected?.attribution;
+      $("sheet-attr").innerHTML = a
+        ? `<a href="${a.url}" target="_blank" rel="noopener">${a.text}</a>` +
+          (a.submitter ? ` · Submitted by <a href="${a.submitterUrl || "#"}" target="_blank" rel="noopener">${a.submitter}</a>` : "")
+        : "";
+    }
+
+    $("sheet-close").addEventListener("click", () => $("sheet-backdrop").classList.remove("open"));
+    $("sheet-backdrop").addEventListener("click", (e) => {
+      if (e.target === $("sheet-backdrop")) $("sheet-backdrop").classList.remove("open");
+    });
+    $("sheet-copy").addEventListener("click", async () => {
+      if (sheetSelected?.lrc) {
+        await navigator.clipboard.writeText(sheetSelected.lrc);
+        $("sheet-copy").textContent = "Copied!";
+        setTimeout(() => ($("sheet-copy").textContent = "Copy"), 1200);
+      }
+    });
+    $("sheet-dl").addEventListener("click", () => {
+      if (sheetTrack && sheetSelected?.lrc) {
+        downloadLrc(buildFileName(sheetTrack), sheetSelected.lrc);
+      }
     });
   </script>
 </body>

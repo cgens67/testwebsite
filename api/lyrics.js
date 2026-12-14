@@ -8,6 +8,7 @@ const YOULY_SERVERS = [
   "https://lyrics-plus-backend.vercel.app",
 ];
 
+const APP_UA = "NimbleTuneLRCWeb/1.1 (https://vercel.app)";
 let cachedAppleToken = null;
 
 function sendJson(res, status, payload) {
@@ -40,58 +41,116 @@ module.exports = async function handler(req, res) {
       ? String(req.query[k])
       : urlObj.searchParams.get(k) ?? def;
 
-  const cleanTitle = param("title").trim();
-  const cleanArtist = param("artist").trim();
-  const cleanAlbum = param("album").trim();
-  const durationSec = Math.max(0, parseInt(param("duration", "0"), 10) || 0);
-  const provider = param("provider", "all").trim();
+  const mode = param("mode", "lyrics").trim();
 
-  if (!cleanTitle) {
-    return sendJson(res, 400, { error: "Missing 'title' query parameter" });
-  }
+  try {
+    if (mode === "artistSearch") {
+      const q = param("q").trim();
+      if (!q) return sendJson(res, 400, { error: "Missing query 'q'" });
+      const artists = await searchArtists(q);
+      return sendJson(res, 200, { artists });
+    }
 
-  const tasks = [];
-  const want = (name) => provider === "all" || provider === name;
+    if (mode === "artistTracks") {
+      const artistId = param("artistId").trim();
+      const artistName = param("artistName").trim();
+      const source = param("source", "deezer").trim();
+      if (!artistId && !artistName) {
+        return sendJson(res, 400, { error: "Missing artistId or artistName" });
+      }
+      const data = await getArtistTracksAndAlbums(artistId, artistName, source);
+      return sendJson(res, 200, data);
+    }
 
-  if (want("paxsenix")) {
-    tasks.push(
-      wrapProvider("Paxsenix", () =>
-        fetchPaxsenix(cleanTitle, cleanArtist, durationSec, cleanAlbum)
-      )
-    );
-  }
-  if (want("youlyplus")) {
-    tasks.push(
-      wrapProvider("LyricsPlus", () =>
-        fetchYouLyPlus(cleanTitle, cleanArtist, durationSec, cleanAlbum)
-      )
-    );
-  }
-  if (want("lrclib")) {
-    tasks.push(
-      wrapProvider("LRCLIB", () =>
-        fetchLrcLib(cleanTitle, cleanArtist, durationSec, cleanAlbum)
-      )
-    );
-  }
-  if (want("kugou")) {
-    tasks.push(
-      wrapProvider("KuGou", () =>
-        fetchKugou(cleanTitle, cleanArtist, durationSec)
-      )
-    );
-  }
+    if (mode === "albumTracks") {
+      const albumId = param("albumId").trim();
+      const artistId = param("artistId").trim();
+      const artistName = param("artistName").trim();
+      if (!albumId) return sendJson(res, 400, { error: "Missing albumId" });
+      const tracks = await getAlbumTracks(albumId, artistId, artistName);
+      return sendJson(res, 200, { tracks });
+    }
 
-  const results = await Promise.all(tasks);
-  return sendJson(res, 200, {
-    query: { title: cleanTitle, artist: cleanArtist, duration: durationSec },
-    results: results.sort((a, b) => (b.quality || 0) - (a.quality || 0)),
-  });
+    // Default: fetch lyrics for a track
+    const cleanTitle = param("title").trim();
+    const cleanArtist = param("artist").trim();
+    const cleanAlbum = param("album").trim();
+    const durationSec = Math.max(0, parseInt(param("duration", "0"), 10) || 0);
+    const provider = param("provider", "all").trim();
+    const deezerId = param("deezerId").trim();
+    let isrc = param("isrc").trim();
+
+    if (!cleanTitle) {
+      return sendJson(res, 400, { error: "Missing 'title' query parameter" });
+    }
+
+    // Resolve exact ISRC from Deezer track ID (helps BiniLyrics / lrc.red / LyricsPlus)
+    if (!isrc && deezerId) {
+      isrc = await resolveDeezerIsrc(deezerId);
+    }
+
+    const tasks = [];
+    const want = (name) => provider === "all" || provider === name;
+
+    if (want("binilyrics")) {
+      tasks.push(
+        wrapProvider("BiniLyrics", () =>
+          fetchBiniLyrics(cleanTitle, cleanArtist, durationSec, cleanAlbum, isrc)
+        )
+      );
+    }
+    if (want("unison")) {
+      tasks.push(
+        wrapProvider("Unison", () =>
+          fetchUnison(cleanTitle, cleanArtist, durationSec, cleanAlbum)
+        )
+      );
+    }
+    if (want("paxsenix")) {
+      tasks.push(
+        wrapProvider("Paxsenix", () =>
+          fetchPaxsenix(cleanTitle, cleanArtist, durationSec, cleanAlbum)
+        )
+      );
+    }
+    if (want("youlyplus")) {
+      tasks.push(
+        wrapProvider("LyricsPlus", () =>
+          fetchYouLyPlus(cleanTitle, cleanArtist, durationSec, cleanAlbum, isrc)
+        )
+      );
+    }
+    if (want("lrclib")) {
+      tasks.push(
+        wrapProvider("LRCLIB", () =>
+          fetchLrcLib(cleanTitle, cleanArtist, durationSec, cleanAlbum)
+        )
+      );
+    }
+    if (want("kugou")) {
+      tasks.push(
+        wrapProvider("KuGou", () =>
+          fetchKugou(cleanTitle, cleanArtist, durationSec)
+        )
+      );
+    }
+
+    const results = await Promise.all(tasks);
+    return sendJson(res, 200, {
+      query: { title: cleanTitle, artist: cleanArtist, duration: durationSec, isrc },
+      results: results.sort((a, b) => (b.quality || 0) - (a.quality || 0)),
+    });
+  } catch (err) {
+    return sendJson(res, 500, { error: err?.message || "Server error" });
+  }
 };
 
 async function wrapProvider(name, fn) {
   try {
-    const lrc = await fn();
+    const out = await fn();
+    const lrc = typeof out === "string" ? out : out?.lrc || "";
+    const attribution = typeof out === "object" && out ? out.attribution || null : null;
+
     if (!lrc || !lrc.trim()) {
       return { provider: name, found: false, quality: 0, lrc: "" };
     }
@@ -100,6 +159,7 @@ async function wrapProvider(name, fn) {
       found: true,
       quality: getQuality(lrc),
       lrc: lrc.trim(),
+      attribution,
     };
   } catch (err) {
     return {
@@ -107,7 +167,7 @@ async function wrapProvider(name, fn) {
       found: false,
       quality: 0,
       lrc: "",
-      error: err && err.message ? err.message : "Failed",
+      error: err?.message || "Failed",
     };
   }
 }
@@ -122,7 +182,306 @@ function getQuality(lrc) {
   return hasLine ? 2 : 1;
 }
 
-/* ==================== 1. PAXSENIX ==================== */
+/* ==================== ARTIST & DISCOGRAPHY SEARCH (DEEZER + ITUNES FALLBACK) ==================== */
+
+function normText(s) {
+  return String(s || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9faf\uac00-\ud7af]+/g, " ")
+    .trim();
+}
+
+function isSameArtist(trackArtistId, trackArtistName, targetId, targetName) {
+  if (targetId && trackArtistId && String(trackArtistId) === String(targetId)) return true;
+  const a = normText(trackArtistName);
+  const b = normText(targetName);
+  if (!a || !b) return false;
+  return a === b || a.startsWith(b + " ") || a.includes(b);
+}
+
+async function searchArtists(q) {
+  try {
+    const r = await fetchWithTimeout(
+      `https://api.deezer.com/search/artist?q=${encodeURIComponent(q)}&limit=8`
+    );
+    if (r.ok) {
+      const d = await r.json();
+      if (Array.isArray(d.data) && d.data.length) {
+        return d.data.map((a) => ({
+          id: String(a.id),
+          name: a.name,
+          picture: a.picture_medium || a.picture || "",
+          fans: a.nb_fan || 0,
+          albums: a.nb_album || 0,
+          source: "deezer",
+        }));
+      }
+    }
+  } catch {}
+
+  // Fallback to iTunes
+  const ir = await fetchWithTimeout(
+    `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=musicArtist&limit=8`
+  );
+  if (!ir.ok) return [];
+  const idata = await ir.json();
+  return (idata.results || []).map((a) => ({
+    id: String(a.artistId),
+    name: a.artistName,
+    picture: "",
+    fans: 0,
+    albums: 0,
+    source: "itunes",
+  }));
+}
+
+async function getArtistTracksAndAlbums(artistId, artistName, source) {
+  if (source === "itunes") {
+    const r = await fetchWithTimeout(
+      `https://itunes.apple.com/lookup?id=${encodeURIComponent(artistId)}&entity=song&limit=100`
+    );
+    const d = r.ok ? await r.json() : { results: [] };
+    const seen = new Set();
+    const tracks = (d.results || [])
+      .filter((x) => x.wrapperType === "track" && isSameArtist(x.artistId, x.artistName, artistId, artistName))
+      .filter((x) => {
+        const key = normText(x.trackName);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .map((x) => ({
+        id: `it_${x.trackId}`,
+        deezerId: "",
+        title: x.trackName,
+        artist: x.artistName,
+        album: x.collectionName || "",
+        cover: x.artworkUrl100 || "",
+        duration: x.trackTimeMillis ? Math.round(x.trackTimeMillis / 1000) : 0,
+        isrc: "",
+      }));
+    return { tracks, albums: [] };
+  }
+
+  const [topRes, albRes] = await Promise.all([
+    fetchWithTimeout(`https://api.deezer.com/artist/${encodeURIComponent(artistId)}/top?limit=100`),
+    fetchWithTimeout(`https://api.deezer.com/artist/${encodeURIComponent(artistId)}/albums?limit=40`),
+  ]);
+
+  const topJson = topRes.ok ? await topRes.json() : { data: [] };
+  const albJson = albRes.ok ? await albRes.json() : { data: [] };
+
+  const seen = new Set();
+  const tracks = (topJson.data || [])
+    .filter((t) => isSameArtist(t.artist?.id, t.artist?.name, artistId, artistName))
+    .filter((t) => {
+      const k = normText(t.title);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .map((t) => ({
+      id: `dz_${t.id}`,
+      deezerId: String(t.id),
+      title: t.title,
+      artist: t.artist?.name || artistName,
+      album: t.album?.title || "",
+      cover: t.album?.cover_medium || t.album?.cover || "",
+      duration: t.duration || 0,
+      isrc: t.isrc || "",
+    }));
+
+  const albums = (albJson.data || []).map((a) => ({
+    id: String(a.id),
+    title: a.title,
+    cover: a.cover_medium || a.cover || "",
+    releaseDate: a.release_date || "",
+    type: a.record_type || "album",
+  }));
+
+  return { tracks, albums };
+}
+
+async function getAlbumTracks(albumId, artistId, artistName) {
+  const r = await fetchWithTimeout(
+    `https://api.deezer.com/album/${encodeURIComponent(albumId)}`
+  );
+  if (!r.ok) return [];
+  const album = await r.json();
+  const list = album?.tracks?.data || [];
+
+  return list
+    .filter((t) => !artistName || isSameArtist(t.artist?.id, t.artist?.name, artistId, artistName))
+    .map((t) => ({
+      id: `dz_${t.id}`,
+      deezerId: String(t.id),
+      title: t.title,
+      artist: t.artist?.name || artistName || album.artist?.name || "",
+      album: album.title || "",
+      cover: album.cover_medium || album.cover || "",
+      duration: t.duration || 0,
+      isrc: t.isrc || "",
+    }));
+}
+
+async function resolveDeezerIsrc(deezerId) {
+  try {
+    const r = await fetchWithTimeout(
+      `https://api.deezer.com/track/${encodeURIComponent(deezerId)}`,
+      {},
+      3000
+    );
+    if (!r.ok) return "";
+    const d = await r.json();
+    return d.isrc || "";
+  } catch {
+    return "";
+  }
+}
+
+/* ==================== 1. BINILYRICS / LRC.RED ==================== */
+
+async function fetchBiniLyrics(title, artist, durationSec, album, isrc) {
+  // 1) Direct ISRC lookup on lrc.red if ISRC is known
+  if (isrc) {
+    try {
+      const r = await fetchWithTimeout(
+        `https://lrc.red/s/${encodeURIComponent(isrc)}.ttml`,
+        { headers: { "User-Agent": APP_UA } },
+        4500
+      );
+      if (r.ok) {
+        const body = await r.text();
+        if (/<tt[\s>]/i.test(body)) {
+          const parsed = parseTTMLToLRC(body);
+          if (parsed) return { lrc: parsed, attribution: { text: "BiniLyrics / lrc.red", url: "https://lrc.red" } };
+        } else if (body.trim()) {
+          return { lrc: body.trim(), attribution: { text: "BiniLyrics / lrc.red", url: "https://lrc.red" } };
+        }
+      }
+    } catch {}
+  }
+
+  // 2) Metadata / ISRC lookup on lyrics-api.binimum.org
+  const u = new URL("https://lyrics-api.binimum.org/");
+  if (isrc) {
+    u.searchParams.set("isrc", isrc);
+  } else {
+    u.searchParams.set("track", title);
+    if (artist) u.searchParams.set("artist", artist);
+    if (album) u.searchParams.set("album", album);
+    if (durationSec > 0) u.searchParams.set("duration", String(durationSec));
+  }
+
+  const r = await fetchWithTimeout(u.toString(), { headers: { "User-Agent": APP_UA } }, 5000);
+  if (!r.ok) return "";
+  const data = await r.json();
+  const list = Array.isArray(data?.results) ? data.results : [];
+
+  for (const item of list.slice(0, 3)) {
+    const lyricsUrl = item?.lyricsUrl;
+    if (!lyricsUrl || typeof lyricsUrl !== "string" || !lyricsUrl.startsWith("https://")) continue;
+
+    const lr = await fetchWithTimeout(lyricsUrl, { headers: { "User-Agent": APP_UA } }, 5000);
+    if (!lr.ok) continue;
+    const raw = await lr.text();
+    if (/<tt[\s>]/i.test(raw)) {
+      const parsed = parseTTMLToLRC(raw);
+      if (parsed) return { lrc: parsed, attribution: { text: "BiniLyrics", url: "https://lrc.red" } };
+    } else if (raw.trim()) {
+      return { lrc: raw.trim(), attribution: { text: "BiniLyrics", url: "https://lrc.red" } };
+    }
+  }
+  return "";
+}
+
+/* ==================== 2. UNISON ==================== */
+
+async function fetchUnison(title, artist, durationSec, album) {
+  const headers = { "User-Agent": APP_UA };
+
+  const formatEntry = (entry) => {
+    if (!entry || !entry.lyrics) return "";
+    const lrc =
+      entry.format === "ttml" || /<tt[\s>]/i.test(entry.lyrics)
+        ? parseTTMLToLRC(entry.lyrics)
+        : entry.lyrics.trim();
+    if (!lrc) return "";
+
+    return {
+      lrc,
+      attribution: {
+        text: "Lyrics from Unison",
+        url: entry.videoId
+          ? `https://unison.betterlyrics.org/song/${encodeURIComponent(entry.videoId)}`
+          : "https://unison.betterlyrics.org",
+        submitter: entry.submitter?.displayName || null,
+        submitterUrl: entry.submitter?.keyId
+          ? `https://unison.betterlyrics.org/curator/${encodeURIComponent(entry.submitter.keyId)}`
+          : null,
+      },
+    };
+  };
+
+  // Attempt 1: Full metadata
+  const attempts = [
+    { song: title, artist, album, duration: durationSec > 0 ? String(durationSec) : "" },
+    { song: title, artist },
+  ];
+
+  for (const params of attempts) {
+    const u = new URL("https://unison.betterlyrics.org/lyrics");
+    Object.entries(params).forEach(([k, v]) => {
+      if (v) u.searchParams.set(k, v);
+    });
+    const r = await fetchWithTimeout(u.toString(), { headers }, 4500);
+    if (r.ok) {
+      const json = await r.json();
+      if (json?.success && json?.data) {
+        const res = formatEntry(json.data);
+        if (res) return res;
+      }
+    }
+  }
+
+  // Attempt 2: /lyrics/search fallback
+  const searchUrl = new URL("https://unison.betterlyrics.org/lyrics/search");
+  searchUrl.searchParams.set("q", artist ? `${title} ${artist}` : title);
+  const sr = await fetchWithTimeout(searchUrl.toString(), { headers }, 4500);
+  if (!sr.ok) return "";
+  const sJson = await sr.json();
+  const list = Array.isArray(sJson?.data) ? sJson.data : [];
+  const tNorm = normText(cleanSongTitle(title));
+  const aNorm = normText(cleanArtistName(artist));
+
+  const match = list.find((item) => {
+    const itSong = normText(item.song || "");
+    const itArtist = normText(item.artist || "");
+    const titleOk = itSong === tNorm || itSong.includes(tNorm) || tNorm.includes(itSong);
+    const artistOk = !aNorm || itArtist.includes(aNorm) || aNorm.includes(itArtist);
+    return titleOk && artistOk;
+  });
+
+  if (!match) return "";
+  if (match.lyrics) return formatEntry(match);
+
+  if (match.id) {
+    const dr = await fetchWithTimeout(
+      `https://unison.betterlyrics.org/lyrics/${encodeURIComponent(match.id)}`,
+      { headers },
+      4500
+    );
+    if (dr.ok) {
+      const dJson = await dr.json();
+      if (dJson?.data) return formatEntry(dJson.data);
+    }
+  }
+  return "";
+}
+
+/* ==================== 3. PAXSENIX ==================== */
 
 async function getAppleToken(forceRefresh = false) {
   if (cachedAppleToken && !forceRefresh) return cachedAppleToken;
@@ -154,14 +513,14 @@ function cleanSongTitle(title) {
     /\s*ft\..*$/gi,
     /\s*\([^)]*\d{4}[^)]*\)/gi,
   ];
-  let out = title.trim();
+  let out = String(title || "").trim();
   for (const p of patterns) out = out.replace(p, "");
   return out.trim();
 }
 
 function cleanArtistName(artist) {
   const seps = [" & ", " and ", ", ", " x ", " X ", " feat. ", " feat ", " ft. ", " ft ", " featuring ", " with "];
-  let out = artist.trim();
+  let out = String(artist || "").trim();
   for (const sep of seps) {
     const idx = out.toLowerCase().indexOf(sep.toLowerCase());
     if (idx !== -1) {
@@ -176,7 +535,7 @@ async function searchAppleMusic(query) {
   const runSearch = async (token) => {
     const url =
       `${APPLE_MUSIC_API}/search?term=${encodeURIComponent(query)}` +
-      `&types=songs&limit=15&l=en-US&platform=web&format[resources]=map&include[songs]=artists&extend=artistUrl`;
+      `&types=songs&limit=12&l=en-US&platform=web&format[resources]=map&include[songs]=artists&extend=artistUrl`;
     return fetchWithTimeout(url, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -198,11 +557,11 @@ async function searchAppleMusic(query) {
   if (!r.ok) return [];
 
   const body = await r.json();
-  const songs = (body && body.results && body.results.songs && body.results.songs.data) || [];
-  const map = (body && body.resources && body.resources.songs) || {};
+  const songs = body?.results?.songs?.data || [];
+  const map = body?.resources?.songs || {};
   return songs
     .map((s) => {
-      const attr = map[s.id] && map[s.id].attributes;
+      const attr = map[s.id]?.attributes;
       if (!attr) return null;
       return {
         id: s.id,
@@ -226,7 +585,7 @@ function scoreAppleResults(results, title, artist, durationSec) {
     .map((r) => {
       let score = 0;
       if (durationSec > 0 && r.duration != null) {
-        const diff = Math.abs(r.duration - durationMs);
+        const diff = Math.abs(r.duration * 1000 - durationMs);
         if (diff <= 2000) score += 100;
         else if (diff <= 5000) score += 50;
         else if (diff <= 10000) score += 10;
@@ -249,7 +608,7 @@ function scoreAppleResults(results, title, artist, durationSec) {
     })
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score)
-    .slice(0, 5);
+    .slice(0, 4);
 }
 
 async function fetchPaxsenix(title, artist, durationSec, album) {
@@ -274,7 +633,7 @@ async function fetchPaxsenix(title, artist, durationSec, album) {
   for (const item of scored) {
     const r = await fetchWithTimeout(
       `https://lyrics.paxsenix.org/apple-music/lyrics?id=${encodeURIComponent(item.id)}`,
-      { headers: { "User-Agent": "NimbleTune-Web/1.0" } }
+      { headers: { "User-Agent": APP_UA } }
     );
     if (!r.ok) continue;
     const data = await r.json();
@@ -320,17 +679,18 @@ async function fetchPaxsenix(title, artist, durationSec, album) {
   return best;
 }
 
-/* ==================== 2. YOULYPLUS (LYRICSPLUS) ==================== */
+/* ==================== 4. YOULYPLUS (LYRICSPLUS) ==================== */
 
-async function fetchYouLyPlus(title, artist, durationSec, album) {
+async function fetchYouLyPlus(title, artist, durationSec, album, isrc) {
   const attempts = YOULY_SERVERS.map(async (base) => {
     const u = new URL(`${base}/v2/lyrics/get`);
     u.searchParams.set("title", title);
     if (artist) u.searchParams.set("artist", artist);
     if (durationSec > 0) u.searchParams.set("duration", String(durationSec));
     if (album) u.searchParams.set("album", album);
+    if (isrc) u.searchParams.set("isrc", isrc);
 
-    const r = await fetchWithTimeout(u.toString(), {}, 5500);
+    const r = await fetchWithTimeout(u.toString(), {}, 5000);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
 
@@ -365,10 +725,10 @@ async function fetchYouLyPlus(title, artist, durationSec, album) {
   return Promise.any(attempts);
 }
 
-/* ==================== 3. LRCLIB ==================== */
+/* ==================== 5. LRCLIB ==================== */
 
 async function fetchLrcLib(title, artist, durationSec, album) {
-  const headers = { "User-Agent": "NimbleTuneLRCWeb/1.0 (https://vercel.app)" };
+  const headers = { "User-Agent": APP_UA };
 
   if (artist && durationSec > 0) {
     const getUrl = new URL("https://lrclib.net/api/get");
@@ -377,7 +737,7 @@ async function fetchLrcLib(title, artist, durationSec, album) {
     getUrl.searchParams.set("duration", String(durationSec));
     if (album) getUrl.searchParams.set("album_name", album);
 
-    const r = await fetchWithTimeout(getUrl.toString(), { headers }, 5500);
+    const r = await fetchWithTimeout(getUrl.toString(), { headers }, 5000);
     if (r.ok) {
       const d = await r.json();
       if (d.syncedLyrics && d.syncedLyrics.trim()) return d.syncedLyrics;
@@ -387,7 +747,7 @@ async function fetchLrcLib(title, artist, durationSec, album) {
 
   const searchUrl = new URL("https://lrclib.net/api/search");
   searchUrl.searchParams.set("q", artist ? `${title} ${artist}` : title);
-  const sr = await fetchWithTimeout(searchUrl.toString(), { headers }, 5500);
+  const sr = await fetchWithTimeout(searchUrl.toString(), { headers }, 5000);
   if (!sr.ok) return "";
   const list = await sr.json();
   if (!Array.isArray(list) || !list.length) return "";
@@ -398,7 +758,7 @@ async function fetchLrcLib(title, artist, durationSec, album) {
   return plainMatch ? plainMatch.plainLyrics : "";
 }
 
-/* ==================== 4. KUGOU ==================== */
+/* ==================== 6. KUGOU ==================== */
 
 async function fetchKugou(title, artist, durationSec) {
   const keyword = artist ? `${artist} - ${title}` : title;
@@ -407,10 +767,10 @@ async function fetchKugou(title, artist, durationSec) {
     `&keyword=${encodeURIComponent(keyword)}` +
     `&duration=${durationSec > 0 ? durationSec * 1000 : ""}&hash=`;
 
-  const sr = await fetchWithTimeout(searchUrl, {}, 5500);
+  const sr = await fetchWithTimeout(searchUrl, {}, 5000);
   if (!sr.ok) return "";
   const sData = await sr.json();
-  const candidates = sData && sData.candidates;
+  const candidates = sData?.candidates;
   if (!Array.isArray(candidates) || !candidates.length) return "";
 
   const top = candidates[0];
@@ -419,15 +779,15 @@ async function fetchKugou(title, artist, durationSec) {
     `&id=${encodeURIComponent(top.id)}` +
     `&accesskey=${encodeURIComponent(top.accesskey)}&fmt=lrc&charset=utf8`;
 
-  const dr = await fetchWithTimeout(dlUrl, {}, 5500);
+  const dr = await fetchWithTimeout(dlUrl, {}, 5000);
   if (!dr.ok) return "";
   const dData = await dr.json();
-  if (!dData || !dData.content) return "";
+  if (!dData?.content) return "";
 
   return Buffer.from(dData.content, "base64").toString("utf8");
 }
 
-/* ==================== HELPERS & TTML PARSER ==================== */
+/* ==================== TTML PARSER & FORMATTERS ==================== */
 
 function formatMsBracket(ms, threeDigits = false) {
   const m = String(Math.floor(ms / 60000)).padStart(2, "0");
@@ -492,6 +852,8 @@ function parseTTMLToLRC(ttml) {
       const tag = tok.slice(2, -1).trim().toLowerCase();
       if (tag === "span" && p && spanStack.length) {
         const sp = spanStack.pop();
+        if (sp.role === "x-translation" || sp.role === "x-roman") continue;
+
         if (sp.role === "x-bg") {
           const bgText = sp.text.trim();
           if (bgText) {
@@ -554,6 +916,8 @@ function parseTTMLToLRC(ttml) {
         });
       }
     } else if (p) {
+      const inIgnored = spanStack.some((s) => s.role === "x-translation" || s.role === "x-roman");
+      if (inIgnored) continue;
       const txt = unescapeXml(tok);
       if (spanStack.length) spanStack[spanStack.length - 1].text += txt;
       else p.text += txt;
