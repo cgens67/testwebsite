@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Source LRC Downloader</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --border: #2a2f3d;
+      --text: #eef1f7;
+      --muted: #98a2b3;
+      --accent: #6c8cff;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      background: #10131a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    textarea { min-height: 120px; font-family: ui-monospace, monospace; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #262b38; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .result-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+      background: #12151d;
+    }
+    .result-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #262b38; }
+    .q3 { color: var(--ok); }
+    .q2 { color: var(--warn); }
+    .q1 { color: var(--muted); }
+    pre {
+      margin: 10px 0 0;
+      max-height: 220px;
+      overflow: auto;
+      background: #0b0d12;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+    }
+    .queue-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <h1>Multi-Source LRC Downloader</h1>
+      <p class="sub">Fetches synced &amp; word-timed lyrics on-demand from Paxsenix, LyricsPlus, LRCLIB, and KuGou.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;font-size:1.1rem;">Single Track Search</h2>
+      <div class="grid">
+        <div>
+          <label>Title *</label>
+          <input id="s-title" placeholder="e.g. Blinding Lights" />
+        </div>
+        <div>
+          <label>Artist</label>
+          <input id="s-artist" placeholder="e.g. The Weeknd" />
+        </div>
+        <div>
+          <label>Duration (sec or mm:ss)</label>
+          <input id="s-duration" placeholder="e.g. 200 or 3:20" />
+        </div>
+        <div>
+          <label>Provider</label>
+          <select id="s-provider">
+            <option value="all">All Providers</option>
+            <option value="paxsenix">Paxsenix (Apple Music)</option>
+            <option value="youlyplus">LyricsPlus (YouLyPlus)</option>
+            <option value="lrclib">LRCLIB</option>
+            <option value="kugou">KuGou</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <button id="s-btn">Search Lyrics</button>
+      </div>
+      <div id="s-results"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;font-size:1.1rem;">Batch Queue (One-by-One)</h2>
+      <p class="sub" style="margin-bottom:10px;">
+        One track per line (<code>Artist - Title</code> or <code>Title | Artist | DurationSec</code>), or select local audio files to load their filenames.
+      </p>
+      <textarea id="b-input" placeholder="The Weeknd - Blinding Lights&#10;Daft Punk - Instant Crush&#10;Bohemian Rhapsody | Queen | 354"></textarea>
+      <div class="row">
+        <label style="margin:0;">
+          <input id="b-files" type="file" multiple accept="audio/*" style="display:none;" />
+          <button type="button" class="secondary" onclick="document.getElementById('b-files').click()">Load Audio Filenames</button>
+        </label>
+        <button id="b-start">Fetch One-by-One</button>
+        <button id="b-stop" class="secondary" disabled>Stop</button>
+        <button id="b-dl-all" class="secondary" disabled>Download All Found (.lrc)</button>
+      </div>
+      <div id="b-list" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <script>
+    function parseDuration(val) {
+      const v = String(val || "").trim();
+      if (!v) return 0;
+      if (v.includes(":")) {
+        const [m, s] = v.split(":").map(Number);
+        return (m || 0) * 60 + (s || 0);
+      }
+      return parseInt(v, 10) || 0;
+    }
+
+    function qualityLabel(q) {
+      if (q === 3) return { text: "Word-Synced", cls: "q3" };
+      if (q === 2) return { text: "Line-Synced", cls: "q2" };
+      if (q === 1) return { text: "Plain Text", cls: "q1" };
+      return { text: "Not Found", cls: "" };
+    }
+
+    function downloadLrc(filename, content) {
+      const safe = filename.replace(/[\\/:*?"<>|]/g, "_").trim() || "lyrics";
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = safe.endsWith(".lrc") ? safe : `${safe}.lrc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function queryApi({ title, artist, duration, provider = "all" }) {
+      const p = new URLSearchParams({ title, artist: artist || "", duration: String(duration || 0), provider });
+      const res = await fetch(`/api/lyrics?${p.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    document.getElementById("s-btn").addEventListener("click", async () => {
+      const title = document.getElementById("s-title").value.trim();
+      const artist = document.getElementById("s-artist").value.trim();
+      const duration = parseDuration(document.getElementById("s-duration").value);
+      const provider = document.getElementById("s-provider").value;
+      const box = document.getElementById("s-results");
+      if (!title) return alert("Please enter a song title.");
+
+      const btn = document.getElementById("s-btn");
+      btn.disabled = true;
+      box.innerHTML = "<p class='sub' style='margin-top:12px;'>Fetching...</p>";
+
+      try {
+        const data = await queryApi({ title, artist, duration, provider });
+        box.innerHTML = "";
+        data.results.forEach((r) => {
+          const ql = qualityLabel(r.quality);
+          const div = document.createElement("div");
+          div.className = "result-item";
+          div.innerHTML = `
+            <div class="result-head">
+              <div><strong>${r.provider}</strong> <span class="badge ${ql.cls}">${ql.text}</span></div>
+              ${r.found ? `<button class="dl-btn">Download .lrc</button>` : `<span style="color:var(--muted);font-size:0.85rem;">${r.error || "No match"}</span>`}
+            </div>
+            ${r.found ? `<pre></pre>` : ""}
+          `;
+          if (r.found) {
+            div.querySelector("pre").textContent = r.lrc;
+            const fname = artist ? `${artist} - ${title}` : title;
+            div.querySelector(".dl-btn").addEventListener("click", () => downloadLrc(fname, r.lrc));
+          }
+          box.appendChild(div);
+        });
+      } catch (e) {
+        box.innerHTML = `<p style="color:var(--err);">Error: ${e.message}</p>`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("b-files").addEventListener("change", (e) => {
+      const lines = Array.from(e.target.files).map((f) => f.name.replace(/\.[^.]+$/, ""));
+      const ta = document.getElementById("b-input");
+      ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + lines.join("\n");
+    });
+
+    let stopFlag = false;
+    const foundBatch = [];
+
+    function parseLine(line) {
+      if (line.includes("|")) {
+        const [t, a = "", d = "0"] = line.split("|").map((x) => x.trim());
+        return { title: t, artist: a, duration: parseDuration(d) };
+      }
+      if (line.includes(" - ")) {
+        const idx = line.indexOf(" - ");
+        return { artist: line.slice(0, idx).trim(), title: line.slice(idx + 3).trim(), duration: 0 };
+      }
+      return { title: line.trim(), artist: "", duration: 0 };
+    }
+
+    document.getElementById("b-stop").addEventListener("click", () => { stopFlag = true; });
+
+    document.getElementById("b-dl-all").addEventListener("click", async () => {
+      for (const item of foundBatch) {
+        downloadLrc(item.filename, item.lrc);
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    });
+
+    document.getElementById("b-start").addEventListener("click", async () => {
+      const lines = document.getElementById("b-input").value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) return alert("Add at least one track.");
+
+      stopFlag = false;
+      foundBatch.length = 0;
+      const listEl = document.getElementById("b-list");
+      listEl.innerHTML = "";
+      document.getElementById("b-start").disabled = true;
+      document.getElementById("b-stop").disabled = false;
+      document.getElementById("b-dl-all").disabled = true;
+
+      const provider = document.getElementById("s-provider").value;
+
+      for (const raw of lines) {
+        if (stopFlag) break;
+        const track = parseLine(raw);
+        const row = document.createElement("div");
+        row.className = "queue-row";
+        row.innerHTML = `<span>${track.artist ? `${track.artist} - ` : ""}${track.title}</span><span>Fetching...</span>`;
+        listEl.appendChild(row);
+
+        try {
+          const data = await queryApi({ ...track, provider });
+          const best = data.results.find((r) => r.found);
+          if (best) {
+            const fname = track.artist ? `${track.artist} - ${track.title}` : track.title;
+            foundBatch.push({ filename: fname, lrc: best.lrc });
+            row.lastChild.innerHTML = `<span class="${qualityLabel(best.quality).cls}">${best.provider}</span> <button class="secondary" style="padding:4px 10px;font-size:0.78rem;">.lrc</button>`;
+            row.querySelector("button").addEventListener("click", () => downloadLrc(fname, best.lrc));
+            document.getElementById("b-dl-all").disabled = false;
+          } else {
+            row.lastChild.innerHTML = `<span style="color:var(--muted);">Not found</span>`;
+          }
+        } catch (err) {
+          row.lastChild.innerHTML = `<span style="color:var(--err);">Error</span>`;
+        }
+
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+
+      document.getElementById("b-start").disabled = false;
+      document.getElementById("b-stop").disabled = true;
+    });
+  </script>
+</body>
+</html>
