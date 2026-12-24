@@ -108,7 +108,7 @@
 
     button, a, label, [role="button"],
     .chip, .rail-item, .rail-brand, .tb-btn, .md-switch,
-    .history-card, .variant-card, .swatch, .seg-btn, .res-option, .sf-option {
+    .history-card, .variant-card, .swatch, .seg-btn, .res-option, .sf-option, .mode-btn {
       -webkit-tap-highlight-color: transparent;
       -webkit-touch-callout: none;
       -webkit-user-select: none;
@@ -250,28 +250,52 @@
       border-radius: 32px; padding: 32px; margin-bottom: 24px;
       border: 1px solid color-mix(in srgb, var(--outline-variant) 35%, transparent);
     }
+    .hero-top-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+    }
     .hero-kicker {
       display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
       background: var(--surface); color: var(--primary); font-family: var(--font-display);
-      font-size: 12px; font-weight: 700; margin-bottom: 12px;
+      font-size: 12px; font-weight: 700;
     }
+
+    .mode-switcher {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      border: 1px solid color-mix(in srgb, var(--outline-variant) 45%, transparent);
+    }
+    .mode-btn {
+      height: 34px; padding: 0 14px; border: none; border-radius: 999px; cursor: pointer;
+      background: transparent; color: var(--on-surface-variant);
+      font-family: var(--font-display); font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background-color 220ms ease, color 220ms ease, transform 200ms var(--spring-spatial);
+    }
+    .mode-btn:active { transform: scale(0.95); }
+    .mode-btn.active { background: var(--primary); color: var(--on-primary); }
+    .mode-btn.active .ms { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
+
     .hero-title {
       font-family: var(--font-display); font-size: clamp(24px, 3.8vw, 42px); font-weight: 800;
-      line-height: 1.1; letter-spacing: -0.03em; max-width: 780px; margin-bottom: 8px;
+      line-height: 1.1; letter-spacing: -0.03em; max-width: 820px; margin-bottom: 8px;
     }
     .hero-sub {
-      color: var(--on-surface-variant); font-size: 14.5px; line-height: 1.5; max-width: 660px; margin-bottom: 22px;
+      color: var(--on-surface-variant); font-size: 14.5px; line-height: 1.5; max-width: 680px; margin-bottom: 22px;
     }
 
     .search-dock { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .search-pill {
-      flex: 1 1 300px; min-width: 0; height: 54px; border-radius: 999px;
+      flex: 1.4 1 280px; min-width: 0; height: 54px; border-radius: 999px;
       background: var(--surface); padding: 0 8px 0 18px;
       display: flex; align-items: center; gap: 8px;
       box-shadow: 0 2px 12px color-mix(in srgb, var(--on-surface) 6%, transparent);
       border: 1.5px solid color-mix(in srgb, var(--outline-variant) 55%, transparent);
       transition: border-color 200ms ease, box-shadow 200ms ease;
     }
+    .search-pill.secondary-pill {
+      flex: 0.85 1 190px; padding: 0 10px 0 16px; display: none;
+    }
+    .search-pill.secondary-pill.visible { display: flex; }
     .search-pill:focus-within {
       border-color: var(--primary);
       box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 18%, transparent);
@@ -321,10 +345,11 @@
       border: 1px solid color-mix(in srgb, var(--outline-variant) 75%, transparent);
       background: color-mix(in srgb, var(--surface) 80%, transparent);
       color: var(--on-surface); font-family: var(--font-display); font-size: 13px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; white-space: nowrap;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
     }
     .chip:hover { background: var(--primary-container); color: var(--on-primary-container); }
     .chip:active { transform: scale(0.95); }
+    .chip-sub { font-size: 11px; opacity: 0.72; font-weight: 500; }
 
     .workspace-grid {
       display: grid;
@@ -350,6 +375,7 @@
     .card-title {
       font-family: var(--font-display); font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px;
     }
+    .card-tags { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .connected-group { display: inline-flex; gap: 3px; background: var(--surface-container); padding: 4px; border-radius: 999px; }
     .seg-btn {
@@ -366,8 +392,9 @@
       position: relative; width: 100%; aspect-ratio: 9 / 14;
       border-radius: 22px; overflow: hidden; background: #0b0d12;
       display: grid; place-items: center; margin: 0 auto;
-      transition: aspect-ratio 360ms var(--spring-spatial);
+      transition: aspect-ratio 360ms var(--spring-spatial), width 360ms var(--spring-spatial);
     }
+    .canvas-stage.ratio-3-4 { aspect-ratio: 3 / 4; }
     .canvas-stage.ratio-1-1 { aspect-ratio: 1 / 1; }
     .canvas-stage.ratio-16-9 { aspect-ratio: 16 / 9; }
 
@@ -464,15 +491,16 @@
     .action-btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
     .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .variants-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+    .variants-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; }
     .variant-card {
       text-align: left; padding: 11px 13px; border-radius: 14px; cursor: pointer; min-width: 0;
       border: 1.5px solid color-mix(in srgb, var(--outline-variant) 50%, transparent);
       background: var(--surface-low); color: var(--on-surface);
+      transition: border-color 180ms ease, background-color 180ms ease;
     }
     .variant-card.active { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }
     .variant-key { font-family: var(--font-display); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
-    .variant-cat { font-size: 11px; opacity: 0.78; margin-top: 2px; }
+    .variant-cat { font-size: 11px; opacity: 0.78; margin-top: 2px; overflow-wrap: anywhere; }
 
     .trace-list { display: flex; flex-direction: column; gap: 10px; }
     .trace-item {
@@ -487,6 +515,7 @@
     }
     .pill-tag.hit { background: var(--tertiary-container); color: var(--on-tertiary-container); }
     .pill-tag.miss { background: var(--error-container); color: var(--on-error-container); }
+    .pill-tag.accent { background: var(--secondary-container); color: var(--on-secondary-container); }
     .trace-detail { font-family: var(--font-mono); font-size: 11.5px; color: var(--on-surface-variant); overflow-wrap: anywhere; }
 
     .settings-grid {
@@ -540,11 +569,13 @@
     .palette-chip.active { border-color: var(--primary); background: var(--primary-container); color: var(--on-primary-container); }
     .palette-chip-dot { width: 12px; height: 12px; border-radius: 50%; }
 
-    .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
     .history-card {
       padding: 14px; border-radius: 18px; background: var(--surface-container); cursor: pointer;
+      display: flex; flex-direction: column; gap: 6px;
     }
     .history-card:active { transform: scale(0.97); }
+    .history-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 
     /* === MD3 BOTTOM SHEET / MODAL === */
     .sheet-backdrop {
@@ -639,12 +670,14 @@
       .content-wrap { padding: 8px 12px 24px; }
 
       .hero-banner { padding: 18px 14px; border-radius: 22px; margin-bottom: 14px; }
-      .hero-kicker { font-size: 11px; padding: 4px 10px; margin-bottom: 8px; }
+      .hero-top-row { margin-bottom: 10px; }
+      .hero-kicker { font-size: 11px; padding: 4px 10px; }
+      .mode-btn { height: 30px; padding: 0 11px; font-size: 12px; }
       .hero-title { font-size: 22px; margin-bottom: 6px; }
       .hero-sub { font-size: 13px; margin-bottom: 14px; }
 
       .search-dock { flex-direction: column; align-items: stretch; gap: 8px; }
-      .search-pill { flex: none; width: 100%; height: 50px; padding: 0 6px 0 14px; }
+      .search-pill, .search-pill.secondary-pill { flex: none; width: 100%; height: 50px; padding: 0 6px 0 14px; }
       .split-btn { width: 100%; height: 48px; }
       .btn-primary-main { flex: 1; }
 
@@ -656,8 +689,10 @@
 
       .card { padding: 14px; border-radius: 22px; }
       .card-header { margin-bottom: 12px; }
+      .seg-btn { padding: 0 9px; }
 
       .canvas-stage { width: min(100%, 290px); max-height: 54dvh; }
+      .canvas-stage.ratio-3-4 { width: min(100%, 310px); max-height: 52dvh; }
       .canvas-stage.ratio-1-1 { width: min(100%, 340px); max-height: 50dvh; }
       .canvas-stage.ratio-16-9 { width: 100%; max-height: 40dvh; }
 
@@ -681,7 +716,7 @@
       <div class="rail-brand" title="AvidTune Canvas Studio" onclick="switchView('studio')">
         <span class="ms filled">graphic_eq</span>
       </div>
-      <button type="button" class="rail-fab" title="Focus Search" onclick="switchView('studio'); document.getElementById('artistInput').focus();">
+      <button type="button" class="rail-fab" title="Focus Search" onclick="switchView('studio'); document.getElementById('primaryInput').focus();">
         <span class="ms">search</span>
       </button>
 
@@ -738,20 +773,34 @@
         <!-- VIEW 1: STUDIO -->
         <section class="view-section active" id="view-studio">
           <div class="hero-banner">
-            <div class="hero-kicker">
-              <span class="ms filled" style="font-size:15px">auto_awesome</span>
-              ArtistCanvasHelper Studio
+            <div class="hero-top-row">
+              <div class="hero-kicker">
+                <span class="ms filled" style="font-size:15px">auto_awesome</span>
+                Artist &amp; Album Canvas Studio
+              </div>
+
+              <div class="mode-switcher" role="tablist" aria-label="Search Target">
+                <button type="button" class="mode-btn active" id="modeBtnArtist" role="tab" aria-selected="true" onclick="setSearchMode('artist')">
+                  <span class="ms" style="font-size:17px">person</span>
+                  <span>Artists</span>
+                </button>
+                <button type="button" class="mode-btn" id="modeBtnAlbum" role="tab" aria-selected="false" onclick="setSearchMode('album')">
+                  <span class="ms" style="font-size:17px">album</span>
+                  <span>Albums</span>
+                </button>
+              </div>
             </div>
-            <h1 class="hero-title">Fetch &amp; download live artist canvases.</h1>
+
+            <h1 class="hero-title">Fetch &amp; download live artist &amp; album canvases.</h1>
             <p class="hero-sub">
-              Resolves <strong>AvidCanvas</strong> &amp; <strong>Apple Music</strong> motion canvases with live HLS/MP4 playback and resolution picker.
+              Resolves <strong>AvidCanvas</strong> &amp; <strong>Apple Music</strong> motion canvases for artists and animated album covers with live HLS/MP4 playback and resolution picker.
             </p>
 
-            <form class="search-dock" onsubmit="event.preventDefault(); fetchArtistCanvas();">
+            <form class="search-dock" onsubmit="event.preventDefault(); fetchCanvas();">
               <div class="search-pill">
-                <span class="ms" style="color:var(--on-surface-variant); font-size:20px">search</span>
-                <input id="artistInput" type="text" enterkeyhint="search" placeholder="Search artist (e.g. The Weeknd)..." autocomplete="off" oninput="toggleClearBtn()" />
-                <button type="button" class="clear-input-btn" id="clearInputBtn" onclick="clearSearchInput()" aria-label="Clear">
+                <span class="ms" id="primarySearchIcon" style="color:var(--on-surface-variant); font-size:20px">search</span>
+                <input id="primaryInput" type="text" enterkeyhint="search" placeholder="Search artist or paste Apple Music URL..." autocomplete="off" oninput="toggleClearBtns()" />
+                <button type="button" class="clear-input-btn" id="clearPrimaryBtn" onclick="clearInput('primaryInput')" aria-label="Clear">
                   <span class="ms" style="font-size:18px">close</span>
                 </button>
                 <button type="button" class="storefront-btn" id="storefrontBtn" onclick="openStorefrontSheet()" title="Apple Music Storefront">
@@ -760,30 +809,30 @@
                 </button>
               </div>
 
+              <div class="search-pill secondary-pill" id="albumArtistWrap">
+                <span class="ms" style="color:var(--on-surface-variant); font-size:19px">person</span>
+                <input id="albumArtistInput" type="text" enterkeyhint="search" placeholder="Artist (optional)" autocomplete="off" oninput="toggleClearBtns()" />
+                <button type="button" class="clear-input-btn" id="clearAlbumArtistBtn" onclick="clearInput('albumArtistInput')" aria-label="Clear artist">
+                  <span class="ms" style="font-size:18px">close</span>
+                </button>
+              </div>
+
               <div class="split-btn">
                 <button type="submit" class="btn-primary-main">
                   <span class="ms">play_arrow</span>
-                  Fetch Canvas
+                  <span>Fetch Canvas</span>
                 </button>
-                <button type="button" class="btn-primary-split" title="Force refresh (bypass cache)" onclick="fetchArtistCanvas(true)">
+                <button type="button" class="btn-primary-split" title="Force refresh (bypass cache)" onclick="fetchCanvas(true)">
                   <span class="ms">refresh</span>
                 </button>
               </div>
             </form>
 
-            <div class="quick-chips">
-              <span class="chip-label">Try:</span>
-              <button type="button" class="chip" onclick="quickSearch('The Weeknd')">The Weeknd</button>
-              <button type="button" class="chip" onclick="quickSearch('Billie Eilish')">Billie Eilish</button>
-              <button type="button" class="chip" onclick="quickSearch('Taylor Swift')">Taylor Swift</button>
-              <button type="button" class="chip" onclick="quickSearch('Kendrick Lamar')">Kendrick Lamar</button>
-              <button type="button" class="chip" onclick="quickSearch('Sabrina Carpenter')">Sabrina Carpenter</button>
-              <button type="button" class="chip" onclick="quickSearch('YUNA')">Yuna</button>
-            </div>
+            <div class="quick-chips" id="quickChips"></div>
           </div>
 
           <div class="workspace-grid">
-            <!-- LEFT: ArtistVideo PLAYER -->
+            <!-- LEFT: CANVAS PREVIEW -->
             <div class="card">
               <div class="card-header">
                 <div class="card-title">
@@ -791,10 +840,11 @@
                   Preview
                 </div>
 
-                <div class="connected-group" role="group" aria-label="Aspect Ratio">
-                  <button type="button" class="seg-btn active" onclick="setAspectRatio('9-14', this)">9:14</button>
-                  <button type="button" class="seg-btn" onclick="setAspectRatio('1-1', this)">1:1</button>
-                  <button type="button" class="seg-btn" onclick="setAspectRatio('16-9', this)">16:9</button>
+                <div class="connected-group" role="group" aria-label="Aspect Ratio" id="ratioGroup">
+                  <button type="button" class="seg-btn active" data-ratio="9-14" onclick="setAspectRatio('9-14', this)">9:14</button>
+                  <button type="button" class="seg-btn" data-ratio="3-4" onclick="setAspectRatio('3-4', this)">3:4</button>
+                  <button type="button" class="seg-btn" data-ratio="1-1" onclick="setAspectRatio('1-1', this)">1:1</button>
+                  <button type="button" class="seg-btn" data-ratio="16-9" onclick="setAspectRatio('16-9', this)">16:9</button>
                 </div>
               </div>
 
@@ -810,11 +860,11 @@
                 <video id="artistVideo" class="canvas-video" loop muted playsinline autoplay></video>
 
                 <div class="stage-empty" id="stageEmpty">
-                  <span class="ms" style="font-size:44px; opacity:.7; margin-bottom:8px">music_video</span>
+                  <span class="ms" style="font-size:44px; opacity:.7; margin-bottom:8px" id="stageEmptyIcon">music_video</span>
                   <div style="font-family:var(--font-display); font-size:16px; font-weight:700; margin-bottom:4px">
                     Ready to preview
                   </div>
-                  <div style="font-size:12.5px; opacity:.75; max-width:230px">
+                  <div style="font-size:12.5px; opacity:.75; max-width:240px" id="stageEmptyText">
                     Search any artist above to resolve and download their canvas.
                   </div>
                 </div>
@@ -855,7 +905,10 @@
                     <span class="ms filled" style="color:var(--primary)">analytics</span>
                     Resolution Result
                   </div>
-                  <span class="pill-tag" id="cacheTag">Ready</span>
+                  <div class="card-tags">
+                    <span class="pill-tag accent" id="resultTypeTag">Artist</span>
+                    <span class="pill-tag" id="cacheTag">Ready</span>
+                  </div>
                 </div>
 
                 <div class="artist-banner">
@@ -946,7 +999,7 @@
               <div class="setting-row">
                 <div class="setting-text">
                   <div class="setting-title">AvidCanvasProvider</div>
-                  <div class="setting-desc">Checks GitHub raw repo (<code>.mp4</code> then <code>.m3u8</code>)</div>
+                  <div class="setting-desc">Checks GitHub raw repo (<code>.mp4</code> then <code>.m3u8</code>) for artist canvases</div>
                 </div>
                 <button type="button" class="md-switch on" id="switchAvid" onclick="toggleProvider('AvidCanvas')"></button>
               </div>
@@ -954,9 +1007,20 @@
               <div class="setting-row">
                 <div class="setting-text">
                   <div class="setting-title">AppleMusicCanvasProvider</div>
-                  <div class="setting-desc">Scrapes WebPlay JWT &amp; queries <code>amp-api.music.apple.com</code></div>
+                  <div class="setting-desc">Scrapes WebPlay JWT &amp; queries <code>amp-api.music.apple.com</code> for artist &amp; album <code>editorialVideo</code></div>
                 </div>
                 <button type="button" class="md-switch on" id="switchApple" onclick="toggleProvider('Apple Music')"></button>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-text">
+                  <div class="setting-title">Preferred Album Motion</div>
+                  <div class="setting-desc">Auto-selected ratio when an album has both square and tall animated art</div>
+                </div>
+                <div class="connected-group" role="group" aria-label="Preferred Album Ratio">
+                  <button type="button" class="seg-btn active" id="albumRatioSquare" onclick="setPreferredAlbumRatio('square')">1:1</button>
+                  <button type="button" class="seg-btn" id="albumRatioTall" onclick="setPreferredAlbumRatio('tall')">3:4</button>
+                </div>
               </div>
             </div>
 
@@ -1038,7 +1102,7 @@
       <div class="sheet-header">
         <div>
           <div class="sheet-title">Apple Music Storefront</div>
-          <div class="sheet-sub">Select catalog region for artist search</div>
+          <div class="sheet-sub">Select catalog region for artist &amp; album search</div>
         </div>
         <button type="button" class="icon-btn" onclick="closeSheet('sfSheet')" aria-label="Close">
           <span class="ms">close</span>
@@ -1062,15 +1126,52 @@
       { code: 'sg', label: 'Singapore' },
     ];
 
+    const QUICK_SAMPLES = {
+      artist: [
+        { query: 'The Weeknd' },
+        { query: 'Billie Eilish' },
+        { query: 'Taylor Swift' },
+        { query: 'Kendrick Lamar' },
+        { query: 'Sabrina Carpenter' },
+        { query: 'Yuna' },
+      ],
+      album: [
+        { query: 'After Hours', artist: 'The Weeknd' },
+        { query: 'HIT ME HARD AND SOFT', artist: 'Billie Eilish' },
+        { query: 'The Tortured Poets Department', artist: 'Taylor Swift' },
+        { query: 'GNX', artist: 'Kendrick Lamar' },
+        { query: "Short n' Sweet", artist: 'Sabrina Carpenter' },
+        { query: 'BRAT', artist: 'Charli xcx' },
+      ],
+    };
+
+    const VARIANT_META = {
+      motionDetailSquare: { label: 'Square Detail Motion', ratio: '1-1', ratioText: '1:1' },
+      motionSquareVideo1x1: { label: 'Square Cover Motion', ratio: '1-1', ratioText: '1:1' },
+      motionDetailTall: { label: 'Tall Detail Motion', ratio: '3-4', ratioText: '3:4' },
+      motionTallVideo3x4: { label: 'Tall Cover Motion', ratio: '3-4', ratioText: '3:4' },
+      motionArtistFullscreen9x16: { label: 'Artist Fullscreen', ratio: '9-14', ratioText: '9:16' },
+      motionArtistWide16x9: { label: 'Artist Wide Header', ratio: '16-9', ratioText: '16:9' },
+      motionArtistSquare1x1: { label: 'Artist Square', ratio: '1-1', ratioText: '1:1' },
+      avidCanvas: { label: 'AvidCanvas Stream', ratio: '9-14', ratioText: '9:14' },
+    };
+
     const state = {
       theme: localStorage.getItem('at_theme') || 'light',
       palette: localStorage.getItem('at_palette') || 'google-blue',
       storefront: localStorage.getItem('at_sf') || 'us',
+      searchMode: localStorage.getItem('at_mode') || 'artist',
+      albumRatio: localStorage.getItem('at_album_ratio') || 'square',
       enabled: JSON.parse(localStorage.getItem('at_enabled') || '{"AvidCanvas":true,"Apple Music":true}'),
       order: JSON.parse(localStorage.getItem('at_order') || '["AvidCanvas","Apple Music"]'),
       history: JSON.parse(localStorage.getItem('at_history') || '[]'),
       currentUrl: null,
+      currentType: 'artist',
       currentArtist: 'artist',
+      currentAlbum: '',
+      currentVariantKey: '',
+      currentVariants: [],
+      currentProvider: '',
       hls: null,
       backendOnline: false,
       downloading: false,
@@ -1083,6 +1184,7 @@
       applyTheme(state.theme);
       setPalette(state.palette, false);
       setStorefront(state.storefront, false);
+      setSearchMode(state.searchMode, false);
       syncSettingsUI();
       renderHistory();
       checkBackendHealth();
@@ -1133,6 +1235,57 @@
       closeSheet('sfSheet');
     }
 
+    function setSearchMode(mode, save = true) {
+      state.searchMode = mode === 'album' ? 'album' : 'artist';
+      if (save) localStorage.setItem('at_mode', state.searchMode);
+
+      const isAlbum = state.searchMode === 'album';
+      document.getElementById('modeBtnArtist').classList.toggle('active', !isAlbum);
+      document.getElementById('modeBtnArtist').setAttribute('aria-selected', String(!isAlbum));
+      document.getElementById('modeBtnAlbum').classList.toggle('active', isAlbum);
+      document.getElementById('modeBtnAlbum').setAttribute('aria-selected', String(isAlbum));
+
+      document.getElementById('albumArtistWrap').classList.toggle('visible', isAlbum);
+      document.getElementById('primarySearchIcon').textContent = isAlbum ? 'album' : 'search';
+      document.getElementById('primaryInput').placeholder = isAlbum
+        ? 'Search album or paste Apple Music URL...'
+        : 'Search artist or paste Apple Music URL...';
+
+      if (!state.currentUrl) {
+        document.getElementById('resultTypeTag').textContent = isAlbum ? 'Album' : 'Artist';
+        document.getElementById('resultArtistName').textContent = isAlbum ? 'No album queried yet' : 'No artist queried yet';
+        document.getElementById('resultArtistSub').textContent = isAlbum
+          ? `Storefront: ${state.storefront.toUpperCase()} · Apple Music editorialVideo`
+          : `Storefront: ${state.storefront.toUpperCase()} · ${state.order.join(' → ')}`;
+        document.getElementById('stageEmptyIcon').textContent = isAlbum ? 'album' : 'music_video';
+        document.getElementById('stageEmptyText').textContent = isAlbum
+          ? 'Search any album above to resolve animated cover motion & download.'
+          : 'Search any artist above to resolve and download their canvas.';
+
+        const targetRatio = isAlbum ? (state.albumRatio === 'tall' ? '3-4' : '1-1') : '9-14';
+        applyAspectRatioByKey(targetRatio);
+      }
+
+      renderQuickChips();
+    }
+
+    function renderQuickChips() {
+      const container = document.getElementById('quickChips');
+      const items = QUICK_SAMPLES[state.searchMode] || QUICK_SAMPLES.artist;
+      container.innerHTML = `<span class="chip-label">Try:</span>`;
+
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.innerHTML = item.artist
+          ? `<span>${escapeHtml(item.query)}</span><span class="chip-sub">${escapeHtml(item.artist)}</span>`
+          : `<span>${escapeHtml(item.query)}</span>`;
+        btn.addEventListener('click', () => quickSearch(item.query, state.searchMode, item.artist || ''));
+        container.appendChild(btn);
+      });
+    }
+
     function openStorefrontSheet() {
       const grid = document.getElementById('sfGrid');
       grid.innerHTML = STOREFRONTS.map(sf => `
@@ -1156,34 +1309,69 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function toggleClearBtn() {
-      const val = document.getElementById('artistInput').value;
-      document.getElementById('clearInputBtn').classList.toggle('visible', val.length > 0);
+    function toggleClearBtns() {
+      document.getElementById('clearPrimaryBtn').classList.toggle('visible', document.getElementById('primaryInput').value.length > 0);
+      document.getElementById('clearAlbumArtistBtn').classList.toggle('visible', document.getElementById('albumArtistInput').value.length > 0);
     }
 
-    function clearSearchInput() {
-      const input = document.getElementById('artistInput');
+    function clearInput(id) {
+      const input = document.getElementById(id);
       input.value = '';
-      toggleClearBtn();
+      toggleClearBtns();
       input.focus();
     }
 
-    function quickSearch(name) {
-      document.getElementById('artistInput').value = name;
-      toggleClearBtn();
+    function quickSearch(query, mode = state.searchMode, artistFilter = '', storefront = null) {
+      if (storefront) setStorefront(storefront, true);
+      if (mode !== state.searchMode) setSearchMode(mode);
+      document.getElementById('primaryInput').value = query;
+      document.getElementById('albumArtistInput').value = mode === 'album' ? (artistFilter || '') : '';
+      toggleClearBtns();
       switchView('studio');
-      fetchArtistCanvas();
+      fetchCanvas();
     }
 
-    async function fetchArtistCanvas(forceRefresh = false) {
-      const inputEl = document.getElementById('artistInput');
-      const artist = inputEl.value.trim();
-      const storefront = state.storefront;
-      if (!artist) {
-        showSnackbar('Enter an artist name first');
+    function parseAppleMusicInput(raw) {
+      const match = raw.match(/^https?:\/\/music\.apple\.com\/([a-z]{2})\/(album|artist)\/(?:([^/?#]+)\/)?(\d+)/i);
+      if (!match) return null;
+      const [, sf, kind, slug, id] = match;
+      const readable = slug ? decodeURIComponent(slug).replace(/-/g, ' ') : id;
+      return {
+        storefront: sf.toLowerCase(),
+        type: kind.toLowerCase(),
+        id,
+        textQuery: readable,
+      };
+    }
+
+    async function fetchCanvas(forceRefresh = false) {
+      const inputEl = document.getElementById('primaryInput');
+      const artistFilterEl = document.getElementById('albumArtistInput');
+      const rawQuery = inputEl.value.trim();
+
+      if (!rawQuery) {
+        showSnackbar(state.searchMode === 'album' ? 'Enter an album title first' : 'Enter an artist name first');
         return;
       }
       inputEl.blur();
+      artistFilterEl.blur();
+
+      const parsedUrl = parseAppleMusicInput(rawQuery);
+      let mode = state.searchMode;
+      let storefront = state.storefront;
+      let textQuery = rawQuery;
+      let appleId = null;
+
+      if (parsedUrl) {
+        mode = parsedUrl.type;
+        if (mode !== state.searchMode) setSearchMode(mode);
+        storefront = parsedUrl.storefront;
+        setStorefront(storefront);
+        appleId = parsedUrl.id;
+        textQuery = parsedUrl.textQuery;
+      }
+
+      const albumArtist = mode === 'album' ? artistFilterEl.value.trim() : '';
 
       const enabledList = state.order.filter(p => state.enabled[p]);
       if (enabledList.length === 0) {
@@ -1191,25 +1379,48 @@
         return;
       }
 
-      setStageState('loading', `Querying ${enabledList.join(' → ')}...`);
+      setStageState('loading', mode === 'album' ? 'Querying Apple Music albums...' : `Querying ${enabledList.join(' → ')}...`);
 
       try {
         let data;
         if (state.backendOnline) {
           const params = new URLSearchParams({
-            artist,
+            type: mode,
             storefront,
             order: state.order.join(','),
             enabled: enabledList.join(','),
             refresh: forceRefresh ? 'true' : 'false',
           });
+
+          if (mode === 'album') {
+            params.set('album', textQuery);
+            params.set('prefer', state.albumRatio);
+            if (albumArtist) params.set('artist', albumArtist);
+          } else {
+            params.set('artist', textQuery);
+          }
+          if (appleId) params.set('id', appleId);
+
           const res = await fetch(`/api/canvas?${params}`);
-          data = await res.json();
+          const payload = await res.json().catch(() => ({}));
+
+          const isOldArtistOnlyResponse = mode === 'album' && (
+            !res.ok ||
+            (!payload.type && !payload.matchedAlbum && (payload.matchedArtist || payload.error))
+          );
+
+          if (isOldArtistOnlyResponse) {
+            data = await clientSideAlbumFallback(textQuery, albumArtist, storefront, appleId, true);
+          } else {
+            data = payload;
+          }
         } else {
-          data = await clientSideAvidFallback(artist, storefront);
+          data = mode === 'album'
+            ? await clientSideAlbumFallback(textQuery, albumArtist, storefront, appleId, false)
+            : await clientSideAvidFallback(textQuery, storefront);
         }
 
-        renderResult(data);
+        renderResult({ ...data, _queryMeta: { mode, query: textQuery, artistFilter: albumArtist } });
         checkBackendHealth();
       } catch (err) {
         setStageState('empty');
@@ -1240,6 +1451,7 @@
       }
 
       return {
+        type: 'artist',
         artist, storefront, fromCache: false,
         resolvedUrl, resolvedProvider: resolvedUrl ? 'AvidCanvas' : null,
         resolvedMimeType: mimeType,
@@ -1252,30 +1464,185 @@
       };
     }
 
+    async function clientSideAlbumFallback(album, artistFilter, storefront, appleId, backendMissingAlbumSupport) {
+      let matchedAlbum = null;
+      const itunesCandidates = [];
+
+      try {
+        const term = [album, artistFilter].filter(Boolean).join(' ');
+        const url = appleId
+          ? `https://itunes.apple.com/lookup?id=${encodeURIComponent(appleId)}&country=${encodeURIComponent(storefront)}`
+          : `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=album&country=${encodeURIComponent(storefront)}&limit=8`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const json = await res.json();
+          const results = (json.results || []).filter(r => r.collectionType === 'Album' || r.wrapperType === 'collection');
+          if (results.length > 0) {
+            const best = pickBestItunesAlbum(results, album, artistFilter);
+            matchedAlbum = {
+              id: String(best.collectionId || ''),
+              name: best.collectionName || album,
+              artistName: best.artistName || artistFilter || '',
+              releaseDate: best.releaseDate || '',
+              trackCount: best.trackCount || 0,
+              genres: best.primaryGenreName ? [best.primaryGenreName] : [],
+              artworkUrl: (best.artworkUrl100 || '').replace(/100x100bb/, '600x600bb'),
+            };
+            results.slice(0, 4).forEach(r => {
+              itunesCandidates.push({ name: `${r.collectionName} — ${r.artistName}`, score: r === best ? 'best' : 'match' });
+            });
+          }
+        }
+      } catch {
+        // Ignore CORS/network errors on static iTunes fallback
+      }
+
+      return {
+        type: 'album',
+        album,
+        artist: artistFilter,
+        storefront,
+        fromCache: false,
+        resolvedUrl: null,
+        resolvedProvider: null,
+        resolvedMimeType: null,
+        matchedAlbum,
+        variants: [],
+        traces: [
+          { provider: 'AvidCanvas', skipped: true, reason: 'Artist canvases only' },
+          {
+            provider: 'Apple Music (Album Motion)',
+            skipped: true,
+            reason: backendMissingAlbumSupport
+              ? 'Backend /api/canvas does not handle type=album yet (returned artist response or error)'
+              : 'Backend proxy offline — required for amp-api.music.apple.com album editorialVideo',
+          },
+          {
+            provider: 'iTunes Catalog (Static Metadata)',
+            url: matchedAlbum ? 'metadata-only' : null,
+            candidates: itunesCandidates,
+            durationMs: 0,
+            detailText: matchedAlbum
+              ? `Found "${matchedAlbum.name}" by ${matchedAlbum.artistName} (static cover art resolved; proxy needed for animated video)`
+              : 'No matching album found in iTunes Search API',
+          },
+        ],
+      };
+    }
+
+    function pickBestItunesAlbum(results, albumQuery, artistFilter) {
+      const q = albumQuery.toLowerCase();
+      const a = (artistFilter || '').toLowerCase();
+      let best = results[0];
+      let bestScore = -1;
+      for (const item of results) {
+        let score = 0;
+        const col = (item.collectionName || '').toLowerCase();
+        const art = (item.artistName || '').toLowerCase();
+        if (col === q) score += 10;
+        else if (col.includes(q)) score += 5;
+        if (a) {
+          if (art === a) score += 8;
+          else if (art.includes(a)) score += 4;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = item;
+        }
+      }
+      return best;
+    }
+
+    function getVariantMeta(key) {
+      if (VARIANT_META[key]) return VARIANT_META[key];
+      const lower = (key || '').toLowerCase();
+      if (lower.includes('square') || lower.includes('1x1')) return { label: key, ratio: '1-1', ratioText: '1:1' };
+      if (lower.includes('tall') || lower.includes('3x4')) return { label: key, ratio: '3-4', ratioText: '3:4' };
+      if (lower.includes('wide') || lower.includes('16x9')) return { label: key, ratio: '16-9', ratioText: '16:9' };
+      return { label: key || 'Stream', ratio: '9-14', ratioText: '9:14' };
+    }
+
+    function chooseInitialVariant(variants, resolvedUrl, type) {
+      if (!variants || variants.length === 0) return { url: resolvedUrl, key: '', idx: -1 };
+
+      if (type === 'album') {
+        const wantTall = state.albumRatio === 'tall';
+        const matchIdx = variants.findIndex(v => {
+          const k = (v.key || '').toLowerCase();
+          return wantTall ? (k.includes('tall') || k.includes('3x4')) : (k.includes('square') || k.includes('1x1'));
+        });
+        if (matchIdx !== -1) {
+          return { url: variants[matchIdx].videoUrl, key: variants[matchIdx].key, idx: matchIdx };
+        }
+      }
+
+      const urlIdx = variants.findIndex(v => v.videoUrl === resolvedUrl);
+      const idx = urlIdx !== -1 ? urlIdx : 0;
+      return { url: variants[idx].videoUrl || resolvedUrl, key: variants[idx].key || '', idx };
+    }
+
     function renderResult(data) {
+      const resultType = data.type || (data.matchedAlbum ? 'album' : (data._queryMeta?.mode || state.searchMode));
+      state.currentType = resultType;
+      state.currentVariants = Array.isArray(data.variants) ? data.variants : [];
+      state.currentProvider = data.resolvedProvider || '';
+
+      const typeTag = document.getElementById('resultTypeTag');
+      typeTag.textContent = resultType === 'album' ? 'Album' : 'Artist';
+
       const cacheTag = document.getElementById('cacheTag');
-      cacheTag.textContent = data.fromCache ? 'Cached' : (data.resolvedUrl ? 'Live' : 'Not Found');
-      cacheTag.className = 'pill-tag ' + (data.resolvedUrl ? 'hit' : 'miss');
+      if (data.resolvedUrl) {
+        cacheTag.textContent = data.fromCache ? 'Cached' : 'Live';
+        cacheTag.className = 'pill-tag hit';
+      } else if (data.matchedAlbum || data.matchedArtist) {
+        cacheTag.textContent = 'Metadata Only';
+        cacheTag.className = 'pill-tag';
+      } else {
+        cacheTag.textContent = 'Not Found';
+        cacheTag.className = 'pill-tag miss';
+      }
 
       const nameEl = document.getElementById('resultArtistName');
       const subEl = document.getElementById('resultArtistSub');
       const avatarEl = document.getElementById('artistAvatar');
 
-      if (data.matchedArtist) {
-        state.currentArtist = data.matchedArtist.name || data.artist;
+      if (resultType === 'album' && data.matchedAlbum) {
+        const alb = data.matchedAlbum;
+        state.currentAlbum = alb.name || data.album || '';
+        state.currentArtist = alb.artistName || data.artist || 'album';
+        nameEl.textContent = alb.name || data.album;
+
+        const year = alb.releaseDate ? String(alb.releaseDate).slice(0, 4) : '';
+        const tracks = alb.trackCount ? `${alb.trackCount} tracks` : '';
+        const genres = (alb.genres || []).slice(0, 2).join(' · ');
+        const sf = (data.storefront || state.storefront).toUpperCase();
+        subEl.textContent = [alb.artistName, year, tracks, genres, sf].filter(Boolean).join(' · ');
+
+        if (alb.artworkUrl) {
+          avatarEl.innerHTML = `<img src="${escapeHtml(alb.artworkUrl)}" alt="" style="width:100%;height:100%;object-fit:cover" />`;
+        } else {
+          avatarEl.textContent = (alb.name || 'A').charAt(0).toUpperCase();
+        }
+      } else if (data.matchedArtist) {
+        state.currentArtist = data.matchedArtist.name || data.artist || 'artist';
+        state.currentAlbum = '';
         nameEl.textContent = data.matchedArtist.name;
         const genres = (data.matchedArtist.genres || []).slice(0, 2).join(' · ') || 'Artist';
-        subEl.textContent = `${genres} · ${data.storefront.toUpperCase()}`;
+        subEl.textContent = `${genres} · ${(data.storefront || state.storefront).toUpperCase()}`;
         if (data.matchedArtist.artworkUrl) {
-          avatarEl.innerHTML = `<img src="${data.matchedArtist.artworkUrl}" alt="" style="width:100%;height:100%;object-fit:cover" />`;
+          avatarEl.innerHTML = `<img src="${escapeHtml(data.matchedArtist.artworkUrl)}" alt="" style="width:100%;height:100%;object-fit:cover" />`;
         } else {
           avatarEl.textContent = data.matchedArtist.name.charAt(0).toUpperCase();
         }
       } else {
-        state.currentArtist = data.artist;
-        nameEl.textContent = data.artist;
-        subEl.textContent = `Storefront: ${data.storefront.toUpperCase()} · ${state.order.join(' → ')}`;
-        avatarEl.textContent = data.artist.charAt(0).toUpperCase();
+        const title = data.album || data.artist || data._queryMeta?.query || 'Unknown';
+        state.currentAlbum = resultType === 'album' ? title : '';
+        state.currentArtist = resultType === 'album' ? (data.artist || data._queryMeta?.artistFilter || 'album') : title;
+        nameEl.textContent = title;
+        subEl.textContent = resultType === 'album'
+          ? [data.artist || data._queryMeta?.artistFilter, `Storefront: ${(data.storefront || state.storefront).toUpperCase()}`, 'Apple Music editorialVideo'].filter(Boolean).join(' · ')
+          : `Storefront: ${(data.storefront || state.storefront).toUpperCase()} · ${state.order.join(' → ')}`;
+        avatarEl.textContent = title.charAt(0).toUpperCase();
       }
 
       const traceList = document.getElementById('traceList');
@@ -1283,10 +1650,11 @@
         const tagClass = t.url ? 'hit' : (t.skipped ? '' : 'miss');
         const tagLabel = t.url ? `Match · ${t.durationMs ?? 0}ms` : (t.skipped ? 'Skipped' : `Miss · ${t.durationMs ?? 0}ms`);
         let detail = '';
-        if (t.skipped) detail = t.reason;
-        else if (t.error) detail = `Error: ${t.error}`;
-        else if (t.checks) detail = t.checks.map(c => `${c.ok ? '✓' : '✗'} [${c.status}] ${c.url}`).join('<br>');
-        else detail = `Token: ${t.tokenSource || 'n/a'} · Hits: ${(t.candidates || []).map(c => `${c.name} (${c.score})`).join(', ') || 'none'}`;
+        if (t.detailText) detail = escapeHtml(t.detailText);
+        else if (t.skipped) detail = escapeHtml(t.reason || 'Skipped');
+        else if (t.error) detail = `Error: ${escapeHtml(t.error)}`;
+        else if (t.checks) detail = t.checks.map(c => `${c.ok ? '✓' : '✗'} [${c.status}] ${escapeHtml(c.url)}`).join('<br>');
+        else detail = `Token: ${escapeHtml(t.tokenSource || 'n/a')} · Hits: ${(t.candidates || []).map(c => `${escapeHtml(c.name)} (${escapeHtml(c.score)})`).join(', ') || 'none'}`;
 
         return `
           <div class="trace-item">
@@ -1298,49 +1666,72 @@
           </div>`;
       }).join('');
 
+      const initial = chooseInitialVariant(state.currentVariants, data.resolvedUrl, resultType);
+
       const variantsCard = document.getElementById('variantsCard');
       const variantsGrid = document.getElementById('variantsGrid');
-      if (data.variants && data.variants.length > 0) {
+      if (state.currentVariants.length > 0) {
         variantsCard.style.display = 'block';
-        document.getElementById('variantCountTag').textContent = `${data.variants.length} stream${data.variants.length > 1 ? 's' : ''}`;
-        variantsGrid.innerHTML = data.variants.map((v, idx) => `
-          <button type="button" class="variant-card ${idx === 0 ? 'active' : ''}" onclick="selectVariant(this, '${escapeHtml(v.videoUrl)}', '${escapeHtml(data.resolvedProvider || '')}')">
-            <div class="variant-key">${escapeHtml(v.key)}</div>
-            <div class="variant-cat">${escapeHtml(v.category)}${v.preferred ? ' · Preferred' : ''}</div>
-          </button>`).join('');
+        document.getElementById('variantCountTag').textContent = `${state.currentVariants.length} stream${state.currentVariants.length > 1 ? 's' : ''}`;
+        variantsGrid.innerHTML = state.currentVariants.map((v, idx) => {
+          const meta = getVariantMeta(v.key);
+          const isActive = idx === initial.idx;
+          return `
+            <button type="button" class="variant-card ${isActive ? 'active' : ''}" onclick="selectVariantByIndex(${idx})">
+              <div class="variant-key">${escapeHtml(meta.label)}</div>
+              <div class="variant-cat">${escapeHtml(v.key)} · ${meta.ratioText}${v.preferred ? ' · Preferred' : ''}</div>
+            </button>`;
+        }).join('');
       } else {
         variantsCard.style.display = 'none';
       }
 
-      const hasUrl = Boolean(data.resolvedUrl);
+      const activeUrl = initial.url || data.resolvedUrl;
+      const hasUrl = Boolean(activeUrl);
       document.getElementById('mainDownloadBtn').disabled = !hasUrl;
       document.getElementById('mainCopyBtn').disabled = !hasUrl;
 
       if (hasUrl) {
-        playCanvasStream(data.resolvedUrl, data.resolvedProvider);
-        saveHistory(data);
+        playCanvasStream(activeUrl, data.resolvedProvider, initial.key);
+        saveHistory(data, resultType);
       } else {
         state.currentUrl = null;
+        state.currentVariantKey = '';
         state.hlsQualities = null;
-        document.getElementById('resolvedUrlCode').textContent = 'No canvas found across enabled providers.';
-        document.getElementById('providerBadge').innerHTML = `<span class="ms" style="font-size:14px">info</span><span>No Canvas</span>`;
+        document.getElementById('resolvedUrlCode').textContent = resultType === 'album'
+          ? 'No animated album cover found for this release.'
+          : 'No canvas found across enabled providers.';
+        document.getElementById('providerBadge').innerHTML = `<span class="ms" style="font-size:14px">info</span><span>No Motion</span>`;
         document.getElementById('mimeBadge').style.display = 'none';
+        document.getElementById('stageEmptyIcon').textContent = resultType === 'album' ? 'album' : 'music_video';
+        document.getElementById('stageEmptyText').textContent = resultType === 'album'
+          ? 'This album may only have static artwork, or requires the backend proxy.'
+          : 'No animated canvas was found for this artist.';
         stopVideo();
         setStageState('empty');
       }
     }
 
-    function selectVariant(btn, url, provider) {
-      document.querySelectorAll('.variant-card').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      playCanvasStream(url, provider);
+    function selectVariantByIndex(idx) {
+      const variant = state.currentVariants[idx];
+      if (!variant) return;
+      document.querySelectorAll('.variant-card').forEach((c, i) => c.classList.toggle('active', i === idx));
+      playCanvasStream(variant.videoUrl, state.currentProvider, variant.key);
     }
 
-    function playCanvasStream(url, provider) {
+    function playCanvasStream(url, provider, variantKey = '') {
       state.currentUrl = url;
+      state.currentVariantKey = variantKey;
       state.hlsQualities = null;
       document.getElementById('resolvedUrlCode').textContent = url;
       document.getElementById('providerBadge').innerHTML = `<span class="ms filled" style="font-size:14px">bolt</span><span>${escapeHtml(provider || 'Stream')}</span>`;
+
+      if (variantKey) {
+        const meta = getVariantMeta(variantKey);
+        applyAspectRatioByKey(meta.ratio);
+      } else if (state.currentType === 'album') {
+        applyAspectRatioByKey(state.albumRatio === 'tall' ? '3-4' : '1-1');
+      }
 
       const isHls = url.toLowerCase().includes('.m3u8');
       const mimeBadge = document.getElementById('mimeBadge');
@@ -1380,11 +1771,19 @@
       if (loadingSub) document.getElementById('loadingSub').textContent = loadingSub;
     }
 
+    function applyAspectRatioByKey(ratio) {
+      const group = document.getElementById('ratioGroup');
+      group.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.ratio === ratio));
+      const stage = document.getElementById('canvasStage');
+      stage.classList.remove('ratio-3-4', 'ratio-1-1', 'ratio-16-9');
+      if (ratio !== '9-14') stage.classList.add(`ratio-${ratio}`);
+    }
+
     function setAspectRatio(ratio, btn) {
-      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#ratioGroup .seg-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const stage = document.getElementById('canvasStage');
-      stage.classList.remove('ratio-1-1', 'ratio-16-9');
+      stage.classList.remove('ratio-3-4', 'ratio-1-1', 'ratio-16-9');
       if (ratio !== '9-14') stage.classList.add(`ratio-${ratio}`);
     }
 
@@ -1540,7 +1939,9 @@
         resList.innerHTML = parsed.variants.map((v, idx) => {
           const sizeStr = formatBytesEstimate(v.estBytes);
           const brStr = formatBitrate(v.avgBandwidth);
-          const qualityTag = v.pixels >= 3840 * 2160 ? '4K' : (Math.min(v.width, v.height) >= 1080 ? 'FHD' : (Math.min(v.width, v.height) >= 720 ? 'HD' : ''));
+          const minDim = Math.min(v.width, v.height);
+          const maxDim = Math.max(v.width, v.height);
+          const qualityTag = maxDim >= 3840 ? '4K' : (minDim >= 2160 ? 'UHD' : (minDim >= 1080 ? 'FHD' : (minDim >= 720 ? 'HD' : '')));
           return `
             <button type="button" class="res-option ${v.recommended ? 'recommended' : ''}" onclick="downloadHlsVariant(${idx})">
               <div class="res-left">
@@ -1565,11 +1966,26 @@
       }
     }
 
-    function safeFilenameBase() {
-      return (state.currentArtist || 'artist')
+    function slugify(str) {
+      return String(str || '')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '_')
-        .replace(/^_|_$/g, '') || 'artist';
+        .replace(/^_|_$/g, '');
+    }
+
+    function safeFilenameBase() {
+      const artistSlug = slugify(state.currentArtist);
+      if (state.currentType === 'album') {
+        const albumSlug = slugify(state.currentAlbum) || 'album';
+        const vMeta = getVariantMeta(state.currentVariantKey);
+        const ratioSlug = vMeta.ratio ? vMeta.ratio.replace('-', 'x') : '';
+        const parts = [];
+        if (artistSlug && artistSlug !== 'album') parts.push(artistSlug);
+        parts.push(albumSlug);
+        if (ratioSlug) parts.push(ratioSlug);
+        return parts.join('_');
+      }
+      return artistSlug || 'artist';
     }
 
     function setDownloadBusy(busy, label = 'Download Video') {
@@ -1665,7 +2081,6 @@
       const views = buffers.map(b => new DataView(b));
       const minTfdtByTrack = new Map();
 
-      // Pass 1: find earliest tfdt per track_ID
       for (const view of views) {
         walkBoxes(view, 0, view.byteLength, (type, pos, hdr, boxEnd) => {
           if (type !== 'moof') return;
@@ -1698,7 +2113,6 @@
       const hasOffset = [...minTfdtByTrack.values()].some(v => v > 0n);
       if (!hasOffset) return buffers;
 
-      // Pass 2: shift tfdt, sidx, and matching elst entries back to 0:00
       for (const view of views) {
         walkBoxes(view, 0, view.byteLength, (type, pos, hdr, boxEnd) => {
           if (type === 'moof') {
@@ -1827,10 +2241,23 @@
 
         if (parts.length === 0) throw new Error('No media segments');
 
-        const chunks = [];
-        for (let i = 0; i < parts.length; i++) {
-          setDownloadBusy(true, `${i + 1}/${parts.length}...`);
-          chunks.push(await fetchPartBuffer(parts[i].url, parts[i].range));
+        let chunks = [];
+        try {
+          for (let i = 0; i < parts.length; i++) {
+            setDownloadBusy(true, `${i + 1}/${parts.length}...`);
+            chunks.push(await fetchPartBuffer(parts[i].url, parts[i].range));
+          }
+        } catch (rangeErr) {
+          // Apple Music animated album covers often use single-MP4 + EXT-X-BYTERANGE;
+          // if CORS preflight blocks the Range header, fetch the single MP4 directly and slice locally.
+          const singleFileByterange = parts.every(p => p.url === parts[0].url && p.range);
+          if (!singleFileByterange) throw rangeErr;
+
+          setDownloadBusy(true, 'Downloading...');
+          const res = await fetch(parts[0].url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const fullBuf = await res.arrayBuffer();
+          chunks = parts.map(p => fullBuf.slice(p.range.start, p.range.end + 1));
         }
 
         const finalChunks = isFmp4 ? rebaseFmp4Timestamps(chunks) : chunks;
@@ -1859,14 +2286,35 @@
       window.open(state.currentUrl, '_blank', 'noopener');
     }
 
-    function saveHistory(data) {
+    function saveHistory(data, resultType) {
+      const isAlbum = resultType === 'album';
+      const title = isAlbum
+        ? (data.matchedAlbum?.name || data.album || data._queryMeta?.query || 'Album')
+        : (data.matchedArtist?.name || data.artist || data._queryMeta?.query || 'Artist');
+      const artistFilter = isAlbum
+        ? (data.matchedAlbum?.artistName || data.artist || data._queryMeta?.artistFilter || '')
+        : '';
+
       const entry = {
-        artist: data.matchedArtist?.name || data.artist,
-        provider: data.resolvedProvider,
-        storefront: data.storefront,
+        type: resultType,
+        title,
+        artistFilter,
+        provider: data.resolvedProvider || 'Stream',
+        storefront: data.storefront || state.storefront,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
-      state.history = [entry, ...state.history.filter(h => h.artist.toLowerCase() !== entry.artist.toLowerCase())].slice(0, 12);
+
+      const dedupeKey = `${entry.type}|${entry.title.toLowerCase()}|${entry.artistFilter.toLowerCase()}`;
+      state.history = [
+        entry,
+        ...state.history.filter(h => {
+          const hType = h.type || 'artist';
+          const hTitle = (h.title || h.artist || '').toLowerCase();
+          const hFilter = (h.artistFilter || '').toLowerCase();
+          return `${hType}|${hTitle}|${hFilter}` !== dedupeKey;
+        }),
+      ].slice(0, 16);
+
       localStorage.setItem('at_history', JSON.stringify(state.history));
       renderHistory();
     }
@@ -1874,14 +2322,34 @@
     function renderHistory() {
       const grid = document.getElementById('historyGrid');
       if (state.history.length === 0) {
-        grid.innerHTML = `<div style="color:var(--on-surface-variant); font-size:14px">No recent lookups yet. Search an artist in Studio.</div>`;
+        grid.innerHTML = `<div style="color:var(--on-surface-variant); font-size:14px">No recent lookups yet. Search an artist or album in Studio.</div>`;
         return;
       }
-      grid.innerHTML = state.history.map(h => `
-        <div class="history-card" onclick="quickSearch('${escapeHtml(h.artist)}')">
-          <div style="font-family:var(--font-display); font-weight:700; font-size:15px; margin-bottom:4px">${escapeHtml(h.artist)}</div>
-          <div style="font-size:12px; color:var(--on-surface-variant)">${escapeHtml(h.provider)} · ${h.storefront.toUpperCase()} · ${h.time}</div>
-        </div>`).join('');
+      grid.innerHTML = state.history.map((h, idx) => {
+        const type = h.type || 'artist';
+        const title = h.title || h.artist || 'Unknown';
+        const subtitleParts = [
+          type === 'album' && h.artistFilter ? h.artistFilter : null,
+          h.provider,
+          (h.storefront || 'us').toUpperCase(),
+          h.time,
+        ].filter(Boolean);
+
+        return `
+          <div class="history-card" onclick="loadHistoryByIndex(${idx})">
+            <div class="history-card-top">
+              <div style="font-family:var(--font-display); font-weight:700; font-size:15px">${escapeHtml(title)}</div>
+              <span class="pill-tag ${type === 'album' ? 'accent' : ''}">${type === 'album' ? 'Album' : 'Artist'}</span>
+            </div>
+            <div style="font-size:12px; color:var(--on-surface-variant)">${escapeHtml(subtitleParts.join(' · '))}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function loadHistoryByIndex(idx) {
+      const h = state.history[idx];
+      if (!h) return;
+      quickSearch(h.title || h.artist, h.type || 'artist', h.artistFilter || '', h.storefront || null);
     }
 
     function clearHistory() {
@@ -1904,10 +2372,19 @@
       showSnackbar(`Order: ${state.order.join(' → ')}`);
     }
 
+    function setPreferredAlbumRatio(ratio) {
+      state.albumRatio = ratio === 'tall' ? 'tall' : 'square';
+      localStorage.setItem('at_album_ratio', state.albumRatio);
+      syncSettingsUI();
+      showSnackbar(`Preferred album motion: ${state.albumRatio === 'tall' ? 'Tall (3:4)' : 'Square (1:1)'}`);
+    }
+
     function syncSettingsUI() {
       document.getElementById('switchAvid').classList.toggle('on', Boolean(state.enabled['AvidCanvas']));
       document.getElementById('switchApple').classList.toggle('on', Boolean(state.enabled['Apple Music']));
       document.getElementById('orderDesc').textContent = `1. ${state.order[0]} → 2. ${state.order[1]}`;
+      document.getElementById('albumRatioSquare').classList.toggle('active', state.albumRatio === 'square');
+      document.getElementById('albumRatioTall').classList.toggle('active', state.albumRatio === 'tall');
     }
 
     async function clearServerCache() {
