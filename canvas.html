@@ -793,7 +793,7 @@
 
             <h1 class="hero-title">Fetch &amp; download live artist &amp; album canvases.</h1>
             <p class="hero-sub">
-              Resolves <strong>AvidCanvas</strong>, <strong>Apple Music</strong>, and <strong>Tidal</strong> motion canvases for artists &amp; animated album covers with live HLS/MP4 playback.
+              Resolves <strong>AvidCanvas</strong>, <strong>Apple Music</strong>, and <strong>Tidal</strong> motion canvases for artists &amp; animated album covers with progressive MP4 remuxing.
             </p>
 
             <form class="search-dock" onsubmit="event.preventDefault(); fetchCanvas();">
@@ -1797,7 +1797,7 @@
       document.getElementById('muteIcon').textContent = videoEl.muted ? 'volume_off' : 'volume_up';
     }
 
-    /* === RESOLUTION-AWARE HLS DOWNLOADER + fMP4 0:00 TIMESTAMP REBASER === */
+    /* === RESOLUTION-AWARE HLS DOWNLOADER + fMP4 -> PROGRESSIVE MP4 REMUXER === */
     function formatBytesEstimate(bytes) {
       if (!bytes || !Number.isFinite(bytes)) return 'Size varies';
       const mb = bytes / (1024 * 1024);
@@ -2016,8 +2016,8 @@
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const buf = await res.arrayBuffer();
-        const rebased = rebaseFmp4Timestamps([buf]);
-        const blob = new Blob(rebased, { type: 'video/mp4' });
+        const outParts = ensurePlayableMp4([{ buf, sourceOffset: 0 }]);
+        const blob = new Blob(outParts, { type: 'video/mp4' });
         triggerBlobDownload(blob, `${safeName}_canvas.mp4`);
         showSnackbar(`Saved ${safeName}_canvas.mp4`);
       } catch {
@@ -2039,10 +2039,17 @@
       const headers = byteRange ? { Range: `bytes=${byteRange.start}-${byteRange.end}` } : {};
       const res = await fetch(url, { headers });
       if (!res.ok) throw new Error(`Segment HTTP ${res.status}`);
-      return res.arrayBuffer();
+      let buf = await res.arrayBuffer();
+      if (byteRange && res.status === 200) {
+        const expectedLen = byteRange.end - byteRange.start + 1;
+        if (buf.byteLength > expectedLen) {
+          buf = buf.slice(byteRange.start, byteRange.end + 1);
+        }
+      }
+      return buf;
     }
 
-    /* === PURE-JS fMP4 BOX WALKER: SHIFTS APPLE 10s tfdt/sidx/elst OFFSET TO 0:00 === */
+    /* === ISO BMFF BOX UTILITIES & PURE-JS fMP4 -> STANDARD PROGRESSIVE MP4 REMUXER === */
     function readBoxType(view, pos) {
       return String.fromCharCode(
         view.getUint8(pos + 4),
@@ -2071,121 +2078,574 @@
       }
     }
 
-    function rebaseFmp4Timestamps(buffers) {
-      const views = buffers.map(b => new DataView(b));
-      const minTfdtByTrack = new Map();
+    function concatUint8(arrays) {
+      let total = 0;
+      for (const a of arrays) total += a.byteLength;
+      const out = new Uint8Array(total);
+      let off = 0;
+      for (const a of arrays) {
+        out.set(a, off);
+        off += a.byteLength;
+      }
+      return out;
+    }
 
-      for (const view of views) {
+    function makeBox(type, ...parts) {
+      let payloadLen = 0;
+      for (const p of parts) payloadLen += p.byteLength;
+      const total = 8 + payloadLen;
+      const out = new Uint8Array(total);
+      const dv = new DataView(out.buffer);
+      dv.setUint32(0, total);
+      for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+      let off = 8;
+      for (const p of parts) {
+        out.set(p, off);
+        off += p.byteLength;
+      }
+      return out;
+    }
+
+    function makeFullBox(type, version, flags, ...parts) {
+      const vf = new Uint8Array(4);
+      const dv = new DataView(vf.buffer);
+      dv.setUint32(0, ((version & 0xFF) << 24) | (flags & 0xFFFFFF));
+      return makeBox(type, vf, ...parts);
+    }
+
+    function u32Bytes(values) {
+      const out = new Uint8Array(values.length * 4);
+      const dv = new DataView(out.buffer);
+      for (let i = 0; i < values.length; i++) dv.setUint32(i * 4, values[i] >>> 0);
+      return out;
+    }
+
+    function isFragmentedMp4(entries) {
+      for (const { buf } of entries) {
+        if (!buf || buf.byteLength < 8) continue;
+        const view = new DataView(buf);
+        let found = false;
         walkBoxes(view, 0, view.byteLength, (type, pos, hdr, boxEnd) => {
-          if (type !== 'moof') return;
-          walkBoxes(view, pos + hdr, boxEnd, (cType, cPos, cHdr, cEnd) => {
-            if (cType !== 'traf') return;
-            let trackId = 1;
-            let decodeTime = null;
-            walkBoxes(view, cPos + cHdr, cEnd, (tType, tPos) => {
-              if (tType === 'tfhd' && tPos + 16 <= cEnd) {
-                trackId = view.getUint32(tPos + 12);
-              } else if (tType === 'tfdt') {
-                const ver = view.getUint8(tPos + 8);
-                if (ver === 0 && tPos + 16 <= cEnd) {
-                  decodeTime = BigInt(view.getUint32(tPos + 12));
-                } else if (ver === 1 && tPos + 20 <= cEnd) {
-                  decodeTime = view.getBigUint64(tPos + 12);
-                }
-              }
+          if (type === 'moof') found = true;
+          else if (type === 'moov') {
+            walkBoxes(view, pos + hdr, boxEnd, (cType) => {
+              if (cType === 'mvex') found = true;
             });
-            if (decodeTime !== null) {
-              const prev = minTfdtByTrack.get(trackId);
-              if (prev === undefined || decodeTime < prev) {
-                minTfdtByTrack.set(trackId, decodeTime);
+          }
+        });
+        if (found) return true;
+      }
+      return false;
+    }
+
+    function detectMp4Magic(buf) {
+      if (!buf || buf.byteLength < 8) return false;
+      const view = new DataView(buf);
+      const type = readBoxType(view, 0);
+      return ['ftyp', 'styp', 'moov', 'moof', 'sidx', 'free', 'mdat'].includes(type);
+    }
+
+    function patchBoxDuration(rawBytes, v0Offset, v1Offset, duration) {
+      const copy = new Uint8Array(rawBytes);
+      const dv = new DataView(copy.buffer);
+      const ver = copy[8];
+      if (ver === 1 && v1Offset + 8 <= copy.byteLength) {
+        dv.setBigUint64(v1Offset, BigInt(Math.max(0, Math.round(duration))));
+      } else if (ver === 0 && v0Offset + 4 <= copy.byteLength) {
+        dv.setUint32(v0Offset, Math.min(0xFFFFFFFF, Math.max(0, Math.round(duration))));
+      }
+      return copy;
+    }
+
+    function remuxFmp4ToMp4(entries) {
+      let movieTimescale = 1000;
+      let mvhdRaw = null;
+      const extraMoovBoxes = [];
+      const trexDefaults = new Map();
+      const tracksById = new Map();
+      const trackOrder = [];
+
+      // 1. Parse moov (mvhd, mvex/trex, trak/tkhd/mdia/stsd)
+      for (const { buf } of entries) {
+        const bytes = new Uint8Array(buf);
+        const view = new DataView(buf);
+        walkBoxes(view, 0, view.byteLength, (type, pos, hdr, boxEnd) => {
+          if (type !== 'moov' || mvhdRaw) return;
+          walkBoxes(view, pos + hdr, boxEnd, (cType, cPos, cHdr, cEnd) => {
+            if (cType === 'mvhd') {
+              mvhdRaw = bytes.slice(cPos, cEnd);
+              const ver = view.getUint8(cPos + 8);
+              movieTimescale = ver === 1 ? view.getUint32(cPos + 28) : view.getUint32(cPos + 20);
+              if (!movieTimescale) movieTimescale = 1000;
+            } else if (cType === 'mvex') {
+              walkBoxes(view, cPos + cHdr, cEnd, (tType, tPos) => {
+                if (tType === 'trex' && tPos + 32 <= cEnd) {
+                  trexDefaults.set(view.getUint32(tPos + 12), {
+                    sampleDescIndex: view.getUint32(tPos + 16),
+                    duration: view.getUint32(tPos + 20),
+                    size: view.getUint32(tPos + 24),
+                    flags: view.getUint32(tPos + 28),
+                  });
+                }
+              });
+            } else if (cType === 'trak') {
+              let trackId = null;
+              let tkhdRaw = null;
+              let mdhdRaw = null;
+              let hdlrRaw = null;
+              let mediaTimescale = 1000;
+              let handlerType = 'vide';
+              let stsdRaw = null;
+              const minfOther = [];
+              const trakOther = [];
+
+              walkBoxes(view, cPos + cHdr, cEnd, (tType, tPos, tHdr, tEnd) => {
+                if (tType === 'tkhd') {
+                  tkhdRaw = bytes.slice(tPos, tEnd);
+                  const ver = view.getUint8(tPos + 8);
+                  trackId = ver === 1 ? view.getUint32(tPos + 28) : view.getUint32(tPos + 20);
+                } else if (tType === 'mdia') {
+                  walkBoxes(view, tPos + tHdr, tEnd, (mType, mPos, mHdr, mEnd) => {
+                    if (mType === 'mdhd') {
+                      mdhdRaw = bytes.slice(mPos, mEnd);
+                      const ver = view.getUint8(mPos + 8);
+                      mediaTimescale = ver === 1 ? view.getUint32(mPos + 28) : view.getUint32(mPos + 20);
+                      if (!mediaTimescale) mediaTimescale = 1000;
+                    } else if (mType === 'hdlr') {
+                      hdlrRaw = bytes.slice(mPos, mEnd);
+                      if (mPos + 20 <= mEnd) {
+                        handlerType = String.fromCharCode(
+                          view.getUint8(mPos + 16),
+                          view.getUint8(mPos + 17),
+                          view.getUint8(mPos + 18),
+                          view.getUint8(mPos + 19)
+                        );
+                      }
+                    } else if (mType === 'minf') {
+                      walkBoxes(view, mPos + mHdr, mEnd, (nType, nPos, nHdr, nEnd) => {
+                        if (nType === 'stbl') {
+                          walkBoxes(view, nPos + nHdr, nEnd, (sType, sPos, _sHdr, sEnd) => {
+                            if (sType === 'stsd') stsdRaw = bytes.slice(sPos, sEnd);
+                          });
+                        } else {
+                          minfOther.push(bytes.slice(nPos, nEnd));
+                        }
+                      });
+                    }
+                  });
+                } else if (tType !== 'edts') {
+                  trakOther.push(bytes.slice(tPos, tEnd));
+                }
+              });
+
+              if (trackId !== null && tkhdRaw && mdhdRaw && hdlrRaw && stsdRaw) {
+                tracksById.set(trackId, {
+                  trackId,
+                  tkhdRaw,
+                  mdhdRaw,
+                  hdlrRaw,
+                  mediaTimescale,
+                  handlerType,
+                  stsdRaw,
+                  minfOther,
+                  trakOther,
+                  samples: [],
+                  chunks: [],
+                });
+                trackOrder.push(trackId);
               }
+            } else if (cType === 'udta' || cType === 'meta') {
+              extraMoovBoxes.push(bytes.slice(cPos, cEnd));
             }
           });
         });
       }
 
-      const hasOffset = [...minTfdtByTrack.values()].some(v => v > 0n);
-      if (!hasOffset) return buffers;
-
-      for (const view of views) {
-        walkBoxes(view, 0, view.byteLength, (type, pos, hdr, boxEnd) => {
-          if (type === 'moof') {
-            walkBoxes(view, pos + hdr, boxEnd, (cType, cPos, cHdr, cEnd) => {
-              if (cType !== 'traf') return;
-              let trackId = 1;
-              let tfdtPos = -1;
-              walkBoxes(view, cPos + cHdr, cEnd, (tType, tPos) => {
-                if (tType === 'tfhd' && tPos + 16 <= cEnd) trackId = view.getUint32(tPos + 12);
-                else if (tType === 'tfdt') tfdtPos = tPos;
-              });
-              const offset = minTfdtByTrack.get(trackId);
-              if (tfdtPos !== -1 && offset && offset > 0n) {
-                const ver = view.getUint8(tfdtPos + 8);
-                if (ver === 0 && tfdtPos + 16 <= cEnd) {
-                  const cur = BigInt(view.getUint32(tfdtPos + 12));
-                  view.setUint32(tfdtPos + 12, Number(cur >= offset ? cur - offset : 0n));
-                } else if (ver === 1 && tfdtPos + 20 <= cEnd) {
-                  const cur = view.getBigUint64(tfdtPos + 12);
-                  view.setBigUint64(tfdtPos + 12, cur >= offset ? cur - offset : 0n);
-                }
-              }
-            });
-          } else if (type === 'sidx' && pos + 24 <= boxEnd) {
-            const ver = view.getUint8(pos + 8);
-            const refId = view.getUint32(pos + 12);
-            const offset = minTfdtByTrack.get(refId);
-            if (offset && offset > 0n) {
-              if (ver === 0 && pos + 24 <= boxEnd) {
-                const ept = BigInt(view.getUint32(pos + 20));
-                if (ept >= offset) view.setUint32(pos + 20, Number(ept - offset));
-              } else if (ver === 1 && pos + 28 <= boxEnd) {
-                const ept = view.getBigUint64(pos + 20);
-                if (ept >= offset) view.setBigUint64(pos + 20, ept - offset);
-              }
-            }
-          } else if (type === 'moov') {
-            walkBoxes(view, pos + hdr, boxEnd, (mType, mPos, mHdr, mEnd) => {
-              if (mType !== 'trak') return;
-              let trackId = null;
-              let elstInfo = null;
-              walkBoxes(view, mPos + mHdr, mEnd, (tType, tPos, tHdr, tEnd) => {
-                if (tType === 'tkhd') {
-                  const ver = view.getUint8(tPos + 8);
-                  if (ver === 0 && tPos + 24 <= tEnd) trackId = view.getUint32(tPos + 20);
-                  else if (ver === 1 && tPos + 32 <= tEnd) trackId = view.getUint32(tPos + 28);
-                } else if (tType === 'edts') {
-                  walkBoxes(view, tPos + tHdr, tEnd, (eType, ePos, _eHdr, eEnd) => {
-                    if (eType === 'elst') elstInfo = { pos: ePos, end: eEnd };
-                  });
-                }
-              });
-              const offset = trackId !== null ? minTfdtByTrack.get(trackId) : undefined;
-              if (elstInfo && offset && offset > 0n && elstInfo.pos + 16 <= elstInfo.end) {
-                const ver = view.getUint8(elstInfo.pos + 8);
-                const count = view.getUint32(elstInfo.pos + 12);
-                const entrySize = ver === 1 ? 20 : 12;
-                let entryPos = elstInfo.pos + 16;
-                for (let i = 0; i < count && entryPos + entrySize <= elstInfo.end; i++) {
-                  if (ver === 0) {
-                    const mt = view.getInt32(entryPos + 4);
-                    if (mt > 0 && BigInt(mt) >= offset) {
-                      view.setInt32(entryPos + 4, Number(BigInt(mt) - offset));
-                    }
-                  } else {
-                    const mt = view.getBigInt64(entryPos + 8);
-                    if (mt > 0n && mt >= offset) {
-                      view.setBigInt64(entryPos + 8, mt - offset);
-                    }
-                  }
-                  entryPos += entrySize;
-                }
-              }
-            });
-          }
-        });
+      if (!mvhdRaw || trackOrder.length === 0) {
+        return null;
       }
 
-      return buffers;
+      // 2. Extract every sample from moof + mdat pairs
+      const mdatPayloads = [];
+      let mdatByteTotal = 0;
+
+      for (const { buf, sourceOffset } of entries) {
+        const bytes = new Uint8Array(buf);
+        const view = new DataView(buf);
+        const topBoxes = [];
+
+        walkBoxes(view, 0, view.byteLength, (type, pos, hdr, boxEnd) => {
+          topBoxes.push({ type, pos, hdr, boxEnd });
+        });
+
+        for (let bIdx = 0; bIdx < topBoxes.length; bIdx++) {
+          const box = topBoxes[bIdx];
+          if (box.type !== 'moof') continue;
+
+          // Find associated mdat (first mdat at or after moof)
+          let mdatBox = null;
+          for (let j = bIdx + 1; j < topBoxes.length; j++) {
+            if (topBoxes[j].type === 'mdat') {
+              mdatBox = topBoxes[j];
+              break;
+            }
+            if (topBoxes[j].type === 'moof') break;
+          }
+          if (!mdatBox) continue;
+
+          const mdatStart = mdatBox.pos + mdatBox.hdr;
+          const mdatEnd = mdatBox.boxEnd;
+
+          const trafBoxes = [];
+          walkBoxes(view, box.pos + box.hdr, box.boxEnd, (cType, cPos, cHdr, cEnd) => {
+            if (cType === 'traf') trafBoxes.push({ cPos, cHdr, cEnd });
+          });
+
+          for (const { cPos, cHdr, cEnd } of trafBoxes) {
+            let trackId = trackOrder[0];
+            let baseDataOffset = null;
+            let defaultDur = null;
+            let defaultSize = null;
+            let defaultFlags = null;
+            const truns = [];
+
+            walkBoxes(view, cPos + cHdr, cEnd, (tType, tPos, _tHdr, tEnd) => {
+              if (tType === 'tfhd' && tPos + 16 <= tEnd) {
+                const tfFlags = view.getUint32(tPos + 8) & 0xFFFFFF;
+                trackId = view.getUint32(tPos + 12);
+                let p = tPos + 16;
+                if (tfFlags & 0x000001) {
+                  baseDataOffset = Number(view.getBigUint64(p));
+                  p += 8;
+                }
+                if (tfFlags & 0x000002) p += 4; // sample_description_index
+                if (tfFlags & 0x000008) {
+                  defaultDur = view.getUint32(p);
+                  p += 4;
+                }
+                if (tfFlags & 0x000010) {
+                  defaultSize = view.getUint32(p);
+                  p += 4;
+                }
+                if (tfFlags & 0x000020) {
+                  defaultFlags = view.getUint32(p);
+                  p += 4;
+                }
+              } else if (tType === 'trun') {
+                truns.push({ tPos, tEnd });
+              }
+            });
+
+            const track = tracksById.get(trackId);
+            if (!track) continue;
+            const trex = trexDefaults.get(trackId) || { duration: 0, size: 0, flags: 0 };
+
+            let runningCursor = mdatStart;
+
+            for (let trunIdx = 0; trunIdx < truns.length; trunIdx++) {
+              const { tPos, tEnd } = truns[trunIdx];
+              if (tPos + 16 > tEnd) continue;
+
+              const trVer = view.getUint8(tPos + 8);
+              const trFlags = view.getUint32(tPos + 8) & 0xFFFFFF;
+              const sampleCount = view.getUint32(tPos + 12);
+              if (sampleCount === 0) continue;
+
+              let tp = tPos + 16;
+              let dataOffset = null;
+              let firstSampleFlags = null;
+
+              if (trFlags & 0x000001) {
+                dataOffset = view.getInt32(tp);
+                tp += 4;
+              }
+              if (trFlags & 0x000004) {
+                firstSampleFlags = view.getUint32(tp);
+                tp += 4;
+              }
+
+              const trunSamples = [];
+              let totalTrunBytes = 0;
+
+              for (let s = 0; s < sampleCount && tp <= tEnd; s++) {
+                const dur = (trFlags & 0x000100)
+                  ? view.getUint32(tp)
+                  : (defaultDur || trex.duration || 0);
+                if (trFlags & 0x000100) tp += 4;
+
+                const size = (trFlags & 0x000200)
+                  ? view.getUint32(tp)
+                  : (defaultSize || trex.size || 0);
+                if (trFlags & 0x000200) tp += 4;
+
+                let sFlags;
+                if (s === 0 && firstSampleFlags !== null) {
+                  sFlags = firstSampleFlags;
+                  if (trFlags & 0x000400) tp += 4;
+                } else if (trFlags & 0x000400) {
+                  sFlags = view.getUint32(tp);
+                  tp += 4;
+                } else {
+                  sFlags = defaultFlags ?? trex.flags ?? 0;
+                }
+
+                let ctsOffset = 0;
+                if (trFlags & 0x000800) {
+                  ctsOffset = trVer === 0 ? view.getUint32(tp) : view.getInt32(tp);
+                  tp += 4;
+                }
+
+                trunSamples.push({ duration: dur, size, flags: sFlags, ctsOffset });
+                totalTrunBytes += size;
+              }
+
+              if (trunSamples.length === 0 || totalTrunBytes === 0) continue;
+
+              // Resolve exact byte offset inside this buffer's mdat
+              let sampleCursor = runningCursor;
+              if (baseDataOffset !== null) {
+                const candLocal = baseDataOffset + (dataOffset ?? 0);
+                const candSrc = sourceOffset !== null && sourceOffset !== undefined
+                  ? (baseDataOffset - sourceOffset) + (dataOffset ?? 0)
+                  : -1;
+                if (candLocal >= mdatStart && candLocal + totalTrunBytes <= mdatEnd) {
+                  sampleCursor = candLocal;
+                } else if (candSrc >= mdatStart && candSrc + totalTrunBytes <= mdatEnd) {
+                  sampleCursor = candSrc;
+                } else if (trunIdx === 0 && trafBoxes.length === 1) {
+                  sampleCursor = mdatStart;
+                }
+              } else if (dataOffset !== null) {
+                const candMoof = box.pos + dataOffset;
+                if (candMoof >= mdatStart && candMoof + totalTrunBytes <= mdatEnd) {
+                  sampleCursor = candMoof;
+                } else if (trunIdx === 0 && trafBoxes.length === 1) {
+                  sampleCursor = mdatStart;
+                }
+              }
+
+              if (sampleCursor < mdatStart || sampleCursor + totalTrunBytes > mdatEnd) {
+                if (trunIdx === 0 && trafBoxes.length === 1 && mdatStart + totalTrunBytes <= mdatEnd) {
+                  sampleCursor = mdatStart;
+                } else {
+                  return null; // Unexpected offset layout — let caller fall back
+                }
+              }
+
+              const chunkRelativeOffset = mdatByteTotal;
+              const chunkSlice = bytes.subarray(sampleCursor, sampleCursor + totalTrunBytes);
+              mdatPayloads.push(chunkSlice);
+              mdatByteTotal += totalTrunBytes;
+              runningCursor = sampleCursor + totalTrunBytes;
+
+              track.chunks.push({
+                relativeOffset: chunkRelativeOffset,
+                sampleCount: trunSamples.length,
+              });
+              for (const smp of trunSamples) {
+                track.samples.push(smp);
+              }
+            }
+          }
+        }
+      }
+
+      if (mdatByteTotal === 0) return null;
+
+      // 3. Build ftyp (detect HEVC vs AVC from stsd)
+      let usesHevc = false;
+      for (const tid of trackOrder) {
+        const stsdText = String.fromCharCode(...tracksById.get(tid).stsdRaw.slice(0, 64));
+        if (stsdText.includes('hvc1') || stsdText.includes('hev1')) usesHevc = true;
+      }
+
+      const brandStr = `isom\x00\x00\x02\x00isomiso2${usesHevc ? 'hvc1' : 'avc1'}mp41`;
+      const ftypPayload = new Uint8Array(brandStr.length);
+      for (let i = 0; i < brandStr.length; i++) ftypPayload[i] = brandStr.charCodeAt(i);
+      const ftypBox = makeBox('ftyp', ftypPayload);
+
+      // 4. Build each track's stbl & moov (two passes: compute moov size -> patch stco!)
+      const use64BitMdat = mdatByteTotal > 0xFFFFFF00;
+      const mdatHeaderSize = use64BitMdat ? 16 : 8;
+
+      function buildMoov(mdatPayloadAbsOffset) {
+        let maxTrackMovieDur = 0;
+        const builtTraks = [];
+
+        for (const tid of trackOrder) {
+          const track = tracksById.get(tid);
+          if (track.samples.length === 0) continue;
+
+          // Media duration
+          let mediaDuration = 0;
+          let minCts = Infinity;
+          let hasNonZeroCts = false;
+          let dts = 0;
+          let minInitialPts = Infinity;
+          const syncIndices = [];
+
+          for (let i = 0; i < track.samples.length; i++) {
+            const s = track.samples[i];
+            mediaDuration += s.duration;
+            if (s.ctsOffset !== 0) hasNonZeroCts = true;
+            if (s.ctsOffset < minCts) minCts = s.ctsOffset;
+            if (i < 16) {
+              const pts = dts + s.ctsOffset;
+              if (pts < minInitialPts) minInitialPts = pts;
+            }
+            dts += s.duration;
+            if ((s.flags & 0x00010000) === 0) {
+              syncIndices.push(i + 1);
+            }
+          }
+
+          const trackMovieDur = Math.max(
+            1,
+            Math.round((mediaDuration * movieTimescale) / track.mediaTimescale)
+          );
+          if (trackMovieDur > maxTrackMovieDur) maxTrackMovieDur = trackMovieDur;
+
+          // tkhd (patch duration & ensure enabled|in_movie flags)
+          const tkhdOut = patchBoxDuration(track.tkhdRaw, 28, 36, trackMovieDur);
+          tkhdOut[11] = (tkhdOut[11] | 0x03) & 0xFF;
+
+          // mdhd (patch duration)
+          const mdhdOut = patchBoxDuration(track.mdhdRaw, 24, 32, mediaDuration);
+
+          // stts
+          const sttsEntries = [];
+          for (const s of track.samples) {
+            const last = sttsEntries[sttsEntries.length - 1];
+            if (last && last.delta === s.duration) last.count++;
+            else sttsEntries.push({ count: 1, delta: s.duration });
+          }
+          const sttsVals = [sttsEntries.length];
+          for (const e of sttsEntries) sttsVals.push(e.count, e.delta);
+          const sttsBox = makeFullBox('stts', 0, 0, u32Bytes(sttsVals));
+
+          // ctts (if B-frames / composition offsets present)
+          let cttsBox = null;
+          if (hasNonZeroCts) {
+            const cttsEntries = [];
+            for (const s of track.samples) {
+              const last = cttsEntries[cttsEntries.length - 1];
+              if (last && last.offset === s.ctsOffset) last.count++;
+              else cttsEntries.push({ count: 1, offset: s.ctsOffset });
+            }
+            const cttsVer = minCts < 0 ? 1 : 0;
+            const cttsBuf = new Uint8Array(4 + cttsEntries.length * 8);
+            const cdv = new DataView(cttsBuf.buffer);
+            cdv.setUint32(0, cttsEntries.length);
+            for (let i = 0; i < cttsEntries.length; i++) {
+              cdv.setUint32(4 + i * 8, cttsEntries[i].count);
+              if (cttsVer === 1) cdv.setInt32(8 + i * 8, cttsEntries[i].offset);
+              else cdv.setUint32(8 + i * 8, cttsEntries[i].offset >>> 0);
+            }
+            cttsBox = makeFullBox('ctts', cttsVer, 0, cttsBuf);
+          }
+
+          // stss (video keyframes, only if subset of samples)
+          let stssBox = null;
+          if (track.handlerType === 'vide' && syncIndices.length > 0 && syncIndices.length < track.samples.length) {
+            stssBox = makeFullBox('stss', 0, 0, u32Bytes([syncIndices.length, ...syncIndices]));
+          }
+
+          // stsc
+          const stscEntries = [];
+          for (let c = 0; c < track.chunks.length; c++) {
+            const spc = track.chunks[c].sampleCount;
+            const last = stscEntries[stscEntries.length - 1];
+            if (!last || last.spc !== spc) {
+              stscEntries.push({ firstChunk: c + 1, spc, descIdx: 1 });
+            }
+          }
+          const stscVals = [stscEntries.length];
+          for (const e of stscEntries) stscVals.push(e.firstChunk, e.spc, e.descIdx);
+          const stscBox = makeFullBox('stsc', 0, 0, u32Bytes(stscVals));
+
+          // stsz
+          const stszVals = [0, track.samples.length];
+          for (const s of track.samples) stszVals.push(s.size);
+          const stszBox = makeFullBox('stsz', 0, 0, u32Bytes(stszVals));
+
+          // stco / co64
+          let chunkBox;
+          const maxOffset = mdatPayloadAbsOffset + mdatByteTotal;
+          if (maxOffset > 0xFFFFFFFF) {
+            const coBuf = new Uint8Array(4 + track.chunks.length * 8);
+            const cdv = new DataView(coBuf.buffer);
+            cdv.setUint32(0, track.chunks.length);
+            for (let i = 0; i < track.chunks.length; i++) {
+              cdv.setBigUint64(4 + i * 8, BigInt(mdatPayloadAbsOffset + track.chunks[i].relativeOffset));
+            }
+            chunkBox = makeFullBox('co64', 0, 0, coBuf);
+          } else {
+            const coVals = [track.chunks.length];
+            for (const ch of track.chunks) coVals.push(mdatPayloadAbsOffset + ch.relativeOffset);
+            chunkBox = makeFullBox('stco', 0, 0, u32Bytes(coVals));
+          }
+
+          const stblChildren = [track.stsdRaw, sttsBox];
+          if (cttsBox) stblChildren.push(cttsBox);
+          if (stssBox) stblChildren.push(stssBox);
+          stblChildren.push(stscBox, stszBox, chunkBox);
+
+          const stblBox = makeBox('stbl', ...stblChildren);
+          const minfBox = makeBox('minf', ...track.minfOther, stblBox);
+          const mdiaBox = makeBox('mdia', mdhdOut, track.hdlrRaw, minfBox);
+
+          const trakChildren = [tkhdOut];
+          if (minInitialPts > 0 && Number.isFinite(minInitialPts)) {
+            const elstBuf = new Uint8Array(16);
+            const edv = new DataView(elstBuf.buffer);
+            edv.setUint32(0, 1); // entry_count
+            edv.setUint32(4, trackMovieDur); // segment_duration
+            edv.setInt32(8, Math.round(minInitialPts)); // media_time
+            edv.setUint32(12, 0x00010000); // media_rate = 1.0
+            trakChildren.push(makeBox('edts', makeFullBox('elst', 0, 0, elstBuf)));
+          }
+          trakChildren.push(...track.trakOther, mdiaBox);
+          builtTraks.push(makeBox('trak', ...trakChildren));
+        }
+
+        if (builtTraks.length === 0) return null;
+        const mvhdOut = patchBoxDuration(mvhdRaw, 24, 32, maxTrackMovieDur);
+        return makeBox('moov', mvhdOut, ...builtTraks, ...extraMoovBoxes);
+      }
+
+      const dryMoov = buildMoov(0);
+      if (!dryMoov) return null;
+
+      const mdatPayloadAbsOffset = ftypBox.byteLength + dryMoov.byteLength + mdatHeaderSize;
+      const finalMoov = buildMoov(mdatPayloadAbsOffset);
+      if (!finalMoov) return null;
+
+      // Build mdat header
+      const mdatHeader = new Uint8Array(mdatHeaderSize);
+      const mdv = new DataView(mdatHeader.buffer);
+      if (use64BitMdat) {
+        mdv.setUint32(0, 1);
+        mdatHeader[4] = 0x6d; mdatHeader[5] = 0x64; mdatHeader[6] = 0x61; mdatHeader[7] = 0x74;
+        mdv.setBigUint64(8, BigInt(mdatHeaderSize + mdatByteTotal));
+      } else {
+        mdv.setUint32(0, mdatHeaderSize + mdatByteTotal);
+        mdatHeader[4] = 0x6d; mdatHeader[5] = 0x64; mdatHeader[6] = 0x61; mdatHeader[7] = 0x74;
+      }
+
+      return [ftypBox, finalMoov, mdatHeader, ...mdatPayloads];
+    }
+
+    function ensurePlayableMp4(entries) {
+      if (!isFragmentedMp4(entries)) {
+        return entries.map(e => e.buf);
+      }
+      try {
+        const remuxed = remuxFmp4ToMp4(entries);
+        if (remuxed && remuxed.length > 0) return remuxed;
+      } catch (err) {
+        console.warn('fMP4 remux fallback:', err);
+      }
+      return entries.map(e => e.buf);
     }
 
     async function downloadHlsVariant(idx) {
@@ -2208,7 +2668,8 @@
 
         const mediaLines = playlistText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         const parts = [];
-        let isFmp4 = false;
+        const seenInitKeys = new Set();
+        let isFmp4Hint = false;
         let pendingRange = null;
         let lastByteEnd = 0;
 
@@ -2217,44 +2678,70 @@
             const uriMatch = line.match(/URI="([^"]+)"/);
             const brMatch = line.match(/BYTERANGE="([^"]+)"/);
             if (uriMatch) {
+              const initUrl = new URL(uriMatch[1], playlistUrl).href;
               const range = brMatch ? parseByteRange(brMatch[1], 0) : null;
-              parts.push({ url: new URL(uriMatch[1], playlistUrl).href, range });
-              isFmp4 = true;
+              const initKey = `${initUrl}|${range ? `${range.start}-${range.end}` : 'full'}`;
+              if (!seenInitKeys.has(initKey)) {
+                seenInitKeys.add(initKey);
+                parts.push({ url: initUrl, range, isInit: true });
+              }
+              isFmp4Hint = true;
             }
           } else if (line.startsWith('#EXT-X-BYTERANGE:')) {
             pendingRange = parseByteRange(line.slice(17).trim(), lastByteEnd);
             lastByteEnd = pendingRange.nextOffset;
           } else if (!line.startsWith('#')) {
-            parts.push({ url: new URL(line, playlistUrl).href, range: pendingRange });
+            parts.push({ url: new URL(line, playlistUrl).href, range: pendingRange, isInit: false });
             pendingRange = null;
-            if (line.toLowerCase().includes('.m4s') || line.toLowerCase().includes('.mp4')) {
-              isFmp4 = true;
+            if (/\.(m4s|mp4|cmfv|m4v)(\?|$)/i.test(line)) {
+              isFmp4Hint = true;
             }
           }
         }
 
         if (parts.length === 0) throw new Error('No media segments');
 
-        let chunks = [];
-        try {
-          for (let i = 0; i < parts.length; i++) {
-            setDownloadBusy(true, `${i + 1}/${parts.length}...`);
-            chunks.push(await fetchPartBuffer(parts[i].url, parts[i].range));
-          }
-        } catch (rangeErr) {
-          const singleFileByterange = parts.every(p => p.url === parts[0].url && p.range);
-          if (!singleFileByterange) throw rangeErr;
+        let entries = [];
+        const singleFileByterange = parts.length > 1 && parts.every(p => p.url === parts[0].url && p.range);
 
+        if (singleFileByterange) {
           setDownloadBusy(true, 'Downloading...');
           const res = await fetch(parts[0].url);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const fullBuf = await res.arrayBuffer();
-          chunks = parts.map(p => fullBuf.slice(p.range.start, p.range.end + 1));
+
+          // If segments start cleanly at byte 0 and stay contiguous, pass intact buffer directly
+          let isContiguous = parts[0].range.start === 0;
+          for (let i = 1; i < parts.length && isContiguous; i++) {
+            if (parts[i].range.start !== parts[i - 1].range.end + 1) isContiguous = false;
+          }
+
+          if (isContiguous) {
+            entries = [{ buf: fullBuf, sourceOffset: 0 }];
+          } else {
+            entries = parts.map(p => ({
+              buf: fullBuf.slice(p.range.start, p.range.end + 1),
+              sourceOffset: p.range.start,
+            }));
+          }
+        } else {
+          for (let i = 0; i < parts.length; i++) {
+            setDownloadBusy(true, `${i + 1}/${parts.length}...`);
+            const buf = await fetchPartBuffer(parts[i].url, parts[i].range);
+            entries.push({
+              buf,
+              sourceOffset: parts[i].range ? parts[i].range.start : null,
+            });
+          }
         }
 
-        const finalChunks = isFmp4 ? rebaseFmp4Timestamps(chunks) : chunks;
-        const ext = isFmp4 ? 'mp4' : 'ts';
-        const mime = isFmp4 ? 'video/mp4' : 'video/mp2t';
+        const firstBytes = entries[0]?.buf ? new Uint8Array(entries[0].buf) : null;
+        const looksTs = firstBytes && firstBytes[0] === 0x47;
+        const isMp4 = !looksTs && (isFmp4Hint || detectMp4Magic(entries[0]?.buf));
+
+        const finalChunks = isMp4 ? ensurePlayableMp4(entries) : entries.map(e => e.buf);
+        const ext = isMp4 ? 'mp4' : 'ts';
+        const mime = isMp4 ? 'video/mp4' : 'video/mp2t';
         const finalBlob = new Blob(finalChunks, { type: mime });
         const filename = `${safeName}_${resTag}_canvas.${ext}`;
         triggerBlobDownload(finalBlob, filename);
