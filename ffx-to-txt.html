@@ -332,6 +332,161 @@
         return String(Number(n.toFixed(4)));
       }
 
+      // ---------- Arbitrary Data (sdat) Extraction ----------
+
+      function findSignatureIndex(bytes, markers) {
+        const text = utf8Decoder.decode(bytes);
+        let best = -1;
+        for (const m of markers) {
+          const idx = text.indexOf(m);
+          if (idx !== -1 && (best === -1 || idx < best)) {
+            best = idx;
+          }
+        }
+        return { text, idx: best };
+      }
+
+      function extractCleanXmlOrJson(bytes) {
+        const markers = ['<?xml', '<Look', '<look', '<Tools', '<Preset', '<MBL', '<preset', '{"'];
+        const { text, idx } = findSignatureIndex(bytes, markers);
+        if (idx === -1) return null;
+
+        let sliced = text.slice(idx).replace(/\0+$/g, '').trim();
+        // Trim any trailing non-ASCII binary tail after the closing XML tag or brace
+        const lastGt = sliced.lastIndexOf('>');
+        const lastBrace = sliced.lastIndexOf('}');
+        const cut = Math.max(lastGt, lastBrace);
+        if (cut > 0 && cut < sliced.length - 1) {
+          const tail = sliced.slice(cut + 1).trim();
+          if (/[\u0000-\u0008\uFFFD]/.test(tail) || tail.length < 4) {
+            sliced = sliced.slice(0, cut + 1);
+          }
+        }
+        return sliced;
+      }
+
+      function summarizeXml(xmlStr) {
+        try {
+          const doc = new DOMParser().parseFromString(xmlStr, 'text/xml');
+          if (doc.querySelector('parsererror')) return null;
+
+          const lines = [];
+          const MAX_LINES = 350;
+
+          function walkNode(node, depth) {
+            if (lines.length >= MAX_LINES) return;
+            if (node.nodeType !== 1) return;
+
+            const pad = '  '.repeat(depth);
+            const attrs = Array.from(node.attributes || [])
+              .map(a => `${a.name}="${a.value}"`)
+              .join(', ');
+
+            const childElements = Array.from(node.children || []);
+            let directText = '';
+            for (const ch of node.childNodes) {
+              if (ch.nodeType === 3) {
+                const t = ch.nodeValue.trim();
+                if (t) directText += (directText ? ' ' : '') + t;
+              }
+            }
+
+            let line = `${pad}${node.tagName}`;
+            if (attrs) line += ` (${attrs})`;
+            if (directText && childElements.length === 0) {
+              line += `: ${directText}`;
+            }
+            lines.push(line);
+
+            for (const el of childElements) {
+              walkNode(el, depth + 1);
+            }
+          }
+
+          walkNode(doc.documentElement, 0);
+          if (lines.length >= MAX_LINES) {
+            lines.push('  ...(truncated)');
+          }
+          return lines.join('\n');
+        } catch {
+          return null;
+        }
+      }
+
+      async function tryDecompressSdat(bytes) {
+        if (typeof DecompressionStream === 'undefined') return null;
+        const limit = Math.min(64, bytes.length - 4);
+        for (let offset = 0; offset <= limit; offset++) {
+          const b0 = bytes[offset];
+          const b1 = bytes[offset + 1];
+          let fmt = null;
+          if (b0 === 0x1f && b1 === 0x8b) fmt = 'gzip';
+          else if (b0 === 0x78 && (b1 === 0x01 || b1 === 0x5e || b1 === 0x9c || b1 === 0xda)) fmt = 'deflate';
+          if (!fmt) continue;
+
+          try {
+            const ds = new DecompressionStream(fmt);
+            const stream = new Blob([bytes.subarray(offset)]).stream().pipeThrough(ds);
+            const buf = await new Response(stream).arrayBuffer();
+            if (buf.byteLength > 0) return new Uint8Array(buf);
+          } catch {
+            // Try next offset
+          }
+        }
+        return null;
+      }
+
+      function extractReadableAsciiRuns(bytes, minRun = 10) {
+        const runs = [];
+        let cur = '';
+        for (let i = 0; i < bytes.length; i++) {
+          const b = bytes[i];
+          if ((b >= 32 && b <= 126) || b === 9 || b === 10 || b === 13) {
+            cur += String.fromCharCode(b);
+          } else {
+            if (cur.trim().length >= minRun) runs.push(cur.trim());
+            cur = '';
+          }
+        }
+        if (cur.trim().length >= minRun) runs.push(cur.trim());
+        return runs;
+      }
+
+      async function decodeSdatPayload(bytes) {
+        if (!bytes || bytes.length === 0) return '[Empty Custom Data]';
+
+        // 1. Check direct XML / JSON
+        let textPayload = extractCleanXmlOrJson(bytes);
+        if (!textPayload) {
+          // 2. Check zlib / gzip compressed payload
+          const inflated = await tryDecompressSdat(bytes);
+          if (inflated) {
+            textPayload = extractCleanXmlOrJson(inflated);
+            if (!textPayload) {
+              const runs = extractReadableAsciiRuns(inflated, 6);
+              if (runs.length > 0) textPayload = runs.join('\n');
+            }
+          }
+        }
+
+        if (textPayload) {
+          if (textPayload.startsWith('<')) {
+            const summary = summarizeXml(textPayload);
+            if (summary) return `[Embedded Plugin XML (${bytes.length} bytes)]\n${summary}`;
+          }
+          return `[Embedded Plugin Data (${bytes.length} bytes)]\n${textPayload.slice(0, 4000)}`;
+        }
+
+        // 3. Fallback: extract readable strings if any exist (e.g. preset names inside binary blob)
+        const runs = extractReadableAsciiRuns(bytes, 5);
+        if (runs.length > 0) {
+          const preview = runs.slice(0, 25).join(' | ');
+          return `[Custom Binary Data (${bytes.length} bytes) — strings: ${preview}]`;
+        }
+
+        return `[Custom Binary Data (${bytes.length} bytes)]`;
+      }
+
       // ---------- RIFX Chunk Parser ----------
 
       function parseChunks(bytes, start, end) {
@@ -574,7 +729,7 @@
         return `Animated (${keyCount} keyframes: ${times[0]} -> ${times[times.length - 1]})`;
       }
 
-      function parseTdbs(tdbsChunk, paramDef, matchName) {
+      async function parseTdbs(tdbsChunk, paramDef, matchName) {
         let tdb4 = null;
         let cdat = null;
         let keyList = null;
@@ -620,7 +775,7 @@
         } else if (cdat) {
           valueStr = decodeCdat(cdat, pType, paramDef, matchName);
         } else if (sdat) {
-          valueStr = `[Custom Data (${sdat.length} bytes)]`;
+          valueStr = await decodeSdatPayload(sdat);
         } else if (tdpi && tdpi.length >= 4) {
           const refId = getU32(tdpi, 0);
           valueStr = refId === 0 ? 'None' : `Layer ID #${refId}`;
@@ -639,7 +794,7 @@
         };
       }
 
-      function walkTdgp(tdgpChunk, paramByMatch, results) {
+      async function walkTdgp(tdgpChunk, paramByMatch, results) {
         let currentMatchName = '';
 
         for (const child of tdgpChunk.children || []) {
@@ -648,25 +803,26 @@
           } else if (child.tag === 'LIST' && child.listType === 'tdbs') {
             if (!currentMatchName || currentMatchName === 'ADBE Group End') continue;
             const paramDef = paramByMatch.get(currentMatchName) || null;
-            const prop = parseTdbs(child, paramDef, currentMatchName);
+            const prop = await parseTdbs(child, paramDef, currentMatchName);
             results.push({
               matchName: currentMatchName,
               paramDef,
               ...prop
             });
           } else if (child.tag === 'LIST' && child.listType === 'tdgp') {
-            walkTdgp(child, paramByMatch, results);
+            await walkTdgp(child, paramByMatch, results);
           } else if (child.tag === 'sdat') {
+            const decoded = await decodeSdatPayload(child.bytes);
             const last = results[results.length - 1];
             if (last && last.matchName === currentMatchName && !last.valueStr) {
-              last.valueStr = `[Custom Data (${child.bytes.length} bytes)]`;
+              last.valueStr = decoded;
             } else {
               const paramDef = paramByMatch.get(currentMatchName) || null;
               results.push({
                 matchName: currentMatchName,
                 paramDef,
                 displayName: '',
-                valueStr: `[Custom Data (${child.bytes.length} bytes)]`,
+                valueStr: decoded,
                 expression: '',
                 exprDisabled: false,
                 isAnimated: false,
@@ -711,22 +867,22 @@
         return m.replace(/^ADBE\s+/, '');
       }
 
-      function parseFfx(fileName, buffer) {
+      async function parseFfx(fileName, buffer) {
         const root = parseRifxRoot(buffer);
         const parTCache = new Map();
         const entries = [];
 
-        function findBescBlocks(chunks) {
+        async function findBescBlocks(chunks) {
           for (const c of chunks) {
             if (c.tag === 'LIST' && c.listType === 'besc') {
-              parseBesc(c);
+              await parseBesc(c);
             } else if (c.children) {
-              findBescBlocks(c.children);
+              await findBescBlocks(c.children);
             }
           }
         }
 
-        function parseBesc(besc) {
+        async function parseBesc(besc) {
           const path = extractPathNames(besc);
           const targetMatchName = path.length > 0 ? path[path.length - 1] : '';
           let bescTdsn = '';
@@ -746,10 +902,12 @@
             let parT = null;
             let tdgp = null;
             let tdgpTdsn = '';
+            const sspcSdatChunks = [];
 
             for (const sub of sspcChunk.children || []) {
               if (sub.tag === 'fnam') fnam = readCString(sub.bytes);
               else if (sub.tag === 'LIST' && sub.listType === 'parT') parT = parseParT(sub);
+              else if (sub.tag === 'sdat') sspcSdatChunks.push(sub.bytes);
               else if (sub.tag === 'LIST' && sub.listType === 'tdgp') {
                 tdgp = sub;
                 const tdsnNode = (sub.children || []).find(x => x.tag === 'tdsn');
@@ -776,8 +934,15 @@
             const paramByMatch = parT ? parT.byMatchName : new Map();
             const parsedValues = [];
             if (tdgp) {
-              walkTdgp(tdgp, paramByMatch, parsedValues);
+              await walkTdgp(tdgp, paramByMatch, parsedValues);
             }
+
+            // Decode any sdat chunks attached directly to LIST sspc (where AE saves Arbitrary Data like Magic Bullet Looks / LUTs)
+            const sspcDecodedSdats = [];
+            for (const sb of sspcSdatChunks) {
+              sspcDecodedSdats.push(await decodeSdatPayload(sb));
+            }
+            let sspcSdatIdx = 0;
 
             const valueMap = new Map();
             for (const pv of parsedValues) {
@@ -795,12 +960,17 @@
                 const label = def.name || (valEntry && valEntry.displayName) || cleanMatchName(def.matchName);
 
                 if (valEntry) {
+                  let val = valEntry.valueStr;
+                  // Attach sspc-level sdat to Arbitrary Data parameter when tdbs has no inline cdat/sdat
+                  if (!val && def.type === 11 && sspcSdatIdx < sspcDecodedSdats.length) {
+                    val = sspcDecodedSdats[sspcSdatIdx++];
+                  }
                   params.push({
                     name: label,
                     matchName: def.matchName,
                     typeName: def.typeName,
                     rawType: def.type,
-                    value: valEntry.valueStr,
+                    value: val,
                     expression: valEntry.expression,
                     exprDisabled: valEntry.exprDisabled,
                     isAnimated: valEntry.isAnimated,
@@ -808,7 +978,11 @@
                   });
                 } else {
                   let defaultStr = '[Default]';
-                  if (def.type === 4 && def.checkboxDefault !== null) {
+                  let isDef = true;
+                  if (def.type === 11 && sspcSdatIdx < sspcDecodedSdats.length) {
+                    defaultStr = sspcDecodedSdats[sspcSdatIdx++];
+                    isDef = false;
+                  } else if (def.type === 4 && def.checkboxDefault !== null) {
                     defaultStr = def.checkboxDefault >= 1 ? 'On (default)' : 'Off (default)';
                   } else if (def.type === 7 && def.popupItems && def.popupDefault >= 1 && def.popupDefault <= def.popupItems.length) {
                     defaultStr = `${def.popupItems[def.popupDefault - 1]} (default)`;
@@ -822,7 +996,7 @@
                     expression: '',
                     exprDisabled: false,
                     isAnimated: false,
-                    isDefault: true
+                    isDefault: isDef
                   });
                 }
               }
@@ -859,6 +1033,21 @@
               }
             }
 
+            // If any sspc sdat chunks remain unattached (e.g. Apply Color LUT2 has no value params in parT)
+            while (sspcSdatIdx < sspcDecodedSdats.length) {
+              params.unshift({
+                name: 'Plugin Data',
+                matchName: `${targetMatchName}-sdat`,
+                typeName: 'Arbitrary Data',
+                rawType: 11,
+                value: sspcDecodedSdats[sspcSdatIdx++],
+                expression: '',
+                exprDisabled: false,
+                isAnimated: false,
+                isDefault: false
+              });
+            }
+
             entries.push({
               kind: 'Effect',
               name: effectDisplayName,
@@ -872,9 +1061,9 @@
           if (directTdgp.length > 0 || directTdbs.length > 0) {
             const groupName = bescTdsn || cleanMatchName(targetMatchName) || 'Layer Property';
             const results = [];
-            for (const g of directTdgp) walkTdgp(g, new Map(), results);
+            for (const g of directTdgp) await walkTdgp(g, new Map(), results);
             for (const b of directTdbs) {
-              const p = parseTdbs(b, null, targetMatchName);
+              const p = await parseTdbs(b, null, targetMatchName);
               results.push({
                 matchName: targetMatchName,
                 paramDef: null,
@@ -904,7 +1093,7 @@
           }
         }
 
-        findBescBlocks(root.chunks);
+        await findBescBlocks(root.chunks);
 
         return {
           fileName,
@@ -939,6 +1128,9 @@
                 nums.push(fmtNum(dv.getFloat64(i * 8, false)));
               }
               preview = ` -> [${nums.join(', ')}]`;
+            } else if (c.tag === 'sdat') {
+              const runs = extractReadableAsciiRuns(c.bytes, 5).slice(0, 6).join(' | ');
+              preview = runs ? ` -> text: "${runs}"` : ' -> [binary]';
             }
             out.push(`${pad}${c.tag} (${c.size} bytes)${preview}`);
           }
@@ -971,7 +1163,7 @@
           '3. Convert values and units into Alight Motion equivalents:',
           '   - AE effect `Point` parameters are usually normalized `0.0–1.0` (`[0.5, 0.5]` = layer center); convert to Alight Motion coordinates.',
           '   - Translate AE expressions (like `wiggle`) into Alight Motion procedural effects (*Oscillate*, *Swing*, *Pulse*, *Randomize*) or manual keyframes.',
-          '   - If a parameter says `[Custom Data]`, explain how to visually approximate that curve/look in Alight Motion.',
+          '   - If plugin XML/tool settings are included, convert every listed color/lens/grading tool into Alight Motion equivalents.',
           '4. Give exact numbers, keyframe timings, and easing graph tips I can tap directly in Alight Motion.',
           ''
         ];
@@ -1009,10 +1201,19 @@
               for (const p of visibleParams) {
                 const hints = [];
                 if (p.rawType === 6) hints.push('normalized 0–1');
-                if (p.value && p.value.includes('Custom Data')) hints.push('proprietary curve/preset blob');
                 if (showAnim && p.expression) hints.push('convert expression to Alight Motion effect/keyframes');
                 const hintStr = hints.length > 0 ? ` — _(${hints.join('; ')})_` : '';
-                lines.push(`  - **${p.name}** (${p.typeName}): \`${formatParamValue(p, showAnim)}\`${hintStr}`);
+
+                const formatted = formatParamValue(p, showAnim);
+                if (formatted.includes('\n')) {
+                  const [firstLine, ...rest] = formatted.split('\n');
+                  lines.push(`  - **${p.name}** (${p.typeName}): ${firstLine}${hintStr}`);
+                  lines.push('    ```');
+                  for (const r of rest) lines.push(`    ${r}`);
+                  lines.push('    ```');
+                } else {
+                  lines.push(`  - **${p.name}** (${p.typeName}): \`${formatted}\`${hintStr}`);
+                }
               }
             }
             lines.push('');
@@ -1127,7 +1328,7 @@
         for (const file of files) {
           try {
             const buf = await file.arrayBuffer();
-            results.push(parseFfx(file.name, buf));
+            results.push(await parseFfx(file.name, buf));
           } catch (err) {
             errors.push(`${file.name}: ${err.message}`);
           }
