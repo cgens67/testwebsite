@@ -195,7 +195,7 @@
 
     textarea {
       width: 100%;
-      min-height: 420px;
+      min-height: 440px;
       padding: 16px;
       border: 0;
       outline: none;
@@ -230,7 +230,8 @@
         <select id="formatSelect">
           <option value="bullet">Bullet List (- Effect: Param - Value)</option>
           <option value="grouped">Grouped by Effect</option>
-          <option value="detailed">Detailed (Match Names + Types + Chunks)</option>
+          <option value="detailed">Detailed (Match Names + Types)</option>
+          <option value="chunks">Raw Chunk Tree (Debug)</option>
         </select>
       </div>
 
@@ -299,6 +300,21 @@
         return utf8Decoder.decode(bytes.subarray(0, end));
       }
 
+      // Modern AE wraps tdsn strings inside a child "Utf8" chunk (e.g. "Utf8" + len + text).
+      // "-_0_/-" is AE's placeholder for "no custom name".
+      function readTdsn(bytes) {
+        if (!bytes || bytes.length === 0) return '';
+        if (bytes.length >= 4 && readAscii(bytes, 0, 4) === 'Utf8') {
+          if (bytes.length < 8) return '';
+          const len = getU32(bytes, 4);
+          const end = Math.min(bytes.length, 8 + len);
+          const str = readUtf8(bytes.subarray(8, end)).trim();
+          return str === '-_0_/-' ? '' : str;
+        }
+        const str = readCString(bytes);
+        return str === '-_0_/-' ? '' : str;
+      }
+
       function getU32(bytes, offset) {
         if (offset + 4 > bytes.length) return 0;
         const dv = new DataView(bytes.buffer, bytes.byteOffset + offset, 4);
@@ -314,8 +330,7 @@
       function fmtNum(n) {
         if (!Number.isFinite(n)) return String(n);
         if (Math.abs(n) < 1e-9) return '0';
-        const rounded = Number(n.toFixed(4));
-        return String(rounded);
+        return String(Number(n.toFixed(4)));
       }
 
       // ---------- RIFX Chunk Parser ----------
@@ -331,7 +346,6 @@
           const dataEnd = Math.min(dataStart + size, end);
 
           if (dataStart > end || size > end - dataStart + 1) {
-            // Stop cleanly if trailing non-RIFX metadata (e.g. PEM JSON footer) is reached
             break;
           }
 
@@ -404,6 +418,13 @@
         15: 'Button'
       };
 
+      const VECTOR_MATCH_NAMES = new Set([
+        'ADBE Position',
+        'ADBE Anchor Point',
+        'ADBE Scale',
+        'ADBE Orientation'
+      ]);
+
       function parseParT(parTChunk) {
         const defs = [];
         const byMatchName = new Map();
@@ -442,13 +463,16 @@
             } else if (raw) {
               current.pdnm = raw;
             }
+          } else if (child.tag === 'Utf8' && current && !current.name) {
+            const u = readUtf8(child.bytes).trim();
+            if (u) current.name = u;
           }
         }
 
         return { defs, byMatchName };
       }
 
-      function decodeCdat(bytes, paramType, paramDef) {
+      function decodeCdat(bytes, paramType, paramDef, matchName) {
         const count = Math.floor(bytes.length / 8);
         if (count === 0) return null;
         const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
@@ -481,7 +505,10 @@
           const r = Math.round(vals[1] * scale);
           const g = Math.round(vals[2] * scale);
           const b = Math.round(vals[3] * scale);
-          const hex = '#' + [r, g, b].map(c => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('').toUpperCase();
+          const hex = '#' + [r, g, b]
+            .map(c => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0'))
+            .join('')
+            .toUpperCase();
           return a < 254 ? `rgba(${r}, ${g}, ${b}, ${fmtNum(a / 255)}) (${hex})` : `rgb(${r}, ${g}, ${b}) (${hex})`;
         }
 
@@ -504,15 +531,27 @@
           return layerIdx === 0 ? 'None' : `Layer #${layerIdx}`;
         }
 
-        // Generic 1D scalar or multi-D vector
-        if (vals.length === 1) {
+        // Scalar sliders (Int, Fixed, Float) — AE pads cdat to 24-40 bytes, only slot 0 is used
+        if (paramType === 1 || paramType === 2 || paramType === 10) {
           return fmtNum(vals[0]);
         }
 
-        // For 2D/3D built-in Transform properties, trim trailing zero slots
+        // Unknown / built-in property without parT entry
+        if (VECTOR_MATCH_NAMES.has(matchName)) {
+          const trimmed = [...vals];
+          while (trimmed.length > 2 && Math.abs(trimmed[trimmed.length - 1]) < 1e-9) {
+            trimmed.pop();
+          }
+          return `[${trimmed.map(fmtNum).join(', ')}]`;
+        }
+
+        // Trim trailing zero padding all the way down to 1 scalar when trailing slots are 0
         const trimmed = [...vals];
-        while (trimmed.length > 1 && trimmed[trimmed.length - 1] === 0 && trimmed.length > 3) {
+        while (trimmed.length > 1 && Math.abs(trimmed[trimmed.length - 1]) < 1e-9) {
           trimmed.pop();
+        }
+        if (trimmed.length === 1) {
+          return fmtNum(trimmed[0]);
         }
         return `[${trimmed.map(fmtNum).join(', ')}]`;
       }
@@ -542,18 +581,19 @@
         return `Animated (${keyCount} keyframes: ${times[0]} -> ${times[times.length - 1]})`;
       }
 
-      function parseTdbs(tdbsChunk, paramDef) {
+      function parseTdbs(tdbsChunk, paramDef, matchName) {
         let tdb4 = null;
         let cdat = null;
         let keyList = null;
         let sdat = null;
+        let tdpi = null;
         let displayName = '';
         let expression = '';
         let seenTdb4 = false;
 
         for (const child of tdbsChunk.children || []) {
           if (child.tag === 'tdsn') {
-            displayName = readCString(child.bytes);
+            displayName = readTdsn(child.bytes);
           } else if (child.tag === 'tdb4') {
             tdb4 = child.bytes;
             seenTdb4 = true;
@@ -563,16 +603,21 @@
             keyList = child;
           } else if (child.tag === 'sdat') {
             sdat = child.bytes;
+          } else if (child.tag === 'tdpi') {
+            tdpi = child.bytes;
           } else if (child.tag === 'Utf8') {
-            // Expression Utf8 sits AFTER tdb4 (between cdat/list and tdum)
+            const txt = readUtf8(child.bytes).trim();
             if (seenTdb4) {
-              expression = readUtf8(child.bytes).trim();
+              expression = txt;
+            } else if (!displayName && txt && txt !== '-_0_/-') {
+              displayName = txt;
             }
           }
         }
 
         const timeScale = tdb4 && tdb4.length >= 16 ? (getU32(tdb4, 12) || 1) : 1;
         const exprDisabled = tdb4 && tdb4.length > 119 ? tdb4[119] === 1 : false;
+        const isGroupTdb4 = tdb4 && tdb4.length >= 2 && tdb4[0] === 0xbd && tdb4[1] === 0x99;
 
         let valueStr = null;
         const pType = paramDef ? paramDef.type : null;
@@ -580,9 +625,14 @@
         if (keyList) {
           valueStr = decodeKeyList(keyList, timeScale);
         } else if (cdat) {
-          valueStr = decodeCdat(cdat, pType, paramDef);
+          valueStr = decodeCdat(cdat, pType, paramDef, matchName);
         } else if (sdat) {
           valueStr = `[Custom Data (${sdat.length} bytes)]`;
+        } else if (tdpi && tdpi.length >= 4) {
+          const refId = getU32(tdpi, 0);
+          valueStr = refId === 0 ? 'None' : `Layer ID #${refId}`;
+        } else if (isGroupTdb4) {
+          valueStr = '[Group]';
         }
 
         return {
@@ -591,7 +641,8 @@
           expression,
           exprDisabled,
           isAnimated: Boolean(keyList),
-          hasExpression: Boolean(expression)
+          hasExpression: Boolean(expression),
+          isGroupTdb4
         };
       }
 
@@ -604,7 +655,7 @@
           } else if (child.tag === 'LIST' && child.listType === 'tdbs') {
             if (!currentMatchName || currentMatchName === 'ADBE Group End') continue;
             const paramDef = paramByMatch.get(currentMatchName) || null;
-            const prop = parseTdbs(child, paramDef);
+            const prop = parseTdbs(child, paramDef, currentMatchName);
             results.push({
               matchName: currentMatchName,
               paramDef,
@@ -613,17 +664,24 @@
           } else if (child.tag === 'LIST' && child.listType === 'tdgp') {
             walkTdgp(child, paramByMatch, results);
           } else if (child.tag === 'sdat') {
-            const paramDef = paramByMatch.get(currentMatchName) || null;
-            results.push({
-              matchName: currentMatchName,
-              paramDef,
-              displayName: '',
-              valueStr: `[Custom Data (${child.bytes.length} bytes)]`,
-              expression: '',
-              exprDisabled: false,
-              isAnimated: false,
-              hasExpression: false
-            });
+            // Sometimes sdat sits right after tdbs inside tdgp
+            const last = results[results.length - 1];
+            if (last && last.matchName === currentMatchName && !last.valueStr) {
+              last.valueStr = `[Custom Data (${child.bytes.length} bytes)]`;
+            } else {
+              const paramDef = paramByMatch.get(currentMatchName) || null;
+              results.push({
+                matchName: currentMatchName,
+                paramDef,
+                displayName: '',
+                valueStr: `[Custom Data (${child.bytes.length} bytes)]`,
+                expression: '',
+                exprDisabled: false,
+                isAnimated: false,
+                hasExpression: false,
+                isGroupTdb4: false
+              });
+            }
           }
         }
       }
@@ -635,11 +693,12 @@
             for (const sub of child.children || []) {
               if (sub.tag === 'LIST' && sub.listType === 'tdsi') {
                 const tdmn = (sub.children || []).find(c => c.tag === 'tdmn');
-                if (tdmn) {
-                  const name = readCString(tdmn.bytes);
-                  if (name && name !== 'ADBE End of path sentinel') {
-                    path.push(name);
-                  }
+                const utf8 = (sub.children || []).find(c => c.tag === 'Utf8');
+                const name = tdmn
+                  ? readCString(tdmn.bytes)
+                  : (utf8 ? readUtf8(utf8.bytes).trim() : '');
+                if (name && name !== 'ADBE End of path sentinel') {
+                  path.push(name);
                 }
               }
             }
@@ -648,12 +707,23 @@
         return path;
       }
 
+      function cleanMatchName(m) {
+        if (!m) return '';
+        const known = {
+          'ADBE Effect Built In Params': 'Compositing Options',
+          'ADBE Effect Mask Parade': 'Masks',
+          'ADBE Effect Opacity': 'Effect Opacity',
+          'ADBE Effect Built In': 'Compositing Mode'
+        };
+        if (known[m]) return known[m];
+        return m.replace(/^ADBE\s+/, '');
+      }
+
       function parseFfx(fileName, buffer) {
         const root = parseRifxRoot(buffer);
-        const parTCache = new Map(); // effectMatchName -> { defs, byMatchName }
+        const parTCache = new Map();
         const entries = [];
 
-        // Walk all LIST besc blocks (or recurse if .aep)
         function findBescBlocks(chunks) {
           for (const c of chunks) {
             if (c.tag === 'LIST' && c.listType === 'besc') {
@@ -673,7 +743,7 @@
           const directTdbs = [];
 
           for (const child of besc.children || []) {
-            if (child.tag === 'tdsn') bescTdsn = readCString(child.bytes);
+            if (child.tag === 'tdsn') bescTdsn = readTdsn(child.bytes);
             else if (child.tag === 'LIST' && child.listType === 'sspc') sspcChunk = child;
             else if (child.tag === 'LIST' && child.listType === 'tdgp') directTdgp.push(child);
             else if (child.tag === 'LIST' && child.listType === 'tdbs') directTdbs.push(child);
@@ -692,11 +762,10 @@
               else if (sub.tag === 'LIST' && sub.listType === 'tdgp') {
                 tdgp = sub;
                 const tdsnNode = (sub.children || []).find(x => x.tag === 'tdsn');
-                if (tdsnNode) tdgpTdsn = readCString(tdsnNode.bytes);
+                if (tdsnNode) tdgpTdsn = readTdsn(tdsnNode.bytes);
               }
             }
 
-            // Cache or restore parT definitions (AE only writes full parT on the 1st instance of an effect)
             const cacheKey = targetMatchName || fnam;
             if (parT && parT.defs.length > 0) {
               if (cacheKey) parTCache.set(cacheKey, parT);
@@ -705,7 +774,13 @@
             }
 
             const parTDef0Name = parT && parT.defs[0] ? parT.defs[0].name : '';
-            const effectDisplayName = bescTdsn || tdgpTdsn || fnam || parTDef0Name || targetMatchName || 'Unknown Effect';
+            const effectDisplayName =
+              bescTdsn ||
+              tdgpTdsn ||
+              fnam ||
+              parTDef0Name ||
+              cleanMatchName(targetMatchName) ||
+              'Unknown Effect';
 
             const paramByMatch = parT ? parT.byMatchName : new Map();
             const parsedValues = [];
@@ -722,13 +797,11 @@
             if (parT && parT.defs.length > 0) {
               for (let i = 0; i < parT.defs.length; i++) {
                 const def = parT.defs[i];
-                // Index 0 is usually the internal effect root / input layer
-                if (i === 0 || def.type === 0 && def.matchName.endsWith('-0000')) continue;
-                // Skip pure UI group markers & buttons unless needed
+                if (i === 0 || (def.type === 0 && def.matchName.endsWith('-0000'))) continue;
                 if (def.type === 13 || def.type === 14 || def.type === 15 || def.type === 9) continue;
 
                 const valEntry = valueMap.get(def.matchName);
-                const label = def.name || (valEntry && valEntry.displayName) || def.matchName;
+                const label = def.name || (valEntry && valEntry.displayName) || cleanMatchName(def.matchName);
 
                 if (valEntry) {
                   params.push({
@@ -761,27 +834,26 @@
                 }
               }
 
-              // Catch any extra value records not present in parT
+              // Extra records (e.g. Compositing Options / Effect Opacity / custom sub-properties)
               const seenMatches = new Set(parT.defs.map(d => d.matchName));
               for (const pv of parsedValues) {
-                if (!seenMatches.has(pv.matchName)) {
-                  params.push({
-                    name: pv.displayName || pv.matchName,
-                    matchName: pv.matchName,
-                    typeName: 'Property',
-                    value: pv.valueStr,
-                    expression: pv.expression,
-                    exprDisabled: pv.exprDisabled,
-                    isAnimated: pv.isAnimated,
-                    isDefault: false
-                  });
-                }
+                if (seenMatches.has(pv.matchName)) continue;
+                if (pv.isGroupTdb4 && !pv.valueStr) continue;
+                params.push({
+                  name: pv.displayName || cleanMatchName(pv.matchName),
+                  matchName: pv.matchName,
+                  typeName: 'Property',
+                  value: pv.valueStr,
+                  expression: pv.expression,
+                  exprDisabled: pv.exprDisabled,
+                  isAnimated: pv.isAnimated,
+                  isDefault: false
+                });
               }
             } else {
-              // No parT available at all
               for (const pv of parsedValues) {
                 params.push({
-                  name: pv.displayName || pv.matchName,
+                  name: pv.displayName || cleanMatchName(pv.matchName),
                   matchName: pv.matchName,
                   typeName: 'Property',
                   value: pv.valueStr,
@@ -805,11 +877,11 @@
 
           // Case 2: Non-effect preset (Transform, Masks, Text, Shapes, etc.)
           if (directTdgp.length > 0 || directTdbs.length > 0) {
-            const groupName = bescTdsn || targetMatchName || 'Layer Property';
+            const groupName = bescTdsn || cleanMatchName(targetMatchName) || 'Layer Property';
             const results = [];
             for (const g of directTdgp) walkTdgp(g, new Map(), results);
             for (const b of directTdbs) {
-              const p = parseTdbs(b, null);
+              const p = parseTdbs(b, null, targetMatchName);
               results.push({
                 matchName: targetMatchName,
                 paramDef: null,
@@ -843,13 +915,41 @@
         return {
           fileName,
           formType: root.formType,
+          rootChunks: root.chunks,
           entries
         };
       }
 
-      function cleanMatchName(m) {
-        if (!m) return '';
-        return m.replace(/^ADBE\s+/, '');
+      // ---------- Debug Chunk Dumper ----------
+
+      function dumpChunks(chunks, indent = 0, out = []) {
+        const pad = '  '.repeat(indent);
+        for (const c of chunks) {
+          if (c.tag === 'LIST') {
+            out.push(`${pad}LIST ${c.listType} (${c.size} bytes)`);
+            dumpChunks(c.children || [], indent + 1, out);
+          } else {
+            let preview = '';
+            if (c.tag === 'tdsn') {
+              preview = ` -> "${readTdsn(c.bytes) || '-_0_/- (empty)'}"`;
+            } else if (c.tag === 'tdmn' || c.tag === 'fnam' || c.tag === 'pdnm') {
+              preview = ` -> "${readCString(c.bytes)}"`;
+            } else if (c.tag === 'Utf8') {
+              preview = ` -> "${readUtf8(c.bytes).replace(/\r?\n/g, '\\n')}"`;
+            } else if (c.tag === 'pard' && c.bytes.length >= 48) {
+              preview = ` -> type=${c.bytes[15]} (${PARAM_TYPES[c.bytes[15]] || '?'}) name="${readCString(c.bytes, 16, 32)}"`;
+            } else if (c.tag === 'cdat' && c.bytes.length >= 8) {
+              const dv = new DataView(c.bytes.buffer, c.bytes.byteOffset, c.bytes.length);
+              const nums = [];
+              for (let i = 0; i < Math.floor(c.bytes.length / 8); i++) {
+                nums.push(fmtNum(dv.getFloat64(i * 8, false)));
+              }
+              preview = ` -> [${nums.join(', ')}]`;
+            }
+            out.push(`${pad}${c.tag} (${c.size} bytes)${preview}`);
+          }
+        }
+        return out;
       }
 
       // ---------- Formatting to .TXT ----------
@@ -881,6 +981,13 @@
         const blocks = [];
 
         for (const file of parsedFiles) {
+          if (mode === 'chunks') {
+            const lines = [`=== ${file.fileName} (RIFX ${file.formType}) ===`];
+            dumpChunks(file.rootChunks, 0, lines);
+            blocks.push(lines.join('\n'));
+            continue;
+          }
+
           const lines = [];
           if (parsedFiles.length > 1 || mode === 'detailed') {
             lines.push(`=== ${file.fileName} (${file.formType}) ===`);
@@ -916,7 +1023,6 @@
               }
               lines.push('');
             } else {
-              // detailed
               lines.push(`[${entry.kind}] ${entry.name} (matchName: ${entry.matchName || 'n/a'})`);
               if (entry.path.length > 0) {
                 lines.push(`  Path: ${entry.path.join(' > ')}`);
