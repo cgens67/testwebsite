@@ -195,7 +195,7 @@
 
     textarea {
       width: 100%;
-      min-height: 440px;
+      min-height: 450px;
       padding: 16px;
       border: 0;
       outline: none;
@@ -205,7 +205,7 @@
       font-family: var(--mono);
       font-size: 0.88rem;
       line-height: 1.55;
-      white-space: pre;
+      white-space: pre-wrap;
     }
   </style>
 </head>
@@ -214,7 +214,7 @@
     <header>
       <h1>.FFX to .TXT Converter</h1>
       <p class="subtitle">
-        Reads Adobe After Effects Animation Preset (<code>.ffx</code>) binary files directly in your browser and extracts effects, parameter names, values, keyframes, and expressions.
+        Reads Adobe After Effects Animation Preset (<code>.ffx</code>) binary files directly in your browser and formats them for humans or AI-to-Alight-Motion conversion.
       </p>
     </header>
 
@@ -228,9 +228,10 @@
       <div class="control-group">
         <label for="formatSelect">Format:</label>
         <select id="formatSelect">
+          <option value="alight">AI Prompt (Alight Motion)</option>
+          <option value="detailed">Detailed (Match Names + Types)</option>
           <option value="bullet">Bullet List (- Effect: Param - Value)</option>
           <option value="grouped">Grouped by Effect</option>
-          <option value="detailed">Detailed (Match Names + Types)</option>
           <option value="chunks">Raw Chunk Tree (Debug)</option>
         </select>
       </div>
@@ -300,8 +301,6 @@
         return utf8Decoder.decode(bytes.subarray(0, end));
       }
 
-      // Modern AE wraps tdsn strings inside a child "Utf8" chunk (e.g. "Utf8" + len + text).
-      // "-_0_/-" is AE's placeholder for "no custom name".
       function readTdsn(bytes) {
         if (!bytes || bytes.length === 0) return '';
         if (bytes.length >= 4 && readAscii(bytes, 0, 4) === 'Utf8') {
@@ -481,12 +480,10 @@
           vals.push(dv.getFloat64(i * 8, false));
         }
 
-        // Checkbox
         if (paramType === 4) {
           return vals[0] >= 0.5 ? 'On' : 'Off';
         }
 
-        // Popup / Dropdown (1-based)
         if (paramType === 7) {
           const idx = Math.round(vals[0]);
           const items = paramDef && paramDef.popupItems;
@@ -497,7 +494,6 @@
           return `#${idx}`;
         }
 
-        // Color (ARGB, 0..255 or 0..1)
         if (paramType === 5 && vals.length >= 4) {
           const is255 = vals.some(v => v > 1.001);
           const scale = is255 ? 1 : 255;
@@ -512,7 +508,6 @@
           return a < 254 ? `rgba(${r}, ${g}, ${b}, ${fmtNum(a / 255)}) (${hex})` : `rgb(${r}, ${g}, ${b}) (${hex})`;
         }
 
-        // Point / 2D / 3D
         if (paramType === 6 && vals.length >= 2) {
           if (vals.length >= 3 && Math.abs(vals[2]) > 1e-6) {
             return `[${fmtNum(vals[0])}, ${fmtNum(vals[1])}, ${fmtNum(vals[2])}]`;
@@ -520,23 +515,19 @@
           return `[${fmtNum(vals[0])}, ${fmtNum(vals[1])}]`;
         }
 
-        // Angle
         if (paramType === 3) {
           return `${fmtNum(vals[0])}°`;
         }
 
-        // Layer control
         if (paramType === 0) {
           const layerIdx = Math.round(vals[0]);
           return layerIdx === 0 ? 'None' : `Layer #${layerIdx}`;
         }
 
-        // Scalar sliders (Int, Fixed, Float) — AE pads cdat to 24-40 bytes, only slot 0 is used
         if (paramType === 1 || paramType === 2 || paramType === 10) {
           return fmtNum(vals[0]);
         }
 
-        // Unknown / built-in property without parT entry
         if (VECTOR_MATCH_NAMES.has(matchName)) {
           const trimmed = [...vals];
           while (trimmed.length > 2 && Math.abs(trimmed[trimmed.length - 1]) < 1e-9) {
@@ -545,7 +536,6 @@
           return `[${trimmed.map(fmtNum).join(', ')}]`;
         }
 
-        // Trim trailing zero padding all the way down to 1 scalar when trailing slots are 0
         const trimmed = [...vals];
         while (trimmed.length > 1 && Math.abs(trimmed[trimmed.length - 1]) < 1e-9) {
           trimmed.pop();
@@ -577,6 +567,9 @@
 
         if (times.length === 1) {
           return `Animated (1 keyframe @ ${times[0]})`;
+        }
+        if (times.length <= 12) {
+          return `Animated (${keyCount} keyframes @ ${times.join(', ')})`;
         }
         return `Animated (${keyCount} keyframes: ${times[0]} -> ${times[times.length - 1]})`;
       }
@@ -664,7 +657,6 @@
           } else if (child.tag === 'LIST' && child.listType === 'tdgp') {
             walkTdgp(child, paramByMatch, results);
           } else if (child.tag === 'sdat') {
-            // Sometimes sdat sits right after tdbs inside tdgp
             const last = results[results.length - 1];
             if (last && last.matchName === currentMatchName && !last.valueStr) {
               last.valueStr = `[Custom Data (${child.bytes.length} bytes)]`;
@@ -749,7 +741,6 @@
             else if (child.tag === 'LIST' && child.listType === 'tdbs') directTdbs.push(child);
           }
 
-          // Case 1: Effect preset (contains LIST sspc)
           if (sspcChunk) {
             let fnam = '';
             let parT = null;
@@ -808,6 +799,7 @@
                     name: label,
                     matchName: def.matchName,
                     typeName: def.typeName,
+                    rawType: def.type,
                     value: valEntry.valueStr,
                     expression: valEntry.expression,
                     exprDisabled: valEntry.exprDisabled,
@@ -825,6 +817,7 @@
                     name: label,
                     matchName: def.matchName,
                     typeName: def.typeName,
+                    rawType: def.type,
                     value: defaultStr,
                     expression: '',
                     exprDisabled: false,
@@ -834,7 +827,6 @@
                 }
               }
 
-              // Extra records (e.g. Compositing Options / Effect Opacity / custom sub-properties)
               const seenMatches = new Set(parT.defs.map(d => d.matchName));
               for (const pv of parsedValues) {
                 if (seenMatches.has(pv.matchName)) continue;
@@ -843,6 +835,7 @@
                   name: pv.displayName || cleanMatchName(pv.matchName),
                   matchName: pv.matchName,
                   typeName: 'Property',
+                  rawType: null,
                   value: pv.valueStr,
                   expression: pv.expression,
                   exprDisabled: pv.exprDisabled,
@@ -856,6 +849,7 @@
                   name: pv.displayName || cleanMatchName(pv.matchName),
                   matchName: pv.matchName,
                   typeName: 'Property',
+                  rawType: null,
                   value: pv.valueStr,
                   expression: pv.expression,
                   exprDisabled: pv.exprDisabled,
@@ -875,7 +869,6 @@
             return;
           }
 
-          // Case 2: Non-effect preset (Transform, Masks, Text, Shapes, etc.)
           if (directTdgp.length > 0 || directTdbs.length > 0) {
             const groupName = bescTdsn || cleanMatchName(targetMatchName) || 'Layer Property';
             const results = [];
@@ -899,6 +892,7 @@
                   name: r.displayName || cleanMatchName(r.matchName) || groupName,
                   matchName: r.matchName,
                   typeName: 'Property',
+                  rawType: null,
                   value: r.valueStr,
                   expression: r.expression,
                   exprDisabled: r.exprDisabled,
@@ -966,6 +960,68 @@
         return parts.join(' ') || '[No Data]';
       }
 
+      function renderAlightMotionPrompt(files, showDefaults, showAnim) {
+        const lines = [
+          '# Task: Recreate After Effects Preset (.ffx) in Alight Motion',
+          'Translate the After Effects effects, parameter values, keyframes, and expressions below into a clear, step-by-step **Alight Motion** recreation guide.',
+          '',
+          'Instructions for AI:',
+          '1. Keep effects in the exact top-to-bottom stack order shown below.',
+          '2. Map each After Effects / third-party plugin effect (BCC, Sapphire, Universe, Magic Bullet, etc.) to the closest native **Alight Motion** effect(s) or layer/blend workaround.',
+          '3. Convert values and units into Alight Motion equivalents:',
+          '   - AE effect `Point` parameters are usually normalized `0.0–1.0` (`[0.5, 0.5]` = layer center); convert to Alight Motion coordinates.',
+          '   - Translate AE expressions (like `wiggle`) into Alight Motion procedural effects (*Oscillate*, *Swing*, *Pulse*, *Randomize*) or manual keyframes.',
+          '   - If a parameter says `[Custom Data]`, explain how to visually approximate that curve/look in Alight Motion.',
+          '4. Give exact numbers, keyframe timings, and easing graph tips I can tap directly in Alight Motion.',
+          ''
+        ];
+
+        for (const file of files) {
+          lines.push(`## Preset File: ${file.fileName}`);
+          lines.push(`Total Effect / Property Groups: ${file.entries.length}`);
+          lines.push('');
+
+          if (file.entries.length === 0) {
+            lines.push('_(No readable effects or property entries found in this file.)_');
+            lines.push('');
+            continue;
+          }
+
+          file.entries.forEach((entry, idx) => {
+            const visibleParams = entry.params.filter(p => {
+              if (!showDefaults && p.isDefault) return false;
+              if (!showAnim && p.isAnimated && !p.value) return false;
+              return true;
+            });
+
+            lines.push(`### ${idx + 1}. [${entry.kind}] ${entry.name}`);
+            if (entry.matchName) {
+              lines.push(`- **AE Match Name:** \`${entry.matchName}\``);
+            }
+            if (entry.path.length > 0) {
+              lines.push(`- **Stack Path:** ${entry.path.map(cleanMatchName).join(' > ')}`);
+            }
+
+            if (visibleParams.length === 0) {
+              lines.push('- **Parameters:** _(All at default values)_');
+            } else {
+              lines.push(`- **${showDefaults ? 'Parameters' : 'Modified Parameters'}:**`);
+              for (const p of visibleParams) {
+                const hints = [];
+                if (p.rawType === 6) hints.push('normalized 0–1');
+                if (p.value && p.value.includes('Custom Data')) hints.push('proprietary curve/preset blob');
+                if (showAnim && p.expression) hints.push('convert expression to Alight Motion effect/keyframes');
+                const hintStr = hints.length > 0 ? ` — _(${hints.join('; ')})_` : '';
+                lines.push(`  - **${p.name}** (${p.typeName}): \`${formatParamValue(p, showAnim)}\`${hintStr}`);
+              }
+            }
+            lines.push('');
+          });
+        }
+
+        return lines.join('\n').trimEnd() + '\n';
+      }
+
       function renderAllText() {
         if (parsedFiles.length === 0) {
           outputEl.value = '';
@@ -978,70 +1034,77 @@
         const mode = formatSelect.value;
         const showDefaults = includeDefaultsEl.checked;
         const showAnim = includeAnimEl.checked;
-        const blocks = [];
 
-        for (const file of parsedFiles) {
-          if (mode === 'chunks') {
-            const lines = [`=== ${file.fileName} (RIFX ${file.formType}) ===`];
-            dumpChunks(file.rootChunks, 0, lines);
-            blocks.push(lines.join('\n'));
-            continue;
-          }
+        let text = '';
+        if (mode === 'alight') {
+          text = renderAlightMotionPrompt(parsedFiles, showDefaults, showAnim);
+        } else {
+          const blocks = [];
 
-          const lines = [];
-          if (parsedFiles.length > 1 || mode === 'detailed') {
-            lines.push(`=== ${file.fileName} (${file.formType}) ===`);
-          }
-
-          if (file.entries.length === 0) {
-            lines.push('(No readable effects or property entries found in this file.)');
-          }
-
-          for (const entry of file.entries) {
-            const visibleParams = entry.params.filter(p => {
-              if (!showDefaults && p.isDefault) return false;
-              if (!showAnim && p.isAnimated && !p.value) return false;
-              return true;
-            });
-
-            if (mode === 'bullet') {
-              if (visibleParams.length === 0) {
-                lines.push(`- ${entry.name}: (All parameters at default)`);
-              } else {
-                for (const p of visibleParams) {
-                  lines.push(`- ${entry.name}: ${p.name} - ${formatParamValue(p, showAnim)}`);
-                }
-              }
-            } else if (mode === 'grouped') {
-              lines.push(`${entry.name}`);
-              if (visibleParams.length === 0) {
-                lines.push(`  - (All parameters at default)`);
-              } else {
-                for (const p of visibleParams) {
-                  lines.push(`  - ${p.name}: ${formatParamValue(p, showAnim)}`);
-                }
-              }
-              lines.push('');
-            } else {
-              lines.push(`[${entry.kind}] ${entry.name} (matchName: ${entry.matchName || 'n/a'})`);
-              if (entry.path.length > 0) {
-                lines.push(`  Path: ${entry.path.join(' > ')}`);
-              }
-              if (visibleParams.length === 0) {
-                lines.push(`  (All parameters at default)`);
-              } else {
-                for (const p of visibleParams) {
-                  lines.push(`  - ${p.name} [${p.matchName} | ${p.typeName}]: ${formatParamValue(p, showAnim)}`);
-                }
-              }
-              lines.push('');
+          for (const file of parsedFiles) {
+            if (mode === 'chunks') {
+              const lines = [`=== ${file.fileName} (RIFX ${file.formType}) ===`];
+              dumpChunks(file.rootChunks, 0, lines);
+              blocks.push(lines.join('\n'));
+              continue;
             }
+
+            const lines = [];
+            if (parsedFiles.length > 1 || mode === 'detailed') {
+              lines.push(`=== ${file.fileName} (${file.formType}) ===`);
+            }
+
+            if (file.entries.length === 0) {
+              lines.push('(No readable effects or property entries found in this file.)');
+            }
+
+            for (const entry of file.entries) {
+              const visibleParams = entry.params.filter(p => {
+                if (!showDefaults && p.isDefault) return false;
+                if (!showAnim && p.isAnimated && !p.value) return false;
+                return true;
+              });
+
+              if (mode === 'bullet') {
+                if (visibleParams.length === 0) {
+                  lines.push(`- ${entry.name}: (All parameters at default)`);
+                } else {
+                  for (const p of visibleParams) {
+                    lines.push(`- ${entry.name}: ${p.name} - ${formatParamValue(p, showAnim)}`);
+                  }
+                }
+              } else if (mode === 'grouped') {
+                lines.push(`${entry.name}`);
+                if (visibleParams.length === 0) {
+                  lines.push(`  - (All parameters at default)`);
+                } else {
+                  for (const p of visibleParams) {
+                    lines.push(`  - ${p.name}: ${formatParamValue(p, showAnim)}`);
+                  }
+                }
+                lines.push('');
+              } else {
+                lines.push(`[${entry.kind}] ${entry.name} (matchName: ${entry.matchName || 'n/a'})`);
+                if (entry.path.length > 0) {
+                  lines.push(`  Path: ${entry.path.join(' > ')}`);
+                }
+                if (visibleParams.length === 0) {
+                  lines.push(`  (All parameters at default)`);
+                } else {
+                  for (const p of visibleParams) {
+                    lines.push(`  - ${p.name} [${p.matchName} | ${p.typeName}]: ${formatParamValue(p, showAnim)}`);
+                  }
+                }
+                lines.push('');
+              }
+            }
+
+            blocks.push(lines.join('\n').trimEnd());
           }
 
-          blocks.push(lines.join('\n').trimEnd());
+          text = blocks.join('\n\n') + '\n';
         }
 
-        const text = blocks.join('\n\n') + '\n';
         outputEl.value = text;
         const count = text.split('\n').length - 1;
         lineCountEl.textContent = `${count} lines`;
