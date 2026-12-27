@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>.FFX to .TXT Converter — After Effects Preset Inspector</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --panel-2: #1f2430;
+      --border: #2c3344;
+      --text: #e6eaf2;
+      --muted: #939db4;
+      --accent: #6c8cff;
+      --accent-hover: #839eff;
+      --success: #4ade80;
+      --warn: #fbbf24;
+      --error: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 20px 60px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: #1b2030;
+    }
+
+    .dropzone strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .dropzone span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+    }
+
+    label.checkbox {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .actions {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #252c3d;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0e17;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      min-height: 1.3em;
+    }
+
+    .status.ok { color: var(--success); }
+    .status.warn { color: var(--warn); }
+    .status.err { color: var(--error); }
+
+    .output-wrap {
+      margin-top: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 420px;
+      padding: 16px;
+      border: 0;
+      outline: none;
+      resize: vertical;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>.FFX to .TXT Converter</h1>
+      <p class="subtitle">
+        Reads Adobe After Effects Animation Preset (<code>.ffx</code>) binary files directly in your browser and extracts effects, parameter names, values, keyframes, and expressions.
+      </p>
+    </header>
+
+    <div id="dropzone" class="dropzone">
+      <strong>Drop <code>.ffx</code> file(s) here or click to browse</strong>
+      <span>100% client-side — your files never leave your computer</span>
+      <input id="fileInput" type="file" accept=".ffx,.aep" multiple />
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="formatSelect">Format:</label>
+        <select id="formatSelect">
+          <option value="bullet">Bullet List (- Effect: Param - Value)</option>
+          <option value="grouped">Grouped by Effect</option>
+          <option value="detailed">Detailed (Match Names + Types + Chunks)</option>
+        </select>
+      </div>
+
+      <label class="checkbox">
+        <input id="includeDefaults" type="checkbox" />
+        Include unmodified / default parameters
+      </label>
+
+      <label class="checkbox">
+        <input id="includeAnim" type="checkbox" checked />
+        Show keyframes &amp; expressions
+      </label>
+
+      <div class="actions">
+        <button id="copyBtn" disabled>Copy Text</button>
+        <button id="downloadBtn" class="primary" disabled>Download .txt</button>
+      </div>
+    </div>
+
+    <div id="status" class="status">Waiting for a .ffx file...</div>
+
+    <div class="output-wrap">
+      <div class="output-header">
+        <span id="fileMeta">No file loaded</span>
+        <span id="lineCount">0 lines</span>
+      </div>
+      <textarea id="output" readonly placeholder="Converted preset output will appear here..."></textarea>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('fileInput');
+      const formatSelect = document.getElementById('formatSelect');
+      const includeDefaultsEl = document.getElementById('includeDefaults');
+      const includeAnimEl = document.getElementById('includeAnim');
+      const copyBtn = document.getElementById('copyBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const statusEl = document.getElementById('status');
+      const fileMetaEl = document.getElementById('fileMeta');
+      const lineCountEl = document.getElementById('lineCount');
+      const outputEl = document.getElementById('output');
+
+      let parsedFiles = [];
+
+      // ---------- Binary Utilities ----------
+
+      const asciiDecoder = new TextDecoder('ascii');
+      const utf8Decoder = new TextDecoder('utf-8', { fatal: false });
+
+      function readAscii(bytes, start = 0, len = bytes.length - start) {
+        return asciiDecoder.decode(bytes.subarray(start, start + len));
+      }
+
+      function readCString(bytes, start = 0, maxLen = bytes.length - start) {
+        const endLimit = Math.min(bytes.length, start + maxLen);
+        let end = start;
+        while (end < endLimit && bytes[end] !== 0) end++;
+        return utf8Decoder.decode(bytes.subarray(start, end)).trim();
+      }
+
+      function readUtf8(bytes) {
+        let end = bytes.length;
+        while (end > 0 && bytes[end - 1] === 0) end--;
+        return utf8Decoder.decode(bytes.subarray(0, end));
+      }
+
+      function getU32(bytes, offset) {
+        if (offset + 4 > bytes.length) return 0;
+        const dv = new DataView(bytes.buffer, bytes.byteOffset + offset, 4);
+        return dv.getUint32(0, false);
+      }
+
+      function getI32(bytes, offset) {
+        if (offset + 4 > bytes.length) return 0;
+        const dv = new DataView(bytes.buffer, bytes.byteOffset + offset, 4);
+        return dv.getInt32(0, false);
+      }
+
+      function fmtNum(n) {
+        if (!Number.isFinite(n)) return String(n);
+        if (Math.abs(n) < 1e-9) return '0';
+        const rounded = Number(n.toFixed(4));
+        return String(rounded);
+      }
+
+      // ---------- RIFX Chunk Parser ----------
+
+      function parseChunks(bytes, start, end) {
+        const chunks = [];
+        let offset = start;
+
+        while (offset + 8 <= end) {
+          const tag = readAscii(bytes, offset, 4);
+          const size = getU32(bytes, offset + 4);
+          const dataStart = offset + 8;
+          const dataEnd = Math.min(dataStart + size, end);
+
+          if (dataStart > end || size > end - dataStart + 1) {
+            // Stop cleanly if trailing non-RIFX metadata (e.g. PEM JSON footer) is reached
+            break;
+          }
+
+          if (tag === 'LIST' && dataEnd - dataStart >= 4) {
+            const listType = readAscii(bytes, dataStart, 4);
+            chunks.push({
+              tag: 'LIST',
+              listType,
+              size,
+              bytes: bytes.subarray(dataStart + 4, dataEnd),
+              children: parseChunks(bytes, dataStart + 4, dataEnd)
+            });
+          } else {
+            chunks.push({
+              tag,
+              listType: null,
+              size,
+              bytes: bytes.subarray(dataStart, dataEnd),
+              children: null
+            });
+          }
+
+          const next = dataStart + size + (size % 2);
+          if (next <= offset) break;
+          offset = next;
+        }
+
+        return chunks;
+      }
+
+      function parseRifxRoot(buffer) {
+        const bytes = new Uint8Array(buffer);
+        if (bytes.length < 12) {
+          throw new Error('File is too small to be a valid .ffx file.');
+        }
+
+        const magic = readAscii(bytes, 0, 4);
+        if (magic !== 'RIFX') {
+          throw new Error(`Invalid header "${magic}" (expected "RIFX").`);
+        }
+
+        const declaredSize = getU32(bytes, 4);
+        const formType = readAscii(bytes, 8, 4);
+        const end = Math.min(bytes.length, 8 + declaredSize);
+
+        return {
+          magic,
+          formType,
+          chunks: parseChunks(bytes, 12, end)
+        };
+      }
+
+      // ---------- AE Parameter & Property Decoding ----------
+
+      const PARAM_TYPES = {
+        0: 'Layer',
+        1: 'Slider (Int)',
+        2: 'Slider (Fixed)',
+        3: 'Angle',
+        4: 'Checkbox',
+        5: 'Color',
+        6: 'Point',
+        7: 'Popup',
+        9: 'No Data',
+        10: 'Slider (Float)',
+        11: 'Arbitrary Data',
+        12: 'Path',
+        13: 'Group Start',
+        14: 'Group End',
+        15: 'Button'
+      };
+
+      function parseParT(parTChunk) {
+        const defs = [];
+        const byMatchName = new Map();
+        let current = null;
+
+        for (const child of parTChunk.children || []) {
+          if (child.tag === 'tdmn') {
+            current = {
+              matchName: readCString(child.bytes),
+              name: '',
+              type: null,
+              typeName: 'Unknown',
+              popupItems: null,
+              checkboxDefault: null,
+              popupDefault: null
+            };
+            defs.push(current);
+            if (current.matchName) byMatchName.set(current.matchName, current);
+          } else if (child.tag === 'pard' && current) {
+            const b = child.bytes;
+            if (b.length >= 48) {
+              current.type = b[15];
+              current.typeName = PARAM_TYPES[current.type] || `Type(${current.type})`;
+              current.name = readCString(b, 16, 32);
+            }
+            if (b.length >= 61) {
+              current.popupDefault = b[59] || getU32(b, 56);
+              current.checkboxDefault = b[60];
+            }
+          } else if (child.tag === 'pdnm' && current) {
+            const raw = readCString(child.bytes);
+            if (current.type === 7 && raw) {
+              current.popupItems = raw.split('|').map(s => s.trim());
+            } else if (raw && !current.name) {
+              current.name = raw;
+            } else if (raw) {
+              current.pdnm = raw;
+            }
+          }
+        }
+
+        return { defs, byMatchName };
+      }
+
+      function decodeCdat(bytes, paramType, paramDef) {
+        const count = Math.floor(bytes.length / 8);
+        if (count === 0) return null;
+        const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+        const vals = [];
+        for (let i = 0; i < count; i++) {
+          vals.push(dv.getFloat64(i * 8, false));
+        }
+
+        // Checkbox
+        if (paramType === 4) {
+          return vals[0] >= 0.5 ? 'On' : 'Off';
+        }
+
+        // Popup / Dropdown (1-based)
+        if (paramType === 7) {
+          const idx = Math.round(vals[0]);
+          const items = paramDef && paramDef.popupItems;
+          if (items && idx >= 1 && idx <= items.length) {
+            const label = items[idx - 1];
+            return label === '(-' ? `Item #${idx}` : label;
+          }
+          return `#${idx}`;
+        }
+
+        // Color (ARGB, 0..255 or 0..1)
+        if (paramType === 5 && vals.length >= 4) {
+          const is255 = vals.some(v => v > 1.001);
+          const scale = is255 ? 1 : 255;
+          const a = Math.round(vals[0] * scale);
+          const r = Math.round(vals[1] * scale);
+          const g = Math.round(vals[2] * scale);
+          const b = Math.round(vals[3] * scale);
+          const hex = '#' + [r, g, b].map(c => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('').toUpperCase();
+          return a < 254 ? `rgba(${r}, ${g}, ${b}, ${fmtNum(a / 255)}) (${hex})` : `rgb(${r}, ${g}, ${b}) (${hex})`;
+        }
+
+        // Point / 2D / 3D
+        if (paramType === 6 && vals.length >= 2) {
+          if (vals.length >= 3 && Math.abs(vals[2]) > 1e-6) {
+            return `[${fmtNum(vals[0])}, ${fmtNum(vals[1])}, ${fmtNum(vals[2])}]`;
+          }
+          return `[${fmtNum(vals[0])}, ${fmtNum(vals[1])}]`;
+        }
+
+        // Angle
+        if (paramType === 3) {
+          return `${fmtNum(vals[0])}°`;
+        }
+
+        // Layer control
+        if (paramType === 0) {
+          const layerIdx = Math.round(vals[0]);
+          return layerIdx === 0 ? 'None' : `Layer #${layerIdx}`;
+        }
+
+        // Generic 1D scalar or multi-D vector
+        if (vals.length === 1) {
+          return fmtNum(vals[0]);
+        }
+
+        // For 2D/3D built-in Transform properties, trim trailing zero slots
+        const trimmed = [...vals];
+        while (trimmed.length > 1 && trimmed[trimmed.length - 1] === 0 && trimmed.length > 3) {
+          trimmed.pop();
+        }
+        return `[${trimmed.map(fmtNum).join(', ')}]`;
+      }
+
+      function decodeKeyList(listChunk, timeScale) {
+        let lhd3 = null;
+        let ldat = null;
+        for (const c of listChunk.children || []) {
+          if (c.tag === 'lhd3') lhd3 = c.bytes;
+          else if (c.tag === 'ldat') ldat = c.bytes;
+        }
+        if (!lhd3 || !ldat || lhd3.length < 12) return null;
+
+        const keyCount = getU32(lhd3, 8);
+        if (keyCount === 0) return null;
+
+        const recordSize = Math.floor(ldat.length / keyCount);
+        const times = [];
+        for (let i = 0; i < keyCount; i++) {
+          const ticks = getI32(ldat, i * recordSize);
+          times.push(`${fmtNum(ticks / (timeScale || 1))}s`);
+        }
+
+        if (times.length === 1) {
+          return `Animated (1 keyframe @ ${times[0]})`;
+        }
+        return `Animated (${keyCount} keyframes: ${times[0]} -> ${times[times.length - 1]})`;
+      }
+
+      function parseTdbs(tdbsChunk, paramDef) {
+        let tdb4 = null;
+        let cdat = null;
+        let keyList = null;
+        let sdat = null;
+        let displayName = '';
+        let expression = '';
+        let seenTdb4 = false;
+
+        for (const child of tdbsChunk.children || []) {
+          if (child.tag === 'tdsn') {
+            displayName = readCString(child.bytes);
+          } else if (child.tag === 'tdb4') {
+            tdb4 = child.bytes;
+            seenTdb4 = true;
+          } else if (child.tag === 'cdat') {
+            cdat = child.bytes;
+          } else if (child.tag === 'LIST' && child.listType === 'list') {
+            keyList = child;
+          } else if (child.tag === 'sdat') {
+            sdat = child.bytes;
+          } else if (child.tag === 'Utf8') {
+            // Expression Utf8 sits AFTER tdb4 (between cdat/list and tdum)
+            if (seenTdb4) {
+              expression = readUtf8(child.bytes).trim();
+            }
+          }
+        }
+
+        const timeScale = tdb4 && tdb4.length >= 16 ? (getU32(tdb4, 12) || 1) : 1;
+        const exprDisabled = tdb4 && tdb4.length > 119 ? tdb4[119] === 1 : false;
+
+        let valueStr = null;
+        const pType = paramDef ? paramDef.type : null;
+
+        if (keyList) {
+          valueStr = decodeKeyList(keyList, timeScale);
+        } else if (cdat) {
+          valueStr = decodeCdat(cdat, pType, paramDef);
+        } else if (sdat) {
+          valueStr = `[Custom Data (${sdat.length} bytes)]`;
+        }
+
+        return {
+          displayName,
+          valueStr,
+          expression,
+          exprDisabled,
+          isAnimated: Boolean(keyList),
+          hasExpression: Boolean(expression)
+        };
+      }
+
+      function walkTdgp(tdgpChunk, paramByMatch, results) {
+        let currentMatchName = '';
+
+        for (const child of tdgpChunk.children || []) {
+          if (child.tag === 'tdmn') {
+            currentMatchName = readCString(child.bytes);
+          } else if (child.tag === 'LIST' && child.listType === 'tdbs') {
+            if (!currentMatchName || currentMatchName === 'ADBE Group End') continue;
+            const paramDef = paramByMatch.get(currentMatchName) || null;
+            const prop = parseTdbs(child, paramDef);
+            results.push({
+              matchName: currentMatchName,
+              paramDef,
+              ...prop
+            });
+          } else if (child.tag === 'LIST' && child.listType === 'tdgp') {
+            walkTdgp(child, paramByMatch, results);
+          } else if (child.tag === 'sdat') {
+            const paramDef = paramByMatch.get(currentMatchName) || null;
+            results.push({
+              matchName: currentMatchName,
+              paramDef,
+              displayName: '',
+              valueStr: `[Custom Data (${child.bytes.length} bytes)]`,
+              expression: '',
+              exprDisabled: false,
+              isAnimated: false,
+              hasExpression: false
+            });
+          }
+        }
+      }
+
+      function extractPathNames(bescChunk) {
+        const path = [];
+        for (const child of bescChunk.children || []) {
+          if (child.tag === 'LIST' && child.listType === 'tdsp') {
+            for (const sub of child.children || []) {
+              if (sub.tag === 'LIST' && sub.listType === 'tdsi') {
+                const tdmn = (sub.children || []).find(c => c.tag === 'tdmn');
+                if (tdmn) {
+                  const name = readCString(tdmn.bytes);
+                  if (name && name !== 'ADBE End of path sentinel') {
+                    path.push(name);
+                  }
+                }
+              }
+            }
+          }
+        }
+        return path;
+      }
+
+      function parseFfx(fileName, buffer) {
+        const root = parseRifxRoot(buffer);
+        const parTCache = new Map(); // effectMatchName -> { defs, byMatchName }
+        const entries = [];
+
+        // Walk all LIST besc blocks (or recurse if .aep)
+        function findBescBlocks(chunks) {
+          for (const c of chunks) {
+            if (c.tag === 'LIST' && c.listType === 'besc') {
+              parseBesc(c);
+            } else if (c.children) {
+              findBescBlocks(c.children);
+            }
+          }
+        }
+
+        function parseBesc(besc) {
+          const path = extractPathNames(besc);
+          const targetMatchName = path.length > 0 ? path[path.length - 1] : '';
+          let bescTdsn = '';
+          let sspcChunk = null;
+          const directTdgp = [];
+          const directTdbs = [];
+
+          for (const child of besc.children || []) {
+            if (child.tag === 'tdsn') bescTdsn = readCString(child.bytes);
+            else if (child.tag === 'LIST' && child.listType === 'sspc') sspcChunk = child;
+            else if (child.tag === 'LIST' && child.listType === 'tdgp') directTdgp.push(child);
+            else if (child.tag === 'LIST' && child.listType === 'tdbs') directTdbs.push(child);
+          }
+
+          // Case 1: Effect preset (contains LIST sspc)
+          if (sspcChunk) {
+            let fnam = '';
+            let parT = null;
+            let tdgp = null;
+            let tdgpTdsn = '';
+
+            for (const sub of sspcChunk.children || []) {
+              if (sub.tag === 'fnam') fnam = readCString(sub.bytes);
+              else if (sub.tag === 'LIST' && sub.listType === 'parT') parT = parseParT(sub);
+              else if (sub.tag === 'LIST' && sub.listType === 'tdgp') {
+                tdgp = sub;
+                const tdsnNode = (sub.children || []).find(x => x.tag === 'tdsn');
+                if (tdsnNode) tdgpTdsn = readCString(tdsnNode.bytes);
+              }
+            }
+
+            // Cache or restore parT definitions (AE only writes full parT on the 1st instance of an effect)
+            const cacheKey = targetMatchName || fnam;
+            if (parT && parT.defs.length > 0) {
+              if (cacheKey) parTCache.set(cacheKey, parT);
+            } else if (cacheKey && parTCache.has(cacheKey)) {
+              parT = parTCache.get(cacheKey);
+            }
+
+            const parTDef0Name = parT && parT.defs[0] ? parT.defs[0].name : '';
+            const effectDisplayName = bescTdsn || tdgpTdsn || fnam || parTDef0Name || targetMatchName || 'Unknown Effect';
+
+            const paramByMatch = parT ? parT.byMatchName : new Map();
+            const parsedValues = [];
+            if (tdgp) {
+              walkTdgp(tdgp, paramByMatch, parsedValues);
+            }
+
+            const valueMap = new Map();
+            for (const pv of parsedValues) {
+              valueMap.set(pv.matchName, pv);
+            }
+
+            const params = [];
+            if (parT && parT.defs.length > 0) {
+              for (let i = 0; i < parT.defs.length; i++) {
+                const def = parT.defs[i];
+                // Index 0 is usually the internal effect root / input layer
+                if (i === 0 || def.type === 0 && def.matchName.endsWith('-0000')) continue;
+                // Skip pure UI group markers & buttons unless needed
+                if (def.type === 13 || def.type === 14 || def.type === 15 || def.type === 9) continue;
+
+                const valEntry = valueMap.get(def.matchName);
+                const label = def.name || (valEntry && valEntry.displayName) || def.matchName;
+
+                if (valEntry) {
+                  params.push({
+                    name: label,
+                    matchName: def.matchName,
+                    typeName: def.typeName,
+                    value: valEntry.valueStr,
+                    expression: valEntry.expression,
+                    exprDisabled: valEntry.exprDisabled,
+                    isAnimated: valEntry.isAnimated,
+                    isDefault: false
+                  });
+                } else {
+                  let defaultStr = '[Default]';
+                  if (def.type === 4 && def.checkboxDefault !== null) {
+                    defaultStr = def.checkboxDefault >= 1 ? 'On (default)' : 'Off (default)';
+                  } else if (def.type === 7 && def.popupItems && def.popupDefault >= 1 && def.popupDefault <= def.popupItems.length) {
+                    defaultStr = `${def.popupItems[def.popupDefault - 1]} (default)`;
+                  }
+                  params.push({
+                    name: label,
+                    matchName: def.matchName,
+                    typeName: def.typeName,
+                    value: defaultStr,
+                    expression: '',
+                    exprDisabled: false,
+                    isAnimated: false,
+                    isDefault: true
+                  });
+                }
+              }
+
+              // Catch any extra value records not present in parT
+              const seenMatches = new Set(parT.defs.map(d => d.matchName));
+              for (const pv of parsedValues) {
+                if (!seenMatches.has(pv.matchName)) {
+                  params.push({
+                    name: pv.displayName || pv.matchName,
+                    matchName: pv.matchName,
+                    typeName: 'Property',
+                    value: pv.valueStr,
+                    expression: pv.expression,
+                    exprDisabled: pv.exprDisabled,
+                    isAnimated: pv.isAnimated,
+                    isDefault: false
+                  });
+                }
+              }
+            } else {
+              // No parT available at all
+              for (const pv of parsedValues) {
+                params.push({
+                  name: pv.displayName || pv.matchName,
+                  matchName: pv.matchName,
+                  typeName: 'Property',
+                  value: pv.valueStr,
+                  expression: pv.expression,
+                  exprDisabled: pv.exprDisabled,
+                  isAnimated: pv.isAnimated,
+                  isDefault: false
+                });
+              }
+            }
+
+            entries.push({
+              kind: 'Effect',
+              name: effectDisplayName,
+              matchName: targetMatchName || fnam,
+              path,
+              params
+            });
+            return;
+          }
+
+          // Case 2: Non-effect preset (Transform, Masks, Text, Shapes, etc.)
+          if (directTdgp.length > 0 || directTdbs.length > 0) {
+            const groupName = bescTdsn || targetMatchName || 'Layer Property';
+            const results = [];
+            for (const g of directTdgp) walkTdgp(g, new Map(), results);
+            for (const b of directTdbs) {
+              const p = parseTdbs(b, null);
+              results.push({
+                matchName: targetMatchName,
+                paramDef: null,
+                ...p
+              });
+            }
+
+            if (results.length > 0) {
+              entries.push({
+                kind: 'Property Group',
+                name: groupName,
+                matchName: targetMatchName,
+                path,
+                params: results.map(r => ({
+                  name: r.displayName || cleanMatchName(r.matchName) || groupName,
+                  matchName: r.matchName,
+                  typeName: 'Property',
+                  value: r.valueStr,
+                  expression: r.expression,
+                  exprDisabled: r.exprDisabled,
+                  isAnimated: r.isAnimated,
+                  isDefault: false
+                }))
+              });
+            }
+          }
+        }
+
+        findBescBlocks(root.chunks);
+
+        return {
+          fileName,
+          formType: root.formType,
+          entries
+        };
+      }
+
+      function cleanMatchName(m) {
+        if (!m) return '';
+        return m.replace(/^ADBE\s+/, '');
+      }
+
+      // ---------- Formatting to .TXT ----------
+
+      function formatParamValue(p, showAnim) {
+        const parts = [];
+        if (p.value !== null && p.value !== undefined) {
+          parts.push(p.value);
+        }
+        if (showAnim && p.expression) {
+          const tag = p.exprDisabled ? 'expr disabled' : 'expr';
+          parts.push(`[${tag}: ${p.expression.replace(/\r?\n/g, ' ')}]`);
+        }
+        return parts.join(' ') || '[No Data]';
+      }
+
+      function renderAllText() {
+        if (parsedFiles.length === 0) {
+          outputEl.value = '';
+          lineCountEl.textContent = '0 lines';
+          copyBtn.disabled = true;
+          downloadBtn.disabled = true;
+          return;
+        }
+
+        const mode = formatSelect.value;
+        const showDefaults = includeDefaultsEl.checked;
+        const showAnim = includeAnimEl.checked;
+        const blocks = [];
+
+        for (const file of parsedFiles) {
+          const lines = [];
+          if (parsedFiles.length > 1 || mode === 'detailed') {
+            lines.push(`=== ${file.fileName} (${file.formType}) ===`);
+          }
+
+          if (file.entries.length === 0) {
+            lines.push('(No readable effects or property entries found in this file.)');
+          }
+
+          for (const entry of file.entries) {
+            const visibleParams = entry.params.filter(p => {
+              if (!showDefaults && p.isDefault) return false;
+              if (!showAnim && p.isAnimated && !p.value) return false;
+              return true;
+            });
+
+            if (mode === 'bullet') {
+              if (visibleParams.length === 0) {
+                lines.push(`- ${entry.name}: (All parameters at default)`);
+              } else {
+                for (const p of visibleParams) {
+                  lines.push(`- ${entry.name}: ${p.name} - ${formatParamValue(p, showAnim)}`);
+                }
+              }
+            } else if (mode === 'grouped') {
+              lines.push(`${entry.name}`);
+              if (visibleParams.length === 0) {
+                lines.push(`  - (All parameters at default)`);
+              } else {
+                for (const p of visibleParams) {
+                  lines.push(`  - ${p.name}: ${formatParamValue(p, showAnim)}`);
+                }
+              }
+              lines.push('');
+            } else {
+              // detailed
+              lines.push(`[${entry.kind}] ${entry.name} (matchName: ${entry.matchName || 'n/a'})`);
+              if (entry.path.length > 0) {
+                lines.push(`  Path: ${entry.path.join(' > ')}`);
+              }
+              if (visibleParams.length === 0) {
+                lines.push(`  (All parameters at default)`);
+              } else {
+                for (const p of visibleParams) {
+                  lines.push(`  - ${p.name} [${p.matchName} | ${p.typeName}]: ${formatParamValue(p, showAnim)}`);
+                }
+              }
+              lines.push('');
+            }
+          }
+
+          blocks.push(lines.join('\n').trimEnd());
+        }
+
+        const text = blocks.join('\n\n') + '\n';
+        outputEl.value = text;
+        const count = text.split('\n').length - 1;
+        lineCountEl.textContent = `${count} lines`;
+        copyBtn.disabled = false;
+        downloadBtn.disabled = false;
+      }
+
+      // ---------- File Handling & Events ----------
+
+      async function handleFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        statusEl.className = 'status';
+        statusEl.textContent = `Parsing ${files.length} file(s)...`;
+
+        const results = [];
+        const errors = [];
+
+        for (const file of files) {
+          try {
+            const buf = await file.arrayBuffer();
+            results.push(parseFfx(file.name, buf));
+          } catch (err) {
+            errors.push(`${file.name}: ${err.message}`);
+          }
+        }
+
+        parsedFiles = results;
+        renderAllText();
+
+        if (errors.length > 0 && results.length === 0) {
+          statusEl.className = 'status err';
+          statusEl.textContent = `Error: ${errors.join(' | ')}`;
+          fileMetaEl.textContent = 'Parse failed';
+        } else if (errors.length > 0) {
+          statusEl.className = 'status warn';
+          statusEl.textContent = `Parsed ${results.length} file(s), ${errors.length} failed (${errors.join(' | ')})`;
+          fileMetaEl.textContent = results.map(r => r.fileName).join(', ');
+        } else {
+          const totalEffects = results.reduce((sum, r) => sum + r.entries.length, 0);
+          statusEl.className = 'status ok';
+          statusEl.textContent = `Converted ${results.length} file(s) — found ${totalEffects} effect/property group(s).`;
+          fileMetaEl.textContent = results.map(r => r.fileName).join(', ');
+        }
+      }
+
+      dropzone.addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+        fileInput.value = '';
+      });
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        handleFiles(e.dataTransfer.files);
+      });
+
+      formatSelect.addEventListener('change', renderAllText);
+      includeDefaultsEl.addEventListener('change', renderAllText);
+      includeAnimEl.addEventListener('change', renderAllText);
+
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(outputEl.value);
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = orig; }, 1400);
+        } catch {
+          outputEl.select();
+          document.execCommand('copy');
+        }
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        if (!outputEl.value) return;
+        const base = parsedFiles.length === 1
+          ? parsedFiles[0].fileName.replace(/\.[^.]+$/, '')
+          : 'ffx-presets';
+        const blob = new Blob([outputEl.value], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${base}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>
