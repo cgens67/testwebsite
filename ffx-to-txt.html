@@ -283,6 +283,7 @@
 
       const asciiDecoder = new TextDecoder('ascii');
       const utf8Decoder = new TextDecoder('utf-8', { fatal: false });
+      const utf16leDecoder = new TextDecoder('utf-16le', { fatal: false });
 
       function readAscii(bytes, start = 0, len = bytes.length - start) {
         return asciiDecoder.decode(bytes.subarray(start, start + len));
@@ -301,7 +302,8 @@
         return utf8Decoder.decode(bytes.subarray(0, end));
       }
 
-      function readTdsn(bytes) {
+      // AE 2022+ wraps tdsn / fnam / pdnm strings as "Utf8" + uint32BE len + UTF-8 bytes
+      function readAeString(bytes) {
         if (!bytes || bytes.length === 0) return '';
         if (bytes.length >= 4 && readAscii(bytes, 0, 4) === 'Utf8') {
           if (bytes.length < 8) return '';
@@ -332,10 +334,15 @@
         return String(Number(n.toFixed(4)));
       }
 
-      // ---------- Arbitrary Data (sdat) Extraction ----------
+      function hexHead(bytes, maxBytes = 16) {
+        return Array.from(bytes.subarray(0, maxBytes))
+          .map(b => b.toString(16).padStart(2, '0'))
+          .join(' ');
+      }
 
-      function findSignatureIndex(bytes, markers) {
-        const text = utf8Decoder.decode(bytes);
+      // ---------- Arbitrary Data (aRbp / sdat) Extraction ----------
+
+      function findSignatureIndex(text, markers) {
         let best = -1;
         for (const m of markers) {
           const idx = text.indexOf(m);
@@ -343,16 +350,37 @@
             best = idx;
           }
         }
-        return { text, idx: best };
+        return best;
       }
 
       function extractCleanXmlOrJson(bytes) {
-        const markers = ['<?xml', '<Look', '<look', '<Tools', '<Preset', '<MBL', '<preset', '{"'];
-        const { text, idx } = findSignatureIndex(bytes, markers);
+        const markers = ['<?xml', '<Look', '<look', '<Tools', '<Preset', '<MBL', '<preset', '<Effect', '{"'];
+
+        // Try UTF-8 first
+        const u8 = utf8Decoder.decode(bytes);
+        let idx = findSignatureIndex(u8, markers);
+        let text = u8;
+
+        // Try UTF-16LE if not found in UTF-8 (some Windows plugins serialize UTF-16 XML)
+        if (idx === -1 && bytes.length >= 16) {
+          const u16a = utf16leDecoder.decode(bytes);
+          const idx16a = findSignatureIndex(u16a, markers);
+          if (idx16a !== -1) {
+            text = u16a;
+            idx = idx16a;
+          } else {
+            const u16b = utf16leDecoder.decode(bytes.subarray(1));
+            const idx16b = findSignatureIndex(u16b, markers);
+            if (idx16b !== -1) {
+              text = u16b;
+              idx = idx16b;
+            }
+          }
+        }
+
         if (idx === -1) return null;
 
         let sliced = text.slice(idx).replace(/\0+$/g, '').trim();
-        // Trim any trailing non-ASCII binary tail after the closing XML tag or brace
         const lastGt = sliced.lastIndexOf('>');
         const lastBrace = sliced.lastIndexOf('}');
         const cut = Math.max(lastGt, lastBrace);
@@ -371,7 +399,7 @@
           if (doc.querySelector('parsererror')) return null;
 
           const lines = [];
-          const MAX_LINES = 350;
+          const MAX_LINES = 450;
 
           function walkNode(node, depth) {
             if (lines.length >= MAX_LINES) return;
@@ -413,9 +441,9 @@
         }
       }
 
-      async function tryDecompressSdat(bytes) {
+      async function tryDecompressBlob(bytes) {
         if (typeof DecompressionStream === 'undefined') return null;
-        const limit = Math.min(64, bytes.length - 4);
+        const limit = Math.min(256, bytes.length - 4);
         for (let offset = 0; offset <= limit; offset++) {
           const b0 = bytes[offset];
           const b1 = bytes[offset + 1];
@@ -430,13 +458,13 @@
             const buf = await new Response(stream).arrayBuffer();
             if (buf.byteLength > 0) return new Uint8Array(buf);
           } catch {
-            // Try next offset
+            // Not a valid compressed stream at this offset
           }
         }
         return null;
       }
 
-      function extractReadableAsciiRuns(bytes, minRun = 10) {
+      function extractReadableAsciiRuns(bytes, minRun = 6) {
         const runs = [];
         let cur = '';
         for (let i = 0; i < bytes.length; i++) {
@@ -452,18 +480,21 @@
         return runs;
       }
 
-      async function decodeSdatPayload(bytes) {
+      async function decodeArbitraryPayload(bytes) {
         if (!bytes || bytes.length === 0) return '[Empty Custom Data]';
 
-        // 1. Check direct XML / JSON
+        // 1. Direct XML / JSON
         let textPayload = extractCleanXmlOrJson(bytes);
+        let sourceNote = '';
+
+        // 2. Zlib / gzip compressed XML / JSON / text
         if (!textPayload) {
-          // 2. Check zlib / gzip compressed payload
-          const inflated = await tryDecompressSdat(bytes);
+          const inflated = await tryDecompressBlob(bytes);
           if (inflated) {
+            sourceNote = `, decompressed ${inflated.length} bytes`;
             textPayload = extractCleanXmlOrJson(inflated);
             if (!textPayload) {
-              const runs = extractReadableAsciiRuns(inflated, 6);
+              const runs = extractReadableAsciiRuns(inflated, 5);
               if (runs.length > 0) textPayload = runs.join('\n');
             }
           }
@@ -472,19 +503,19 @@
         if (textPayload) {
           if (textPayload.startsWith('<')) {
             const summary = summarizeXml(textPayload);
-            if (summary) return `[Embedded Plugin XML (${bytes.length} bytes)]\n${summary}`;
+            if (summary) return `[Embedded Plugin XML (${bytes.length} bytes${sourceNote})]\n${summary}`;
           }
-          return `[Embedded Plugin Data (${bytes.length} bytes)]\n${textPayload.slice(0, 4000)}`;
+          return `[Embedded Plugin Data (${bytes.length} bytes${sourceNote})]\n${textPayload.slice(0, 6000)}`;
         }
 
-        // 3. Fallback: extract readable strings if any exist (e.g. preset names inside binary blob)
+        // 3. Fallback: extract any readable strings inside proprietary binary blob
         const runs = extractReadableAsciiRuns(bytes, 5);
         if (runs.length > 0) {
-          const preview = runs.slice(0, 25).join(' | ');
+          const preview = runs.slice(0, 40).join(' | ');
           return `[Custom Binary Data (${bytes.length} bytes) — strings: ${preview}]`;
         }
 
-        return `[Custom Binary Data (${bytes.length} bytes)]`;
+        return `[Custom Binary Data (${bytes.length} bytes, header: ${hexHead(bytes, 12)})]`;
       }
 
       // ---------- RIFX Chunk Parser ----------
@@ -609,7 +640,7 @@
               current.checkboxDefault = b[60];
             }
           } else if (child.tag === 'pdnm' && current) {
-            const raw = readCString(child.bytes);
+            const raw = readAeString(child.bytes);
             if (current.type === 7 && raw) {
               current.popupItems = raw.split('|').map(s => s.trim());
             } else if (raw && !current.name) {
@@ -741,7 +772,7 @@
 
         for (const child of tdbsChunk.children || []) {
           if (child.tag === 'tdsn') {
-            displayName = readTdsn(child.bytes);
+            displayName = readAeString(child.bytes);
           } else if (child.tag === 'tdb4') {
             tdb4 = child.bytes;
             seenTdb4 = true;
@@ -772,10 +803,10 @@
 
         if (keyList) {
           valueStr = decodeKeyList(keyList, timeScale);
-        } else if (cdat) {
+        } else if (cdat && cdat.length >= 8) {
           valueStr = decodeCdat(cdat, pType, paramDef, matchName);
         } else if (sdat) {
-          valueStr = await decodeSdatPayload(sdat);
+          valueStr = await decodeArbitraryPayload(sdat);
         } else if (tdpi && tdpi.length >= 4) {
           const refId = getU32(tdpi, 0);
           valueStr = refId === 0 ? 'None' : `Layer ID #${refId}`;
@@ -811,8 +842,38 @@
             });
           } else if (child.tag === 'LIST' && child.listType === 'tdgp') {
             await walkTdgp(child, paramByMatch, results);
+          } else if (child.tag === 'LIST' && child.listType === 'aRbs') {
+            // Arbitrary Data blobs live inside LIST aRbs -> aRbp right after LIST tdbs
+            const aRbpChunks = (child.children || []).filter(x => x.tag === 'aRbp' && x.bytes.length > 0);
+            if (aRbpChunks.length > 0) {
+              const decodedParts = [];
+              for (let i = 0; i < Math.min(aRbpChunks.length, 3); i++) {
+                decodedParts.push(await decodeArbitraryPayload(aRbpChunks[i].bytes));
+              }
+              const decoded = aRbpChunks.length > 1
+                ? `${decodedParts.join('\n---\n')}${aRbpChunks.length > 3 ? `\n...(${aRbpChunks.length} entries total)` : ''}`
+                : decodedParts[0];
+
+              const last = results[results.length - 1];
+              if (last && last.matchName === currentMatchName) {
+                last.valueStr = last.valueStr ? `${last.valueStr}\n${decoded}` : decoded;
+              } else {
+                const paramDef = paramByMatch.get(currentMatchName) || null;
+                results.push({
+                  matchName: currentMatchName,
+                  paramDef,
+                  displayName: '',
+                  valueStr: decoded,
+                  expression: '',
+                  exprDisabled: false,
+                  isAnimated: false,
+                  hasExpression: false,
+                  isGroupTdb4: false
+                });
+              }
+            }
           } else if (child.tag === 'sdat') {
-            const decoded = await decodeSdatPayload(child.bytes);
+            const decoded = await decodeArbitraryPayload(child.bytes);
             const last = results[results.length - 1];
             if (last && last.matchName === currentMatchName && !last.valueStr) {
               last.valueStr = decoded;
@@ -891,7 +952,7 @@
           const directTdbs = [];
 
           for (const child of besc.children || []) {
-            if (child.tag === 'tdsn') bescTdsn = readTdsn(child.bytes);
+            if (child.tag === 'tdsn') bescTdsn = readAeString(child.bytes);
             else if (child.tag === 'LIST' && child.listType === 'sspc') sspcChunk = child;
             else if (child.tag === 'LIST' && child.listType === 'tdgp') directTdgp.push(child);
             else if (child.tag === 'LIST' && child.listType === 'tdbs') directTdbs.push(child);
@@ -905,13 +966,13 @@
             const sspcSdatChunks = [];
 
             for (const sub of sspcChunk.children || []) {
-              if (sub.tag === 'fnam') fnam = readCString(sub.bytes);
+              if (sub.tag === 'fnam') fnam = readAeString(sub.bytes);
               else if (sub.tag === 'LIST' && sub.listType === 'parT') parT = parseParT(sub);
               else if (sub.tag === 'sdat') sspcSdatChunks.push(sub.bytes);
               else if (sub.tag === 'LIST' && sub.listType === 'tdgp') {
                 tdgp = sub;
                 const tdsnNode = (sub.children || []).find(x => x.tag === 'tdsn');
-                if (tdsnNode) tdgpTdsn = readTdsn(tdsnNode.bytes);
+                if (tdsnNode) tdgpTdsn = readAeString(tdsnNode.bytes);
               }
             }
 
@@ -937,10 +998,9 @@
               await walkTdgp(tdgp, paramByMatch, parsedValues);
             }
 
-            // Decode any sdat chunks attached directly to LIST sspc (where AE saves Arbitrary Data like Magic Bullet Looks / LUTs)
             const sspcDecodedSdats = [];
             for (const sb of sspcSdatChunks) {
-              sspcDecodedSdats.push(await decodeSdatPayload(sb));
+              sspcDecodedSdats.push(await decodeArbitraryPayload(sb));
             }
             let sspcSdatIdx = 0;
 
@@ -961,7 +1021,6 @@
 
                 if (valEntry) {
                   let val = valEntry.valueStr;
-                  // Attach sspc-level sdat to Arbitrary Data parameter when tdbs has no inline cdat/sdat
                   if (!val && def.type === 11 && sspcSdatIdx < sspcDecodedSdats.length) {
                     val = sspcDecodedSdats[sspcSdatIdx++];
                   }
@@ -1033,7 +1092,6 @@
               }
             }
 
-            // If any sspc sdat chunks remain unattached (e.g. Apply Color LUT2 has no value params in parT)
             while (sspcSdatIdx < sspcDecodedSdats.length) {
               params.unshift({
                 name: 'Plugin Data',
@@ -1113,9 +1171,9 @@
             dumpChunks(c.children || [], indent + 1, out);
           } else {
             let preview = '';
-            if (c.tag === 'tdsn') {
-              preview = ` -> "${readTdsn(c.bytes) || '-_0_/- (empty)'}"`;
-            } else if (c.tag === 'tdmn' || c.tag === 'fnam' || c.tag === 'pdnm') {
+            if (c.tag === 'tdsn' || c.tag === 'fnam' || c.tag === 'pdnm') {
+              preview = ` -> "${readAeString(c.bytes) || '-_0_/- (empty)'}"`;
+            } else if (c.tag === 'tdmn') {
               preview = ` -> "${readCString(c.bytes)}"`;
             } else if (c.tag === 'Utf8') {
               preview = ` -> "${readUtf8(c.bytes).replace(/\r?\n/g, '\\n')}"`;
@@ -1128,9 +1186,9 @@
                 nums.push(fmtNum(dv.getFloat64(i * 8, false)));
               }
               preview = ` -> [${nums.join(', ')}]`;
-            } else if (c.tag === 'sdat') {
+            } else if (c.tag === 'sdat' || c.tag === 'aRbp') {
               const runs = extractReadableAsciiRuns(c.bytes, 5).slice(0, 6).join(' | ');
-              preview = runs ? ` -> text: "${runs}"` : ' -> [binary]';
+              preview = runs ? ` -> text: "${runs}"` : ` -> [hex: ${hexHead(c.bytes, 16)}]`;
             }
             out.push(`${pad}${c.tag} (${c.size} bytes)${preview}`);
           }
