@@ -327,6 +327,12 @@
         return dv.getInt32(0, false);
       }
 
+      function getF64(bytes, offset) {
+        if (offset + 8 > bytes.length) return 0;
+        const dv = new DataView(bytes.buffer, bytes.byteOffset + offset, 8);
+        return dv.getFloat64(0, false);
+      }
+
       function fmtNum(n) {
         if (!Number.isFinite(n)) return String(n);
         if (Math.abs(n) < 1e-9) return '0';
@@ -342,6 +348,83 @@
           lines.push(`${(baseOffset + i).toString(16).padStart(6, '0')}: ${hex}  |${ascii}|`);
         }
         return lines;
+      }
+
+      // ---------- Magic Bullet Looks (MBL2) Binary Decoder ----------
+
+      const MBL2_TOOL_NAMES = {
+        expo: 'Exposure',
+        llgg: '3-Way / Lift Gamma Gain',
+        filn: 'Film Negative',
+        filp: 'Film Print'
+      };
+
+      function decodeMbl2ToolPayload(payload) {
+        if (payload.length < 12) return null;
+        const code = readAscii(payload, 0, 4);
+        const flags = getU32(payload, 4);
+        const paramCount = getU32(payload, 8);
+        const availableFloats = Math.floor((payload.length - 12) / 8);
+        const count = Math.min(paramCount, availableFloats);
+        const values = [];
+        for (let i = 0; i < count; i++) {
+          values.push(fmtNum(getF64(payload, 12 + i * 8)));
+        }
+        return {
+          code,
+          label: MBL2_TOOL_NAMES[code] ? `${MBL2_TOOL_NAMES[code]} (${code})` : code,
+          flags,
+          values
+        };
+      }
+
+      function decodeMbl2(bytes) {
+        if (bytes.length < 12 || readAscii(bytes, 0, 4) !== 'MBL2') return null;
+
+        let offset = 8;
+        let lookName = '';
+        let lookStrength = null;
+        const tools = [];
+        const extraBlocks = [];
+
+        while (offset + 8 <= bytes.length) {
+          const tag = readAscii(bytes, offset, 4);
+          const size = getU32(bytes, offset + 4);
+          const dataStart = offset + 8;
+          const dataEnd = Math.min(bytes.length, dataStart + size);
+          const payload = bytes.subarray(dataStart, dataEnd);
+
+          if (tag === 'tool') {
+            const t = decodeMbl2ToolPayload(payload);
+            if (t) tools.push(t);
+          } else if (tag === 'name' && payload.length >= 4) {
+            const strLen = getU32(payload, 0);
+            lookName = readUtf8(payload.subarray(4, Math.min(payload.length, 4 + strLen))).trim();
+          } else if (tag === 'strn' && payload.length >= 8) {
+            lookStrength = fmtNum(getF64(payload, 0) * 100);
+          } else if (tag === 'inpt' || tag === 'outp') {
+            const sub = decodeMbl2ToolPayload(payload);
+            if (sub && sub.values.length > 0) {
+              extraBlocks.push(`${tag} (${sub.code}): [${sub.values.join(', ')}]`);
+            }
+          }
+
+          if (dataEnd <= offset) break;
+          offset = dataEnd;
+        }
+
+        const lines = [`[Magic Bullet Looks MBL2 (${bytes.length} bytes)]`];
+        if (lookName) lines.push(`Look Name: ${lookName}`);
+        if (lookStrength !== null) lines.push(`Look Internal Strength: ${lookStrength}%`);
+        lines.push(`Tools (${tools.length}):`);
+        tools.forEach((t, idx) => {
+          const flagNote = t.flags !== 0 ? ` (flags=${t.flags})` : '';
+          lines.push(`  ${idx + 1}. ${t.label}${flagNote}: [${t.values.join(', ')}]`);
+        });
+        for (const eb of extraBlocks) {
+          lines.push(`  ${eb}`);
+        }
+        return lines.join('\n');
       }
 
       // ---------- Arbitrary Data (aRbp / sdat) Extraction ----------
@@ -503,6 +586,12 @@
 
       async function decodeArbitraryPayload(bytes) {
         if (!bytes || bytes.length === 0) return '[Empty Custom Data]';
+
+        // 0. Magic Bullet Looks MBL2 container
+        if (bytes.length >= 12 && readAscii(bytes, 0, 4) === 'MBL2') {
+          const mbl = decodeMbl2(bytes);
+          if (mbl) return mbl;
+        }
 
         // 1. Direct XML / JSON
         let textPayload = extractCleanXmlOrJson(bytes);
@@ -1259,7 +1348,7 @@
           '3. Convert values and units into Alight Motion equivalents:',
           '   - AE effect `Point` parameters are usually normalized `0.0–1.0` (`[0.5, 0.5]` = layer center); convert to Alight Motion coordinates.',
           '   - Translate AE expressions (like `wiggle`) into Alight Motion procedural effects (*Oscillate*, *Swing*, *Pulse*, *Randomize*) or manual keyframes.',
-          '   - If plugin XML/tool settings are included, convert every listed color/lens/grading tool into Alight Motion equivalents.',
+          '   - If plugin XML or Magic Bullet Looks `MBL2` tool arrays are included, interpret the tool codes and numeric parameters to recreate the color grade in Alight Motion.',
           '4. Give exact numbers, keyframe timings, and easing graph tips I can tap directly in Alight Motion.',
           ''
         ];
