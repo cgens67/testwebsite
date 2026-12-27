@@ -302,7 +302,6 @@
         return utf8Decoder.decode(bytes.subarray(0, end));
       }
 
-      // AE 2022+ wraps tdsn / fnam / pdnm strings as "Utf8" + uint32BE len + UTF-8 bytes
       function readAeString(bytes) {
         if (!bytes || bytes.length === 0) return '';
         if (bytes.length >= 4 && readAscii(bytes, 0, 4) === 'Utf8') {
@@ -334,10 +333,15 @@
         return String(Number(n.toFixed(4)));
       }
 
-      function hexHead(bytes, maxBytes = 16) {
-        return Array.from(bytes.subarray(0, maxBytes))
-          .map(b => b.toString(16).padStart(2, '0'))
-          .join(' ');
+      function hexDumpLines(bytes, baseOffset = 0) {
+        const lines = [];
+        for (let i = 0; i < bytes.length; i += 16) {
+          const slice = bytes.subarray(i, Math.min(i + 16, bytes.length));
+          const hex = Array.from(slice).map(b => b.toString(16).padStart(2, '0')).join(' ').padEnd(47, ' ');
+          const ascii = Array.from(slice).map(b => (b >= 32 && b <= 126) ? String.fromCharCode(b) : '.').join('');
+          lines.push(`${(baseOffset + i).toString(16).padStart(6, '0')}: ${hex}  |${ascii}|`);
+        }
+        return lines;
       }
 
       // ---------- Arbitrary Data (aRbp / sdat) Extraction ----------
@@ -356,12 +360,10 @@
       function extractCleanXmlOrJson(bytes) {
         const markers = ['<?xml', '<Look', '<look', '<Tools', '<Preset', '<MBL', '<preset', '<Effect', '{"'];
 
-        // Try UTF-8 first
         const u8 = utf8Decoder.decode(bytes);
         let idx = findSignatureIndex(u8, markers);
         let text = u8;
 
-        // Try UTF-16LE if not found in UTF-8 (some Windows plugins serialize UTF-16 XML)
         if (idx === -1 && bytes.length >= 16) {
           const u16a = utf16leDecoder.decode(bytes);
           const idx16a = findSignatureIndex(u16a, markers);
@@ -443,20 +445,27 @@
 
       async function tryDecompressBlob(bytes) {
         if (typeof DecompressionStream === 'undefined') return null;
-        const limit = Math.min(256, bytes.length - 4);
+        const limit = bytes.length - 8;
+        let attempts = 0;
         for (let offset = 0; offset <= limit; offset++) {
           const b0 = bytes[offset];
           const b1 = bytes[offset + 1];
           let fmt = null;
-          if (b0 === 0x1f && b1 === 0x8b) fmt = 'gzip';
-          else if (b0 === 0x78 && (b1 === 0x01 || b1 === 0x5e || b1 === 0x9c || b1 === 0xda)) fmt = 'deflate';
+          if (b0 === 0x1f && b1 === 0x8b && bytes[offset + 2] === 0x08) {
+            fmt = 'gzip';
+          } else if (b0 === 0x78 && (b1 === 0x01 || b1 === 0x5e || b1 === 0x9c || b1 === 0xda)) {
+            fmt = 'deflate';
+          }
           if (!fmt) continue;
+          if (++attempts > 120) break;
 
           try {
             const ds = new DecompressionStream(fmt);
             const stream = new Blob([bytes.subarray(offset)]).stream().pipeThrough(ds);
             const buf = await new Response(stream).arrayBuffer();
-            if (buf.byteLength > 0) return new Uint8Array(buf);
+            if (buf.byteLength > 16) {
+              return { offset, data: new Uint8Array(buf) };
+            }
           } catch {
             // Not a valid compressed stream at this offset
           }
@@ -464,7 +473,19 @@
         return null;
       }
 
-      function extractReadableAsciiRuns(bytes, minRun = 6) {
+      function detectEmbeddedMedia(bytes) {
+        const notes = [];
+        for (let i = 0; i < bytes.length - 4; i++) {
+          if (bytes[i] === 0x89 && bytes[i + 1] === 0x50 && bytes[i + 2] === 0x4e && bytes[i + 3] === 0x47) {
+            notes.push(`PNG @0x${i.toString(16)}`);
+          } else if (bytes[i] === 0xff && bytes[i + 1] === 0xd8 && bytes[i + 2] === 0xff) {
+            notes.push(`JPEG @0x${i.toString(16)}`);
+          }
+        }
+        return notes;
+      }
+
+      function extractReadableAsciiRuns(bytes, minRun = 5) {
         const runs = [];
         let cur = '';
         for (let i = 0; i < bytes.length; i++) {
@@ -487,14 +508,14 @@
         let textPayload = extractCleanXmlOrJson(bytes);
         let sourceNote = '';
 
-        // 2. Zlib / gzip compressed XML / JSON / text
+        // 2. Zlib / gzip compressed XML / JSON / text anywhere inside blob
         if (!textPayload) {
           const inflated = await tryDecompressBlob(bytes);
           if (inflated) {
-            sourceNote = `, decompressed ${inflated.length} bytes`;
-            textPayload = extractCleanXmlOrJson(inflated);
+            sourceNote = `, decompressed ${inflated.data.length} bytes from 0x${inflated.offset.toString(16)}`;
+            textPayload = extractCleanXmlOrJson(inflated.data);
             if (!textPayload) {
-              const runs = extractReadableAsciiRuns(inflated, 5);
+              const runs = extractReadableAsciiRuns(inflated.data, 4);
               if (runs.length > 0) textPayload = runs.join('\n');
             }
           }
@@ -508,14 +529,17 @@
           return `[Embedded Plugin Data (${bytes.length} bytes${sourceNote})]\n${textPayload.slice(0, 6000)}`;
         }
 
-        // 3. Fallback: extract any readable strings inside proprietary binary blob
-        const runs = extractReadableAsciiRuns(bytes, 5);
-        if (runs.length > 0) {
-          const preview = runs.slice(0, 40).join(' | ');
-          return `[Custom Binary Data (${bytes.length} bytes) — strings: ${preview}]`;
+        const media = detectEmbeddedMedia(bytes);
+        const runs = extractReadableAsciiRuns(bytes, 4);
+        const extras = [];
+        if (media.length > 0) extras.push(`media: ${media.join(', ')}`);
+        if (runs.length > 0) extras.push(`strings: ${runs.slice(0, 40).join(' | ')}`);
+
+        if (extras.length > 0) {
+          return `[Proprietary Plugin Binary (${bytes.length} bytes) — ${extras.join(' ; ')}]`;
         }
 
-        return `[Custom Binary Data (${bytes.length} bytes, header: ${hexHead(bytes, 12)})]`;
+        return `[Proprietary Plugin Binary (${bytes.length} bytes)]`;
       }
 
       // ---------- RIFX Chunk Parser ----------
@@ -843,7 +867,6 @@
           } else if (child.tag === 'LIST' && child.listType === 'tdgp') {
             await walkTdgp(child, paramByMatch, results);
           } else if (child.tag === 'LIST' && child.listType === 'aRbs') {
-            // Arbitrary Data blobs live inside LIST aRbs -> aRbp right after LIST tdbs
             const aRbpChunks = (child.children || []).filter(x => x.tag === 'aRbp' && x.bytes.length > 0);
             if (aRbpChunks.length > 0) {
               const decodedParts = [];
@@ -1187,8 +1210,23 @@
               }
               preview = ` -> [${nums.join(', ')}]`;
             } else if (c.tag === 'sdat' || c.tag === 'aRbp') {
-              const runs = extractReadableAsciiRuns(c.bytes, 5).slice(0, 6).join(' | ');
-              preview = runs ? ` -> text: "${runs}"` : ` -> [hex: ${hexHead(c.bytes, 16)}]`;
+              const media = detectEmbeddedMedia(c.bytes);
+              const runs = extractReadableAsciiRuns(c.bytes, 4).slice(0, 10).join(' | ');
+              preview = ` -> ${media.length ? '[' + media.join(', ') + '] ' : ''}${runs ? `strings: "${runs}"` : ''}`;
+              out.push(`${pad}${c.tag} (${c.size} bytes)${preview}`);
+              if (c.bytes.length > 0) {
+                const headLen = Math.min(256, c.bytes.length);
+                for (const hl of hexDumpLines(c.bytes.subarray(0, headLen), 0)) {
+                  out.push(`${pad}  [head] ${hl}`);
+                }
+                if (c.bytes.length > 256) {
+                  const tailStart = Math.max(256, c.bytes.length - 512);
+                  for (const tl of hexDumpLines(c.bytes.subarray(tailStart), tailStart)) {
+                    out.push(`${pad}  [tail] ${tl}`);
+                  }
+                }
+              }
+              continue;
             }
             out.push(`${pad}${c.tag} (${c.size} bytes)${preview}`);
           }
